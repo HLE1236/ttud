@@ -1,0 +1,7 @@
+{
+  "pattern": "fast-io-array",
+  "recognize": "Đọc đề thấy `n <= 10^5` và yêu cầu đếm số điểm phải \"cắt\" dãy theo điều kiện giữa 2 phần tử kề nhau (`a[i]` và `a[i-1]`). Đây là bài duyệt mảng 1 vòng lặp `O(n)`.",
+  "idea": "Tham lam tự nhiên: luôn kéo dài đoạn tăng hiện tại chừng nào còn có thể. Bắt đầu với `ans = 1`. Khi đọc phần tử `cur`, nếu `cur <= prev` thì không thể ghép tiếp vào đoạn hiện tại, phải mở đoạn mới (`ans++`). Sau đó cập nhật `prev = cur`.",
+  "pseudocode": "Đọc n\nĐọc prev\nans = 1\nLặp n - 1 lần:\n  Đọc cur\n  Nếu cur <= prev:\n    ans = ans + 1\n  prev = cur\nIn ra ans",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    long long prev;\n    cin >> prev;\n\n    int ans = 1;\n    // TODO: Đọc n - 1 số tiếp theo, nếu số mới <= prev thì tăng ans\n\n    cout << ans << \"\\n\";\n    return 0;\n}\n"
+}

@@ -1,7 +1,7 @@
 {
   "id": "ck-otp-dice-sum",
   "title": "Đếm cách sinh tổng OTP từ n xúc xắc m mặt",
-  "track": "midterm",
+  "track": "final",
   "topic": "dp-knapsack",
   "difficulty": "Trung bình",
   "exam_tags": [
@@ -35,5 +35,10 @@
     "space": "O(x)"
   },
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "dp-counting",
+    "math-mod"
+  ],
+  "midterm_slot": null
 }

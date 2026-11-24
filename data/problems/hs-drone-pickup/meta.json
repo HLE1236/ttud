@@ -29,5 +29,9 @@
   "complexity": "O(N * K * max(a_i))",
   "id": "hs-drone-pickup",
   "test_count": 10,
-  "elo": 1500
+  "elo": 1500,
+  "subtags": [
+    "dp-knapsack"
+  ],
+  "midterm_slot": 4
 }

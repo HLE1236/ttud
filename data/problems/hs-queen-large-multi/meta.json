@@ -30,5 +30,10 @@
   ],
   "complexity": "O(k * n) trung bình (Min-Conflicts)",
   "test_count": 10,
-  "elo": 1750
+  "elo": 1750,
+  "subtags": [
+    "np-hard",
+    "branch-bound"
+  ],
+  "midterm_slot": 5
 }

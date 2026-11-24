@@ -1,0 +1,7 @@
+{
+  "pattern": "expression-eval",
+  "recognize": "Biểu thức có `n <= 10^5` số hạng và chỉ gồm 3 phép toán `+`, `-`, `*` (không có ngoặc). Ta cần xử lý độ ưu tiên của phép `*` trước `+` và `-` trong một lượt duyệt `O(n)`.",
+  "idea": "Xem biểu thức như các cụm phép nhân ngăn cách bởi dấu `+` hoặc `-`. Duy trì `ans` (tổng tích lũy), `cur` (tích hiện tại, khởi tạo `a[0] % MOD`), và `sign` (`+1` hoặc `-1`, khởi tạo `+1`). Gặp `*` thì nhân tiếp vào `cur`; gặp `+` hoặc `-` thì cộng `sign * cur` vào `ans`, rồi reset `cur = a[i] % MOD` và cập nhật `sign` mới.",
+  "pseudocode": "MOD = 10^9 + 7\nans = 0, cur = a[0] % MOD, sign = 1\nVới i = 1 .. n - 1:\n  Nếu b[i - 1] == 2:\n    cur = (cur * (a[i] % MOD)) % MOD\n  Ngược lại:\n    ans = (ans + sign * cur) % MOD (chuẩn hóa >= 0)\n    cur = a[i] % MOD\n    sign = (b[i - 1] == 1 ? 1 : -1)\nans = (ans + sign * cur) % MOD (chuẩn hóa >= 0)\nIn ra ans",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007LL;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    vector<int> b(max(0, n - 1));\n    for (int i = 0; i < n - 1; i++) cin >> b[i];\n\n    long long ans = 0;\n    long long cur = a[0] % MOD;\n    long long sign = 1;\n\n    // TODO: Duyệt i từ 1 đến n - 1 để xử lý phép *, +, - theo độ ưu tiên\n    // TODO: Cộng nốt sign * cur vào ans và chuẩn hóa theo MOD\n\n    cout << ans << \"\\n\";\n    return 0;\n}\n"
+}

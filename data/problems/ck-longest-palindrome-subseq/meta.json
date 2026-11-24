@@ -1,7 +1,7 @@
 {
   "id": "ck-longest-palindrome-subseq",
   "title": "Xâu con đối xứng dài nhất (Longest Palindromic Subsequence)",
-  "track": "midterm",
+  "track": "final",
   "topic": "dp-subseq",
   "difficulty": "Trung bình",
   "exam_tags": [
@@ -32,5 +32,9 @@
     "space": "O(n^2) hoặc O(n)"
   },
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "dp-subseq"
+  ],
+  "midterm_slot": null
 }

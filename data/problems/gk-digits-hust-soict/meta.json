@@ -1,0 +1,37 @@
+{
+  "id": "gk-digits-hust-soict",
+  "title": "Điền chữ số HUST + SOICT = N (DIGITS)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20201 (Bài 3)"
+  ],
+  "topic": "backtrack-gen",
+  "theory_chapter": "chap3",
+  "difficulty": "Trung bình",
+  "elo": 1200,
+  "midterm_slot": 3,
+  "subtags": [
+    "backtrack"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho một số nguyên dương `N`. Hãy đếm số cách điền giá trị chữ số (`0..9`) cho các ký tự `H, U, S, T, O, I, C` sao cho tổng số có 4 chữ số `HUST` và số có 5 chữ số `SOICT` bằng `N`:\n\n`HUST + SOICT = N`\n\nHai ký tự khác nhau phải nhận giá trị chữ số khác nhau, và chữ số đầu của mỗi số (`H` và `S`) phải khác `0`.",
+  "input_spec": "- Dòng 1: số bộ test `T` (`1 <= T <= 50`).\n- `T` dòng tiếp theo: mỗi dòng ghi một giá trị nguyên dương `N` (`1 <= N <= 10^9`).",
+  "output_spec": "Trên mỗi dòng ghi ra kết quả của bộ test tương ứng.",
+  "samples": [
+    {
+      "input": "5\n17868\n29119\n49862\n78952\n1000002",
+      "output": "10\n0\n16\n8\n0"
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Có đúng 7 chữ cái phân biệt (`H, U, S, T, O, I, C`), mỗi chữ cái nhận một chữ số khác nhau từ `0..9`.\n- Số lượng phép gán hợp lệ tối đa là chỉnh hợp `P(10, 7) = 10 * 9 * 8 * 7 * 6 * 5 * 4 = 604800`.\n- Con số `604800` rất nhỏ, quay lui một lần chỉ mất vài mili-giây!\n\n**2. Cách suy nghĩ cho bài này:**\n- Vì có tới `T <= 50` bộ test, nếu chạy quay lui `50` lần sẽ mất `50 * 604800 ≈ 3 * 10^7` bước (vẫn chạy kịp hoặc hơi sát).\n- Tối ưu hơn hẳn: chỉ chạy quay lui **đúng 1 lần** để duyệt toàn bộ `P(10, 7)` bộ chữ số, tính tổng `sum = HUST + SOICT`, và tăng mảng đếm `cnt[sum]++`.\n- Chú ý `HUST + SOICT < 10000 + 100000 = 110000`, nên nếu `N > 110000` thì đáp án chắc chắn là `0`, ngược lại chỉ việc in `cnt[N]` trong `O(1)`!",
+  "hints": [
+    "Dùng mảng `used[10]` đánh dấu chữ số nào đã được gán khi quay lui qua 7 chữ cái.",
+    "Nhớ điều kiện `H != 0` và `S != 0`.",
+    "Quay lui 1 lần duy nhất trước vòng lặp `while (T--)`, lưu số cách vào mảng `cnt[110005]` để trả lời mỗi test trong `O(1)`."
+  ],
+  "complexity": "Time: O(P(10, 7) + T) | Space: O(110000)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

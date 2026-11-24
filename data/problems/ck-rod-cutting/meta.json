@@ -1,7 +1,7 @@
 {
   "id": "ck-rod-cutting",
   "title": "Cắt thanh kim loại thu lợi nhuận tối đa (Rod Cutting)",
-  "track": "midterm",
+  "track": "final",
   "topic": "dp-knapsack",
   "difficulty": "Trung bình",
   "exam_tags": [
@@ -37,5 +37,9 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1150
+  "elo": 1150,
+  "subtags": [
+    "dp-knapsack"
+  ],
+  "midterm_slot": null
 }

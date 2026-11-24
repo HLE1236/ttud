@@ -1,0 +1,7 @@
+{
+  "pattern": "fast-io-array",
+  "recognize": "Đề bài cho `n <= 30` và yêu cầu đếm số cặp `(i, j)` thỏa mãn điều kiện giữa phần tử thứ `i` và thứ `j`. Với `n` nhỏ, ta có thể duyệt thẳng mọi cặp bằng 2 vòng lặp `O(n^2)`.",
+  "idea": "Lưu màu áo sân nhà `h[i]` và sân khách `a[i]` vào 2 vector. Duyệt mọi cặp `(i, j)` với `i != j`: nếu `h[i] == a[j]` thì đội chủ nhà `i` phải mặc áo khách khi tiếp đội `j`, ta tăng biến đếm `ans` lên 1.",
+  "pseudocode": "Đọc n\nĐọc n cặp (h[i], a[i])\nans = 0\nVới i = 0 .. n-1:\n  Với j = 0 .. n-1:\n    Nếu i != j và h[i] == a[j]:\n      ans = ans + 1\nIn ra ans",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<int> h(n), a(n);\n    for (int i = 0; i < n; i++) {\n        cin >> h[i] >> a[i];\n    }\n\n    int ans = 0;\n    // TODO: Duyệt mọi cặp (i, j) với i != j và đếm số lần h[i] == a[j]\n\n    cout << ans << \"\\n\";\n    return 0;\n}\n"
+}

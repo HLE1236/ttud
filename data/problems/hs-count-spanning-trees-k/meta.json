@@ -30,5 +30,10 @@
   ],
   "complexity": "Quay lui + Cắt nhánh theo trọng số (m <= 20)",
   "test_count": 10,
-  "elo": 1450
+  "elo": 1450,
+  "subtags": [
+    "backtrack",
+    "branch-bound"
+  ],
+  "midterm_slot": 3
 }

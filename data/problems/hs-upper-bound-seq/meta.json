@@ -31,5 +31,10 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1050
+  "elo": 1050,
+  "subtags": [
+    "stl-sim",
+    "binary-search"
+  ],
+  "midterm_slot": null
 }

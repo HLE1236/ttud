@@ -1,0 +1,43 @@
+{
+  "id": "gk-schedule",
+  "title": "Lập lịch môn học ít ngày nhất (Schedule)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20202 (Bài 2)"
+  ],
+  "topic": "branch-bound",
+  "theory_chapter": "chap3",
+  "difficulty": "Nâng cao",
+  "elo": 1650,
+  "midterm_slot": 5,
+  "subtags": [
+    "branch-bound",
+    "bin-packing",
+    "np-hard"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Có `n` môn học `1, ..., n` phải được diễn ra trong một chuỗi ngày, mỗi ngày được chia thành `6` đơn vị thời gian. Môn học `i` diễn ra `d[i]` đơn vị thời gian (`1 <= d[i] <= 6`). Hai môn học trong cùng một ngày không được phép giao nhau (tổng thời gian các môn trong một ngày `<= 6`).\n\nHãy lập lịch cho các môn học sao cho số lượng ngày `Q` cần dùng là ít nhất.",
+  "input_spec": "- Dòng 1: số nguyên dương `n` (`1 <= n <= 15`).\n- Dòng 2: `n` số nguyên `d[1], ..., d[n]` cách nhau bởi dấu cách (`1 <= d[i] <= 6`).",
+  "output_spec": "Ghi ra duy nhất một số nguyên `Q` là số ngày ít nhất cần dùng.",
+  "samples": [
+    {
+      "input": "5\n4 3 2 3 2",
+      "output": "3",
+      "explanation": "Có thể xếp: Ngày 1 học môn (4, 2), Ngày 2 học môn (3, 3), Ngày 3 học môn (2). Tổng cộng 3 ngày."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- `n <= 15` rất nhỏ, bài toán chia các phần tử vào ít nhóm nhất sao cho mỗi nhóm có tổng `<= 6` (bài toán Bin Packing NP-hard).\n- Tham lam xếp vào ngày đầu tiên vừa chỗ (First Fit) có thể sai! Ví dụ `[3, 3, 2, 2, 2]` -> tham lam xếp `(3,3)`, `(2,2,2)` (2 ngày), nhưng `[4, 3, 2, 2, 1]` hay các bộ phức tạp hơn đòi hỏi thử các cách phân nhóm.\n\n**2. Cách suy nghĩ cho bài này:**\n- Dùng Nhánh cận (Branch & Bound): lần lượt gán từng môn học vào một trong các ngày đang mở (nếu tổng `<= 6`) hoặc mở thêm một ngày mới.\n- **3 tối ưu giúp chạy < 1ms với `n <= 15`:**\n  1. Sắp xếp `d[i]` giảm dần để các môn lớn xếp trước, cắt nhánh sớm.\n  2. Cắt nhánh bằng cận dưới: nếu số ngày hiện tại `>= best`, hoặc ngay cả khi lấp đầy tất cả khoảng trống còn lại vẫn cần `>= best` ngày thì dừng.\n  3. Phá đối xứng: tại bước gán môn `i`, nếu có nhiều ngày đang có cùng tổng thời gian `day_load`, chỉ cần thử xếp vào 1 ngày đại diện trong số đó.",
+  "hints": [
+    "Sắp xếp mảng `d` giảm dần trước khi quay lui.",
+    "Dùng mảng `tried[7]` trong mỗi bước đệ quy để không thử 2 ngày có cùng `day_load`.",
+    "Tính cận dưới số ngày tối thiểu còn cần: `num_days + ceil(max(0, rem_sum - rem_cap) / 6.0)`."
+  ],
+  "complexity": {
+    "time": "O(B_n) với cắt nhánh (thực tế < 1ms cho n <= 15)",
+    "space": "O(n)"
+  },
+  "test_count": 10
+}

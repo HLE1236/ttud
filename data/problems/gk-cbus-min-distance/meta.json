@@ -1,0 +1,39 @@
+{
+  "id": "gk-cbus-min-distance",
+  "title": "CBUS ràng buộc quãng đường ngồi xe tối thiểu D",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20232 (Kíp 2 - Bài 2)"
+  ],
+  "topic": "branch-bound",
+  "theory_chapter": "chap3",
+  "difficulty": "Nâng cao",
+  "elo": 1800,
+  "midterm_slot": 5,
+  "subtags": [
+    "np-hard",
+    "branch-bound"
+  ],
+  "time_limit_ms": 2000,
+  "memory_limit_mb": 256,
+  "statement": "Có `n` hành khách `1..n`. Khách `i` cần được đón tại điểm `i` và trả tại điểm `i + n`. Xe buýt xuất phát từ điểm `0`, có tối đa `k` chỗ ngồi (tại mọi thời điểm chỉ chở tối đa `k` khách). Biết ma trận khoảng cách `c(i, j)` (`0 <= i, j <= 2n`).\n\nCho trước số nguyên dương `D`. Hãy tìm lộ trình đón-trả đủ `n` khách rồi quay về `0` có tổng độ dài nhỏ nhất, sao cho quãng đường ngồi trên xe (từ lúc đón tại `i` đến lúc trả tại `i + n`) của mỗi hành khách đều lớn hơn hoặc bằng `D`. Ghi `-1` nếu không có phương án.",
+  "input_spec": "- Dòng 1: 3 số nguyên dương `n, k, D` (`1 <= n <= 11, 1 <= k <= 10, 1 <= D <= 100000`).\n- `2n + 1` dòng tiếp theo: dòng thứ `i + 1` (`i = 0..2n`) chứa `2n + 1` số nguyên là hàng `i` của ma trận khoảng cách `c` (`1 <= c[i][j] <= 100000` với `i != j`, `c[i][i] = 0`).",
+  "output_spec": "Ghi ra một số nguyên duy nhất là độ dài lộ trình ngắn nhất tìm được, hoặc `-1` nếu không tồn tại phương án.",
+  "samples": [
+    {
+      "input": "3 2 5\n0 8 5 1 10 5 9\n9 0 5 6 6 2 8\n2 2 0 3 8 7 2\n5 3 4 0 3 2 7\n9 6 8 7 0 9 10\n3 8 10 6 5 0 2\n3 4 4 5 2 2 0",
+      "output": "27",
+      "explanation": "Tổng quãng đường tối ưu là 27, thỏa mãn mọi khách đều ngồi trên xe quãng đường >= 5."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\nĐọc đề & Nhìn giới hạn: `n <= 11` (tức `2n <= 22` điểm), bài toán tối ưu lộ trình CBUS kinh điển có thêm ràng buộc quãng đường ngồi xe tối thiểu `D`.\n- Hướng đi: **Nhánh và cận (Branch and Bound)** dựa trên khung CBUS.\n\n**2. Cách suy nghĩ cho bài này:**\n- Duy trì mảng `pickup_dist[i]` ghi lại tổng quãng đường `f` của xe buýt tại thời điểm đón khách `i`.\n- Khi xét trả khách `i` tại điểm `v = i + n`: quãng đường khách `i` đã ngồi trên xe là `(f + c[prev][v]) - pickup_dist[i]`. Chỉ cho phép đi tới `v` nếu giá trị này `>= D`.\n- Cận dưới: `rem_lb` là tổng `min_out` của các điểm chưa ghé (hoặc dùng `(2n + 1 - step) * cmin`). Nếu `f + cost + lb >= best` thì cắt nhánh ngay.",
+  "hints": [
+    "Dùng mảng `pickup_dist[i]` lưu lại giá trị `f` ngay sau khi xe đi tới điểm đón `i`.",
+    "Khi định đi tới điểm trả `v > n` (trả khách `v - n`), kiểm tra `vis[v - n]` và `f + c[x[step-1]][v] - pickup_dist[v - n] >= D`.",
+    "Dùng cận dưới theo `min_out[u]` (cạnh nhỏ nhất đi ra từ mỗi đỉnh chưa thăm) để cắt nhánh hiệu quả."
+  ],
+  "complexity": "Time: Nhánh cận | Space: O(n^2)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

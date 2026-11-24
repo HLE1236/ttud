@@ -1,0 +1,39 @@
+{
+  "id": "gk-expreval",
+  "title": "Tính giá trị biểu thức (EXPREVAL)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20171 (Bài B)"
+  ],
+  "topic": "stl-basic",
+  "theory_chapter": "chap1",
+  "difficulty": "Trung bình",
+  "elo": 1100,
+  "midterm_slot": null,
+  "subtags": [
+    "stl-sim",
+    "math-mod"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho một biểu thức gồm `n` số nguyên dương `a[0], a[1], ..., a[n-1]` và `n - 1` phép toán `b[1], b[2], ..., b[n-1]` xen giữa chúng, trong đó:\n- `b[i] = 0` tương ứng phép trừ (`-`)\n- `b[i] = 1` tương ứng phép cộng (`+`)\n- `b[i] = 2` tương ứng phép nhân (`*`)\n\nHãy tính giá trị của biểu thức theo modulo `10^9 + 7` (ưu tiên phép nhân trước phép cộng/trừ).",
+  "input_spec": "- Dòng 1: số nguyên `n` (`1 <= n <= 10^5`).\n- Dòng 2: `n` số nguyên dương `a[0], ..., a[n-1]` (`1 <= a[i] <= 10^9`).\n- Dòng 3: `n - 1` số nguyên `b[1], ..., b[n-1]` (`b[i]` thuộc `{0, 1, 2}`).",
+  "output_spec": "Ghi ra giá trị biểu thức theo modulo `10^9 + 7` (luôn nằm trong đoạn `[0, 10^9 + 6]`).",
+  "samples": [
+    {
+      "input": "6\n3 5 3 2 7 4\n0 1 2 2 1",
+      "output": "44",
+      "explanation": "Biểu thức là 3 - 5 + 3 * 2 * 7 + 4 = 3 - 5 + 42 + 4 = 44."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- `n <= 10^5`, cần duyệt tuyến tính `O(n)`.\n- Phép nhân (`*`) có độ ưu tiên cao hơn phép cộng (`+`) và phép trừ (`-`), và kết quả cần lấy modulo `10^9 + 7`.\n\n**2. Cách suy nghĩ cho bài này:**\n- Một biểu thức chỉ gồm `+`, `-`, `*` thực chất là tổng/hiệu của các **cụm tích** (các số nối với nhau bởi dấu `*`).\n- Ta duy trì:\n  - `ans`: tổng các cụm tích đã hoàn tất trước đó.\n  - `cur`: giá trị cụm tích hiện tại (ban đầu `cur = a[0] % MOD`).\n  - `sign`: dấu của cụm tích hiện tại (`+1` hoặc `-1`, ban đầu `+1`).\n- Khi gặp phép toán `b[i]`:\n  - Nếu `b[i] == 2` (`*`): gộp tiếp vào cụm hiện tại: `cur = (cur * (a[i] % MOD)) % MOD`.\n  - Nếu `b[i] == 0` (`-`) hoặc `1` (`+`): cụm hiện tại đã kết thúc, cộng `sign * cur` vào `ans` (nhớ xử lý số âm khi mod!), rồi bắt đầu cụm mới `cur = a[i] % MOD` với dấu mới.\n- Sau vòng lặp, cộng nốt `sign * cur` vào `ans`.",
+  "hints": [
+    "Dùng `long long` và hằng số `MOD = 1000000007LL` để tránh tràn số khi nhân.",
+    "Duy trì biến `cur` là giá trị của cụm phép nhân hiện tại và `sign` (`1` hoặc `-1`) là dấu đứng trước cụm đó.",
+    "Khi phép trừ làm `ans` bị âm sau `% MOD`, nhớ cộng thêm `MOD` để đưa về `[0, MOD - 1]`."
+  ],
+  "complexity": "Time: O(n) | Space: O(n)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

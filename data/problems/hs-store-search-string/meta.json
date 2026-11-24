@@ -28,5 +28,10 @@
   "complexity": "O((N + Q) * |key|)",
   "id": "hs-store-search-string",
   "test_count": 10,
-  "elo": 950
+  "elo": 950,
+  "subtags": [
+    "stl-sim",
+    "hash"
+  ],
+  "midterm_slot": null
 }

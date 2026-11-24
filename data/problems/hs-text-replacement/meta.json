@@ -29,5 +29,10 @@
   "complexity": "O(|T| * |P1|)",
   "id": "hs-text-replacement",
   "test_count": 10,
-  "elo": 1050
+  "elo": 1050,
+  "subtags": [
+    "stl-sim",
+    "string"
+  ],
+  "midterm_slot": null
 }

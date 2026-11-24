@@ -2,7 +2,8 @@
   "title": "Điền phép toán + hoặc - để được giá trị b",
   "track": "midterm",
   "exam_tags": [
-    "GK 20212"
+    "GK 20212",
+    "GK 20171 (Bài C)"
   ],
   "topic": "backtrack-gen",
   "theory_chapter": "chap3",
@@ -31,5 +32,10 @@
   "reference_cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, b;\n    cin >> n >> b;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    // DP map/array: offset for sum up to 50000 (since n<=50, |ai|<=1000 -> |sum|<=50000)\n    const int OFF = 50000;\n    vector<long long> dp(2 * OFF + 1, 0), ndp(2 * OFF + 1, 0);\n    dp[OFF + a[0]] = 1;\n    for (int i = 1; i < n; i++) {\n        fill(ndp.begin(), ndp.end(), 0);\n        for (int s = -OFF; s <= OFF; s++) {\n            long long ways = dp[OFF + s];\n            if (!ways) continue;\n            if (abs(s + a[i]) <= OFF) ndp[OFF + s + a[i]] += ways;\n            if (abs(s - a[i]) <= OFF) ndp[OFF + s - a[i]] += ways;\n        }\n        dp.swap(ndp);\n    }\n    if (abs(b) > OFF) cout << 0 << \"\\n\";\n    else cout << dp[OFF + b] << \"\\n\";\n    return 0;\n}\n",
   "id": "gk-insert-plus-minus",
   "test_count": 10,
-  "elo": 1300
+  "elo": 1300,
+  "subtags": [
+    "backtrack",
+    "dp-counting"
+  ],
+  "midterm_slot": 3
 }

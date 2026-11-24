@@ -28,5 +28,10 @@
   "complexity": "O(n^3)",
   "id": "hs-task-assign-min-cost",
   "test_count": 10,
-  "elo": 1750
+  "elo": 1750,
+  "subtags": [
+    "graph",
+    "hungarian"
+  ],
+  "midterm_slot": null
 }

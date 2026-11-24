@@ -1,7 +1,7 @@
 {
   "id": "ck-matrix-max-reward",
   "title": "Đường đi phần thưởng lớn nhất trên ma trận (Quay lui đơn đường)",
-  "track": "midterm",
+  "track": "final",
   "topic": "backtrack-gen",
   "difficulty": "Trung bình",
   "exam_tags": [
@@ -32,5 +32,10 @@
     "space": "O(M * N)"
   },
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "backtrack",
+    "branch-bound"
+  ],
+  "midterm_slot": null
 }

@@ -31,5 +31,9 @@
     "space": "O(n * m)"
   },
   "test_count": 10,
-  "elo": 1100
+  "elo": 1100,
+  "subtags": [
+    "prefix-sum"
+  ],
+  "midterm_slot": 2
 }

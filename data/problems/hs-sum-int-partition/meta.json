@@ -28,5 +28,9 @@
   "complexity": "O(p(N)) với p(20) = 627",
   "id": "hs-sum-int-partition",
   "test_count": 10,
-  "elo": 1050
+  "elo": 1100,
+  "subtags": [
+    "backtrack"
+  ],
+  "midterm_slot": 3
 }

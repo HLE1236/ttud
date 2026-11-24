@@ -28,5 +28,11 @@
   "complexity": "O(số lệnh * số nút khi duyệt)",
   "id": "hs-tree-manipulation",
   "test_count": 10,
-  "elo": 1200
+  "elo": 1200,
+  "subtags": [
+    "graph",
+    "tree",
+    "dfs"
+  ],
+  "midterm_slot": null
 }

@@ -1,7 +1,7 @@
 {
   "id": "ck-electricity-bill",
   "title": "Tính tiền điện theo khung giờ",
-  "track": "midterm",
+  "track": "final",
   "topic": "stl-basic",
   "difficulty": "Cơ bản",
   "exam_tags": [
@@ -31,5 +31,9 @@
     "space": "O(1)"
   },
   "test_count": 10,
-  "elo": 850
+  "elo": 850,
+  "subtags": [
+    "array-basic"
+  ],
+  "midterm_slot": null
 }

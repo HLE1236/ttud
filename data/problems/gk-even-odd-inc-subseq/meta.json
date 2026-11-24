@@ -1,0 +1,38 @@
+{
+  "id": "gk-even-odd-inc-subseq",
+  "title": "Dãy con chẵn lẻ tăng dài nhất",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20241 (Kíp 2)"
+  ],
+  "topic": "dp-subseq",
+  "theory_chapter": "chap4b",
+  "difficulty": "Cơ bản",
+  "elo": 1250,
+  "midterm_slot": 4,
+  "subtags": [
+    "dp-subseq"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho một dãy số nguyên `A` gồm `n` phần tử `a[1], a[2], ..., a[n]`. Dãy con của `A` là một dãy thu được bằng cách loại bỏ đi một số phần tử của `A` hoặc không bỏ đi phần tử nào.\n\nMột dãy con được gọi là dãy con chẵn lẻ nếu **tất cả** các phần tử của dãy con là số chẵn hoặc **tất cả** các phần tử của dãy con là số lẻ. Một dãy con được gọi là tăng nếu giá trị các phần tử của dãy **không giảm** (`a[i_1] <= a[i_2] <= ... <= a[i_k]`). Hãy tìm độ dài dãy con chẵn lẻ tăng dài nhất của `A`.",
+  "input_spec": "- Dòng 1: một số nguyên dương `n` (`1 <= n <= 1000`).\n- Dòng 2: `n` số nguyên `a[1], a[2], ..., a[n]` (`|a[i]| <= 10^9`).",
+  "output_spec": "Ghi ra một số nguyên duy nhất là độ dài của dãy con chẵn lẻ tăng dài nhất của `A`.",
+  "samples": [
+    {
+      "input": "10\n5 2 3 4 6 7 8 9 10 11",
+      "output": "5",
+      "explanation": "Dãy con toàn chẵn tăng dài nhất là `2, 4, 6, 8, 10` có độ dài 5 (dãy toàn lẻ là `5, 7, 9, 11` hoặc `3, 7, 9, 11` độ dài 4)."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\nĐọc đề & Nhìn giới hạn: `n <= 1000`, tìm dãy con không giảm dài nhất cùng tính chẵn lẻ -> Biến thể **LIS (Quy hoạch động dãy con `O(n^2)`)**.\n\n**2. Cách suy nghĩ cho bài này:**\n- Gọi `dp[i]` là độ dài dãy con chẵn lẻ tăng dài nhất kết thúc tại `a[i]`.\n- Khởi tạo `dp[i] = 1`.\n- Với mỗi `j < i`: nếu `a[j] <= a[i]` VÀ `(a[j] & 1) == (a[i] & 1)` (cùng chẵn hoặc cùng lẻ), ta cập nhật `dp[i] = max(dp[i], dp[j] + 1)`.\n- Đáp án là `max(dp[0..n-1])`.",
+  "hints": [
+    "Với `n <= 1000`, vòng lặp `O(n^2)` chạy rất nhanh.",
+    "Chú ý đề bài nói dãy tăng là không giảm (`a[j] <= a[i]`).",
+    "Kiểm tra cùng tính chẵn lẻ bằng `(a[j] & 1) == (a[i] & 1)` (hoạt động đúng cả với số âm)."
+  ],
+  "complexity": "Time: O(n^2) | Space: O(n)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

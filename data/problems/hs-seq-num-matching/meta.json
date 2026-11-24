@@ -28,5 +28,10 @@
   "complexity": "O(n + m)",
   "id": "hs-seq-num-matching",
   "test_count": 10,
-  "elo": 1200
+  "elo": 1200,
+  "subtags": [
+    "string-matching",
+    "kmp"
+  ],
+  "midterm_slot": null
 }

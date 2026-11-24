@@ -30,5 +30,11 @@
   ],
   "complexity": "O(n^2) tối đa, thực tế cực nhanh nhờ cắt khoảng x",
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "graph",
+    "bfs",
+    "binary-search"
+  ],
+  "midterm_slot": null
 }

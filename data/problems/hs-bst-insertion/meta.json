@@ -28,5 +28,9 @@
   "complexity": "O(N * h) với h là chiều cao cây",
   "id": "hs-bst-insertion",
   "test_count": 10,
-  "elo": 1150
+  "elo": 1150,
+  "subtags": [
+    "stl-sim"
+  ],
+  "midterm_slot": null
 }

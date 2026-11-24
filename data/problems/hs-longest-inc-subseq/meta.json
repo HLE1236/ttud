@@ -30,5 +30,9 @@
   ],
   "complexity": "O(n log n) thời gian, O(n) bộ nhớ",
   "test_count": 10,
-  "elo": 1250
+  "elo": 1250,
+  "subtags": [
+    "dp-subseq"
+  ],
+  "midterm_slot": 4
 }

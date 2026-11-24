@@ -31,5 +31,9 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1400
+  "elo": 1400,
+  "subtags": [
+    "divide-conquer"
+  ],
+  "midterm_slot": null
 }

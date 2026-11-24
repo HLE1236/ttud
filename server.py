@@ -4,6 +4,7 @@ import sys
 import json
 import glob
 import time
+import random
 import shutil
 import socket
 import sqlite3
@@ -25,7 +26,7 @@ LECTURE_PDF_DIR = (
     or (
         os.path.join(os.path.dirname(BASE_DIR), "pdf-shared")
         if os.path.isdir(os.path.join(os.path.dirname(BASE_DIR), "pdf-shared"))
-        else r"D:\2026.1\TTUD\pdf-shared"
+        else ""
     )
 )
 COMPAT_INC_DIR = os.path.join(BASE_DIR, "compat")
@@ -47,10 +48,17 @@ def find_gxx():
         return shutil.which(env_cxx) or env_cxx
 
     if os.name == "nt":
-        win_gxx = r"C:\msys64\ucrt64\bin\g++.exe"
-        if os.path.exists(win_gxx):
-            return win_gxx
-        return shutil.which("g++") or "g++"
+        for win_gxx in (
+            shutil.which("g++"),
+            r"C:\msys64\ucrt64\bin\g++.exe",
+            r"C:\msys64\mingw64\bin\g++.exe",
+            r"C:\MinGW\bin\g++.exe",
+            r"C:\TDM-GCC-64\bin\g++.exe",
+            r"C:\Program Files (x86)\Dev-Cpp\MinGW64\bin\g++.exe",
+        ):
+            if win_gxx and os.path.isfile(win_gxx):
+                return win_gxx
+        return "g++"
 
     if sys.platform == "darwin":
         # Prefer GNU g++ from Homebrew (has native <bits/stdc++.h>) before Apple Clang
@@ -80,8 +88,14 @@ def now_iso():
 
 def get_judge_env():
     env = os.environ.copy()
-    if os.path.isdir(MINGW_BIN):
-        env["PATH"] = MINGW_BIN + os.pathsep + env.get("PATH", "")
+    extra_bins = []
+    gxx_dir = os.path.dirname(GXX_PATH) if GXX_PATH else ""
+    if gxx_dir and os.path.isdir(gxx_dir):
+        extra_bins.append(gxx_dir)
+    if os.path.isdir(MINGW_BIN) and MINGW_BIN not in extra_bins:
+        extra_bins.append(MINGW_BIN)
+    if extra_bins:
+        env["PATH"] = os.pathsep.join(extra_bins) + os.pathsep + env.get("PATH", "")
     return env
 
 
@@ -220,6 +234,8 @@ def load_all_problem_summaries():
                 "has_checker": m.get("has_checker", False),
                 "test_count": m.get("test_count", 0),
                 "theory_chapter": m.get("theory_chapter", "chap1"),
+                "midterm_slot": m.get("midterm_slot"),
+                "subtags": m.get("subtags", []),
             })
     return items
 
@@ -674,6 +690,324 @@ def judge_stress_test(pid, code, max_iters=60):
     return {"status": "PASSED", "iters": tested}, 200
 
 
+MIDTERM_SLOT_BANDS = {
+    "easy": {
+        1: (800, 850),
+        2: (950, 1050),
+        3: (950, 1200),
+        4: (950, 1250),
+        5: (1550, 1650),
+    },
+    "standard": {
+        1: (800, 900),
+        2: (1000, 1150),
+        3: (1100, 1350),
+        4: (1150, 1450),
+        5: (1550, 1800),
+    },
+    "hard": {
+        1: (850, 900),
+        2: (1050, 1300),
+        3: (1250, 1500),
+        4: (1350, 1700),
+        5: (1750, 1950),
+    },
+}
+
+MIDTERM_AVG_TARGETS = {
+    "easy": (1100, 1200),
+    "standard": (1250, 1380),
+    "hard": (1420, 1600),
+}
+
+FINAL_SLOT_TOPICS = {
+    1: {"stl-basic", "prefix-sum", "two-pointers", "greedy", "graph-traversal"},
+    2: {"stl-basic", "prefix-sum", "two-pointers", "greedy", "graph-traversal", "graph-shortest-mst"},
+    3: {"backtrack-gen", "dp-1d", "dp-subseq", "dp-knapsack", "graph-traversal", "graph-shortest-mst", "divide-conquer"},
+    4: {"dp-1d", "dp-subseq", "dp-knapsack", "dp-grid", "graph-shortest-mst", "graph-advanced", "branch-bound"},
+    5: {"graph-advanced", "graph-shortest-mst", "dp-grid", "dp-knapsack", "branch-bound"},
+}
+
+FINAL_SLOT_BANDS = {
+    "easy": {
+        1: (800, 1100),
+        2: (1000, 1250),
+        3: (1150, 1350),
+        4: (1250, 1550),
+        5: (1550, 1750),
+    },
+    "standard": {
+        1: (850, 1200),
+        2: (1100, 1350),
+        3: (1200, 1450),
+        4: (1350, 1700),
+        5: (1650, 1950),
+    },
+    "hard": {
+        1: (1050, 1250),
+        2: (1200, 1400),
+        3: (1300, 1550),
+        4: (1500, 1800),
+        5: (1750, 2100),
+    },
+}
+
+FINAL_AVG_TARGETS = {
+    "easy": (1150, 1350),
+    "standard": (1300, 1500),
+    "hard": (1450, 1700),
+}
+
+
+def _query_avoid_sets(db_path, avoid_solved=True, avoid_recent=True):
+    solved_ids = set()
+    recent_ids = set()
+    if not db_path or not os.path.isfile(db_path):
+        return solved_ids, recent_ids
+    conn = None
+    try:
+        conn = sqlite3.connect(db_path, timeout=5)
+        cur = conn.cursor()
+        if avoid_solved:
+            try:
+                cur.execute("SELECT DISTINCT problem_id FROM submissions WHERE verdict = 'AC'")
+                solved_ids.update(r[0] for r in cur.fetchall() if r[0])
+            except sqlite3.Error:
+                pass
+            try:
+                cur.execute("SELECT problem_id FROM problem_status WHERE solved = 1")
+                solved_ids.update(r[0] for r in cur.fetchall() if r[0])
+            except sqlite3.Error:
+                pass
+        if avoid_recent:
+            try:
+                cur.execute("SELECT problems_json FROM exam_history ORDER BY id DESC LIMIT 5")
+                for (pj,) in cur.fetchall():
+                    try:
+                        items = json.loads(pj or "[]")
+                        if isinstance(items, list):
+                            for item in items:
+                                if isinstance(item, str):
+                                    recent_ids.add(item)
+                                elif isinstance(item, dict):
+                                    pid = item.get("problem_id") or item.get("id")
+                                    if pid:
+                                        recent_ids.add(pid)
+                    except Exception:
+                        pass
+            except sqlite3.Error:
+                pass
+    except sqlite3.Error:
+        pass
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+    return solved_ids, recent_ids
+
+
+def _filter_band_with_widening(pool, band):
+    if not pool or band is None:
+        return list(pool)
+    lo, hi = band
+    filtered = [p for p in pool if lo <= p.get("elo", 1200) <= hi]
+    step = 100
+    while not filtered and step <= 1000:
+        filtered = [p for p in pool if (lo - step) <= p.get("elo", 1200) <= (hi + step)]
+        step += 100
+    return filtered if filtered else list(pool)
+
+
+def _is_monotonic_elo(chosen):
+    elos = [p.get("elo", 1200) for p in chosen]
+    return elos[0] <= elos[1] <= elos[2] <= elos[3] < elos[4]
+
+
+def _pick_from_slot(tiered_pool, avoid_ids):
+    fresh = [p for p in tiered_pool if p["id"] not in avoid_ids]
+    if fresh and random.random() < 0.85:
+        return random.choice(fresh)
+    return random.choice(tiered_pool)
+
+
+def _fallback_monotonic_tuple(slot_pools, avoid_ids, require_final_curriculum=False):
+    # Deterministic fallback: try sorted pools from lowest to highest Elo
+    s1 = sorted(slot_pools[1], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
+    s2 = sorted(slot_pools[2], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
+    s3 = sorted(slot_pools[3], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
+    s4 = sorted(slot_pools[4], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
+    s5 = sorted(slot_pools[5], key=lambda p: (p["id"] in avoid_ids, -p.get("elo", 1200)))
+    for p1 in s1:
+        for p2 in s2:
+            if p2["id"] == p1["id"] or p2["elo"] < p1["elo"]:
+                continue
+            for p3 in s3:
+                if p3["id"] in (p1["id"], p2["id"]) or p3["elo"] < p2["elo"]:
+                    continue
+                for p4 in s4:
+                    if p4["id"] in (p1["id"], p2["id"], p3["id"]) or p4["elo"] < p3["elo"]:
+                        continue
+                    for p5 in s5:
+                        if p5["id"] in (p1["id"], p2["id"], p3["id"], p4["id"]) or p5["elo"] <= p4["elo"]:
+                            continue
+                        cand = [p1, p2, p3, p4, p5]
+                        if require_final_curriculum:
+                            final_cnt = sum(
+                                1 for p in cand
+                                if p.get("track") == "final" or p.get("topic", "").startswith("graph")
+                            )
+                            if final_cnt < 2:
+                                continue
+                        return cand
+    return None
+
+
+def generate_exam(params=None, db_path=DB_PATH):
+    params = params or {}
+    track = str(params.get("track") or "midterm").strip().lower()
+    if track not in ("midterm", "final"):
+        raise ValueError(f"Invalid track: {track}")
+    preset_level = str(params.get("preset_level") or "standard").strip().lower()
+    if preset_level not in ("easy", "standard", "hard", "custom"):
+        raise ValueError(f"Invalid preset_level: {preset_level}")
+
+    avoid_solved = bool(params.get("avoid_solved", True))
+    avoid_recent = bool(params.get("avoid_recent", True))
+
+    target_min = params.get("target_elo_min")
+    target_max = params.get("target_elo_max")
+    if target_min is not None:
+        target_min = int(target_min)
+    if target_max is not None:
+        target_max = int(target_max)
+
+    all_problems = load_all_problem_summaries()
+    solved_ids, recent_ids = _query_avoid_sets(db_path, avoid_solved=avoid_solved, avoid_recent=avoid_recent)
+    avoid_ids = solved_ids | recent_ids
+
+    if track == "midterm":
+        base_pool = [
+            p for p in all_problems
+            if p.get("track") == "midterm"
+            and not p["id"].startswith("ck-")
+            and p.get("theory_chapter") != "chap5"
+            and not p.get("topic", "").startswith("graph")
+            and p.get("midterm_slot") in (1, 2, 3, 4, 5)
+        ]
+        slot_full = {s: [p for p in base_pool if p.get("midterm_slot") == s] for s in (1, 2, 3, 4, 5)}
+        bands = MIDTERM_SLOT_BANDS.get(preset_level)
+        slot_tiered = {
+            s: _filter_band_with_widening(slot_full[s], bands[s] if bands else None)
+            for s in (1, 2, 3, 4, 5)
+        }
+        avg_lo, avg_hi = MIDTERM_AVG_TARGETS.get(
+            preset_level,
+            (
+                target_min if target_min is not None else 1150,
+                target_max if target_max is not None else 1450,
+            ),
+        )
+    else:
+        slot_full = {}
+        for s in (1, 2, 3, 4, 5):
+            allowed_topics = FINAL_SLOT_TOPICS[s]
+            pool = [p for p in all_problems if p.get("topic") in allowed_topics]
+            if s == 5:
+                pool = [p for p in pool if p.get("elo", 1200) >= 1500] or pool
+            slot_full[s] = pool
+        bands = FINAL_SLOT_BANDS.get(preset_level)
+        slot_tiered = {
+            s: _filter_band_with_widening(slot_full[s], bands[s] if bands else None)
+            for s in (1, 2, 3, 4, 5)
+        }
+        avg_lo, avg_hi = FINAL_AVG_TARGETS.get(
+            preset_level,
+            (
+                target_min if target_min is not None else 1250,
+                target_max if target_max is not None else 1550,
+            ),
+        )
+
+    if avg_lo > avg_hi:
+        avg_lo, avg_hi = avg_hi, avg_lo
+
+    for s in (1, 2, 3, 4, 5):
+        if not slot_tiered[s]:
+            raise RuntimeError(f"Empty problem pool for track={track}, slot={s}")
+
+    best_cand = None
+    best_cost = None
+
+    for _ in range(60):
+        cand = [_pick_from_slot(slot_tiered[s], avoid_ids) for s in (1, 2, 3, 4, 5)]
+        if len({p["id"] for p in cand}) != 5:
+            continue
+        if not _is_monotonic_elo(cand):
+            continue
+        if track == "final":
+            final_cnt = sum(
+                1 for p in cand
+                if p.get("track") == "final" or p.get("topic", "").startswith("graph")
+            )
+            if final_cnt < 2:
+                continue
+
+        avg_elo = sum(p.get("elo", 1200) for p in cand) / 5.0
+        if avg_elo < avg_lo:
+            elo_dist = avg_lo - avg_elo
+        elif avg_elo > avg_hi:
+            elo_dist = avg_elo - avg_hi
+        else:
+            elo_dist = 0.0
+
+        avoid_penalty = sum(
+            (10000 if p["id"] in solved_ids else 0) + (5000 if p["id"] in recent_ids else 0)
+            for p in cand
+        )
+        cost = avoid_penalty + elo_dist + random.uniform(0.0, 5.0)
+        if best_cost is None or cost < best_cost:
+            best_cost = cost
+            best_cand = cand
+
+    if best_cand is None:
+        best_cand = _fallback_monotonic_tuple(
+            slot_tiered, avoid_ids, require_final_curriculum=(track == "final")
+        )
+    if best_cand is None:
+        best_cand = _fallback_monotonic_tuple(
+            slot_full, avoid_ids, require_final_curriculum=(track == "final")
+        )
+    if best_cand is None:
+        raise RuntimeError(f"Unable to generate valid 5-problem exam for track={track}, level={preset_level}")
+
+    avg_elo = int(round(sum(p.get("elo", 1200) for p in best_cand) / 5.0))
+    level_labels = {
+        "easy": "Khởi động / Dễ",
+        "standard": "Chuẩn",
+        "hard": "Nâng cao / Khó",
+        "custom": f"Tùy chỉnh ({avg_lo}–{avg_hi})",
+    }
+    track_label = "Giữa kỳ" if track == "midterm" else "Cuối kỳ"
+    exam_id = f"gen-{track}-{preset_level}-{int(time.time())}-{random.randint(100, 999)}"
+    title = f"Đề {track_label} Tự sinh · {level_labels[preset_level]}"
+    teacher_intro = (
+        f"Đề {track_label} tự sinh mức {level_labels[preset_level]} (Elo TB ~{avg_elo}), "
+        f"gồm 5 câu tăng dần độ khó theo chuẩn cấu trúc thi."
+    )
+    return {
+        "exam_id": exam_id,
+        "title": title,
+        "track": track,
+        "preset_level": preset_level,
+        "avg_elo": avg_elo,
+        "problems": [p["id"] for p in best_cand],
+        "problem_details": best_cand,
+        "teacher_intro": teacher_intro,
+    }
+
+
 class TTUDHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass  # Keep console clean
@@ -849,6 +1183,8 @@ class TTUDHandler(BaseHTTPRequestHandler):
             fname = os.path.basename(path[len("/api/lecture/"):])
             if not re.match(r"^lec\d+\.pdf$", fname):
                 return self.send_json({"error": "Invalid filename"}, 400)
+            if not LECTURE_PDF_DIR or not os.path.isdir(LECTURE_PDF_DIR):
+                return self.send_json({"error": "Lecture PDF not found"}, 404)
             fpath = os.path.join(LECTURE_PDF_DIR, fname)
             if not os.path.isfile(fpath):
                 return self.send_json({"error": "Lecture PDF not found"}, 404)
@@ -1008,6 +1344,15 @@ class TTUDHandler(BaseHTTPRequestHandler):
             conn.commit()
             conn.close()
             return self.send_json({"ok": True})
+
+        if path == "/api/exam/generate":
+            try:
+                res = generate_exam(body or {}, db_path=DB_PATH)
+                return self.send_json(res)
+            except ValueError as e:
+                return self.send_json({"error": str(e)}, 400)
+            except Exception as e:
+                return self.send_json({"error": str(e)}, 500)
 
         if path == "/api/exam/finish":
             exam_id = str(body.get("exam_id", "custom"))

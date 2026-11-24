@@ -29,5 +29,10 @@
   "complexity": "O(n * k)",
   "id": "hs-c-k-n",
   "test_count": 10,
-  "elo": 1000
+  "elo": 1000,
+  "subtags": [
+    "dp-counting",
+    "math-mod"
+  ],
+  "midterm_slot": 4
 }

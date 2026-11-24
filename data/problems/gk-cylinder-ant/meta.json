@@ -1,0 +1,38 @@
+{
+  "id": "gk-cylinder-ant",
+  "title": "Kiến ăn thức ăn trên ống hình trụ (Cylindrical Tube Ant)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20241"
+  ],
+  "topic": "dp-grid",
+  "theory_chapter": "chap4a",
+  "difficulty": "Trung bình",
+  "elo": 1250,
+  "midterm_slot": 4,
+  "subtags": [
+    "dp-grid"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho một ống hình trụ khi trải phẳng tạo thành lưới kích thước `M x N` ô. Ô tại hàng `i`, cột `j` chứa lượng thức ăn `a[i][j]`.\n\nMột con kiến xuất phát từ bất kỳ ô nào ở cột `1` (mép trái) và bò tới cột `N` (mép phải). Từ ô `(i, j)`, con kiến có thể đi sang một trong ba ô: `(i - 1, j + 1)`, `(i, j + 1)`, hoặc `(i + 1, j + 1)`. Do ống có dạng hình trụ, hàng trên cùng (hàng `1`) và hàng dưới cùng (hàng `M`) thông nhau: từ hàng `1` đi lên sẽ sang hàng `M`, và từ hàng `M` đi xuống sẽ sang hàng `1`.\n\nHãy tìm tổng lượng thức ăn lớn nhất mà con kiến có thể thu thập được.",
+  "input_spec": "- Dòng 1: 2 số nguyên dương `M` và `N` (`1 <= M, N <= 1000`).\n- `M` dòng tiếp theo: mỗi dòng chứa `N` số nguyên không âm `a[i][j]` (`0 <= a[i][j] <= 500`).",
+  "output_spec": "Ghi ra một số nguyên duy nhất là tổng lượng thức ăn lớn nhất thu thập được.",
+  "samples": [
+    {
+      "input": "4 4\n1 3 1 5\n2 2 4 1\n5 0 2 3\n0 6 1 2",
+      "output": "17",
+      "explanation": "Đường đi tối ưu: `(3, 1) -> (4, 2) -> (1, 3) -> (1, 4)` với tổng `5 + 6 + 1 + 5 = 17`."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\nĐọc đề & Nhìn giới hạn: Lưới `M x N` (`M, N <= 1000`), di chuyển từng cột từ trái sang phải theo 3 hướng -> **Quy hoạch động trên lưới (`dp-grid`)**.\n\n**2. Cách suy nghĩ cho bài này:**\n- Gọi `dp[i][j]` là lượng thức ăn tối đa khi đi tới ô `(i, j)` (đánh chỉ số `0..M-1`, `0..N-1`).\n- Cơ sở: `dp[i][0] = a[i][0]` với mọi `i = 0..M-1`.\n- Chuyển trạng thái theo từng cột `j` từ `1` đến `N - 1`:\n  `dp[i][j] = a[i][j] + max(dp[(i - 1 + M) % M][j - 1], dp[i][j - 1], dp[(i + 1) % M][j - 1])`.\n- Kết quả: `max_{0 <= i < M} dp[i][N - 1]`.",
+  "hints": [
+    "Dùng phép chia lấy dư `(i - 1 + M) % M` và `(i + 1) % M` để xử lý cuộn tròn giữa hàng đầu và hàng cuối.",
+    "Duyệt theo cột `j` ở vòng lặp ngoài, hàng `i` ở vòng lặp trong.",
+    "Có thể tối ưu bộ nhớ xuống `O(M)` bằng 2 mảng 1 chiều `cur` và `nxt`."
+  ],
+  "complexity": "Time: O(M * N) | Space: O(M)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

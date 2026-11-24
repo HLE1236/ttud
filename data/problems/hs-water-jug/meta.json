@@ -28,5 +28,10 @@
   "complexity": "O(a * b)",
   "id": "hs-water-jug",
   "test_count": 10,
-  "elo": 1200
+  "elo": 1200,
+  "subtags": [
+    "graph",
+    "bfs"
+  ],
+  "midterm_slot": null
 }

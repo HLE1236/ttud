@@ -1,0 +1,37 @@
+{
+  "id": "gk-dino",
+  "title": "Sắp xếp khủng long (DINO)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20201 (Bài 2)"
+  ],
+  "topic": "stl-basic",
+  "theory_chapter": "chap1",
+  "difficulty": "Cơ bản",
+  "elo": 1000,
+  "midterm_slot": null,
+  "subtags": [
+    "stl-sim"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Có `n` con khủng long (số hiệu `p[1], ..., p[n]` là một hoán vị của `{1..n}`) ban đầu ở trong chuồng (cơ chế Stack: vào sau ra trước, `p[1]` ở gần cửa chuồng nhất, `p[n]` ở sâu nhất). Bên cạnh có một hành lang (cơ chế Queue: vào trước ra trước).\n\nCho xâu `s` gồm các ký tự:\n- `'C'`: nếu chuồng còn khủng long thì 1 con ở cửa chuồng đi sang cuối hành lang.\n- `'H'`: nếu hành lang còn khủng long thì 1 con ở đầu hành lang đi vào cửa chuồng.\n\nHãy in ra thứ tự số hiệu các con khủng long trong chuồng từ cửa chuồng vào trong sau khi thực hiện hết xâu `s`.",
+  "input_spec": "- Dòng 1: số nguyên dương `n` (`1 <= n <= 10^5`).\n- Dòng 2: `n` số nguyên dương `p[1], p[2], ..., p[n]`.\n- Dòng 3: xâu `s` (`1 <= |s| <= 10^6`) chỉ gồm các ký tự `'C'` và `'H'`. Dữ liệu đảm bảo sau khi kết thúc, tất cả khủng long đều ở trong chuồng.",
+  "output_spec": "Ghi ra số hiệu của các con khủng long trong chuồng theo thứ tự từ cửa chuồng vào trong, cách nhau bởi dấu cách.",
+  "samples": [
+    {
+      "input": "4\n3 1 4 2\nCCHCCHHH",
+      "output": "4 3 1 2"
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Chuồng hoạt động theo cơ chế LIFO (`stack`: `p[1]` ở đỉnh, `p[n]` ở đáy).\n- Hành lang hoạt động theo cơ chế FIFO (`queue`).\n- Độ dài `|s| <= 10^6`, mỗi thao tác `'C'` hoặc `'H'` chỉ tốn `O(1)` với `std::stack` và `std::queue` -> tổng thời gian `O(n + |s|)`.\n\n**2. Cách suy nghĩ cho bài này:**\n- Khi khởi tạo `stack<int> cage`, chú ý `p[1]` phải nằm ở đỉnh (`top`), nên ta push ngược từ `p[n]` về `p[1]`.\n- Với mỗi ký tự `ch` trong `s`:\n  - Nếu `ch == 'C'` và `!cage.empty()`: lấy `cage.top()` đẩy vào `corridor`, rồi `cage.pop()`.\n  - Nếu `ch == 'H'` và `!corridor.empty()`: lấy `corridor.front()` đẩy vào `cage`, rồi `corridor.pop()`.\n- Cuối cùng lần lượt `top()` và `pop()` từ `cage` để in ra từ cửa chuồng vào trong.",
+  "hints": [
+    "Push `p` vào `stack<int> cage` theo thứ tự ngược từ `n - 1` về `0` để `p[0]` nằm ở đỉnh stack.",
+    "Luôn kiểm tra `!cage.empty()` trước khi lấy từ chuồng và `!corridor.empty()` trước khi lấy từ hành lang.",
+    "Dùng `ios::sync_with_stdio(false); cin.tie(nullptr);` vì `|s|` lên tới `10^6`."
+  ],
+  "complexity": "Time: O(n + |s|) | Space: O(n + |s|)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

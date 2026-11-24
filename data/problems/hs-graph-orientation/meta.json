@@ -34,5 +34,9 @@
   ],
   "complexity": "O(n + m)",
   "test_count": 10,
-  "elo": 1700
+  "elo": 1700,
+  "subtags": [
+    "graph"
+  ],
+  "midterm_slot": null
 }

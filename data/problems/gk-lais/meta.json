@@ -1,0 +1,44 @@
+{
+  "id": "gk-lais",
+  "title": "Dãy con đan dấu trị tuyệt đối tăng ngặt dài nhất (LAIS)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20202 (Bài 3)"
+  ],
+  "topic": "dp-subseq",
+  "theory_chapter": "chap4b",
+  "difficulty": "Nâng cao",
+  "elo": 1500,
+  "midterm_slot": 4,
+  "subtags": [
+    "dp-subseq",
+    "lis",
+    "fenwick-tree",
+    "coordinate-compression"
+  ],
+  "time_limit_ms": 2000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho dãy số gồm `n` số nguyên `a[1], a[2], ..., a[n]`. Dãy con đan dấu là dãy con (không nhất thiết liên tiếp) mà hai phần tử kế tiếp nhau bất kỳ có dấu trái ngược nhau và không có phần tử nào bằng `0`.\n\nTìm độ dài dãy con đan dấu dài nhất có trị tuyệt đối các phần tử tăng ngặt (`|b[1]| < |b[2]| < ... < |b[k]|`). Dãy con bất kỳ gồm `1` phần tử (khác `0`) được coi là thỏa mãn.",
+  "input_spec": "- Dòng 1: số nguyên dương `n` (`1 <= n <= 10^6`).\n- Dòng 2: `n` số nguyên `a[i]` cách nhau bởi dấu cách (`-10^9 <= a[i] <= 10^9`).",
+  "output_spec": "Ghi ra số nguyên duy nhất là độ dài dãy con đan dấu dài nhất có trị tuyệt đối các phần tử tăng ngặt.",
+  "samples": [
+    {
+      "input": "14\n2 34 4 -3 4 5 42 -6 45 7 9 10 11 12",
+      "output": "5",
+      "explanation": "Dãy con thỏa mãn dài nhất có độ dài 5 là: `2, -3, 4, -6, 7` (trị tuyệt đối: 2 < 3 < 4 < 6 < 7 và dấu đan xen +, -, +, -, +)."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Tìm dãy con (không liên tiếp) dài nhất thỏa mãn điều kiện tăng dần theo `|a[i]|` và đan dấu -> biến thể của bài toán Dãy con tăng dài nhất (LIS - Quy hoạch động).\n- Với `n <= 1000`, có thể QHD `O(n^2)`. Nhưng Subtask 3 có `n <= 10^6` và `|a[i]| <= 10^9` -> cần thuật toán `O(n log n)`!\n\n**2. Cách suy nghĩ cho bài này:**\n- Bỏ qua mọi phần tử `a[i] == 0`.\n- Định nghĩa 2 trạng thái theo dấu kết thúc:\n  - `dp_pos[v]`: độ dài lớn nhất kết thúc tại phần tử dương có trị tuyệt đối `v`.\n  - `dp_neg[v]`: độ dài lớn nhất kết thúc tại phần tử âm có trị tuyệt đối `v`.\n- Nếu `a[i] > 0`: `cur = 1 + max_{v < |a[i]|} dp_neg[v]`, rồi cập nhật `dp_pos[|a[i]|] = max(...)`.\n- Nếu `a[i] < 0`: `cur = 1 + max_{v < |a[i]|} dp_pos[v]`, rồi cập nhật `dp_neg[|a[i]|] = max(...)`.\n- Vì `|a[i]| <= 10^9`, ta **rời rạc hóa** (coordinate compression) tập giá trị `|a[i]|` về `[1..m]` và dùng **2 cây Fenwick Tree (BIT)** lấy Max tiền tố để truy vấn & cập nhật trong `O(log n)`.",
+  "hints": [
+    "Bỏ qua các phần tử `a[i] == 0` vì dãy con không được chứa số 0.",
+    "Rời rạc hóa các giá trị `|a[i]|` bằng `sort` + `unique` + `lower_bound`.",
+    "Dùng 2 Fenwick Tree `bit_pos` và `bit_neg` hỗ trợ cập nhật `max` và truy vấn `max` trên đoạn `[1 .. id - 1]`."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "test_count": 10
+}

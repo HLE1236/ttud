@@ -1,0 +1,40 @@
+{
+  "id": "gk-postman-minmax-vrp",
+  "title": "Thu gom bưu kiện với K bưu tá (Min-Max K-VRP)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20232 (Kíp 2 - Bài 4)"
+  ],
+  "topic": "branch-bound",
+  "theory_chapter": "chap3",
+  "difficulty": "Nâng cao",
+  "elo": 1900,
+  "midterm_slot": 5,
+  "subtags": [
+    "branch-bound",
+    "vrp",
+    "np-hard"
+  ],
+  "time_limit_ms": 2000,
+  "memory_limit_mb": 256,
+  "statement": "Có `N` điểm `1..N` cần thu gom bưu kiện và `K` bưu tá cùng xuất phát từ bưu điện (điểm `0`). Biết ma trận khoảng cách `d(i, j)` (`0 <= i, j <= N`). Mỗi điểm `1..N` phải được ghé thăm bởi đúng một bưu tá (các bưu tá không cần quay lại điểm `0` sau khi thu gom xong; có thể có bưu tá không đi điểm nào với quãng đường `0`).\n\nHãy tìm phương án phân chia và sắp xếp lộ trình cho `K` bưu tá sao cho **quãng đường lớn nhất** trong số quãng đường của `K` bưu tá là **nhỏ nhất** có thể.\n\n*Lưu ý trên hệ thống:* để chấm khớp đáp án chính xác (exact matching), bộ test giới hạn `1 <= N <= 12, 1 <= K <= 5` và yêu cầu in ra **một số nguyên duy nhất** là giá trị quãng đường lớn nhất tối ưu tìm được.",
+  "input_spec": "- Dòng 1: 2 số nguyên dương `N` và `K` (`1 <= N <= 12, 1 <= K <= 5`).\n- `N + 1` dòng tiếp theo: dòng thứ `i + 1` (`i = 0..N`) gồm `N + 1` số nguyên mô tả hàng `i` của ma trận khoảng cách `d` (`0 <= d[i][j] <= 100000`, `d[i][i] = 0`).",
+  "output_spec": "In ra một số nguyên duy nhất là giá trị nhỏ nhất có thể của quãng đường lớn nhất trong `K` lộ trình.",
+  "samples": [
+    {
+      "input": "6 2\n0 9 9 9 7 2 9\n9 0 3 0 2 8 1\n9 3 0 3 4 7 4\n9 0 3 0 2 8 1\n7 2 4 2 0 6 2\n2 8 7 8 6 0 8\n9 1 4 1 2 8 0",
+      "output": "10",
+      "explanation": "Lộ trình tối ưu: Bưu tá 1 đi `0 -> 5 -> 2` (độ dài `2 + 7 = 9`), bưu tá 2 đi `0 -> 4 -> 1 -> 3 -> 6` (độ dài `7 + 2 + 0 + 1 = 10`). Giá trị lớn nhất là `max(9, 10) = 10`."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\nĐọc đề & Nhìn giới hạn: `N <= 12`, `K <= 5`, chia `N` điểm cho `K` người đi từ `0` sao cho `max(độ dài các lộ trình)` nhỏ nhất (Min-Max K-VRP).\n- Hướng đi: Có thể giải chính xác bằng **Nhánh và cận** hoặc **Quy hoạch động trạng thái (Bitmask DP)**.\n\n**2. Cách suy nghĩ cho bài này:**\nVới `N <= 12`, ta có `2^N <= 4096` tập con điểm:\n- Bước 1: Dùng Bitmask DP `tsp[mask][u]` tính độ dài đường đi ngắn nhất xuất phát từ `0`, đi qua đúng tập điểm `mask` và kết thúc tại `u`. Từ đó suy ra `best_route[mask] = min_u tsp[mask][u]`.\n- Bước 2: Dùng DP trên tập con: `dp[k][mask]` là chi phí min-max tốt nhất khi dùng `k` bưu tá để phủ tập `mask`. Ta duyệt tập con `sub` của `mask`: `dp[k][mask] = min(dp[k][mask], max(dp[k-1][mask ^ sub], best_route[sub]))`.\n- Độ phức tạp `O(N^2 * 2^N + K * 3^N)`, với `N = 12, K = 5` chỉ khoảng `2.6 * 10^6` phép tính, chạy cực nhanh và cho đáp án chính xác tuyệt đối.",
+  "hints": [
+    "Tính trước `best_route[mask]` = độ dài đường đi ngắn nhất từ `0` qua tất cả điểm trong `mask` (không cần quay về `0`).",
+    "Dùng DP chia tập con: `dp[k][mask] = min_{sub <= mask} max(dp[k-1][mask ^ sub], best_route[sub])`.",
+    "Nếu `K > N` có thể rút gọn `K = N` vì tối đa chỉ cần `N` bưu tá."
+  ],
+  "complexity": "Time: O(N^2 * 2^N + K * 3^N) | Space: O(N * 2^N)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

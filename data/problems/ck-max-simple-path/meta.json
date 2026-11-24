@@ -31,5 +31,10 @@
     "space": "O(2^n * n)"
   },
   "test_count": 10,
-  "elo": 1800
+  "elo": 1800,
+  "subtags": [
+    "graph",
+    "bitmask-dp"
+  ],
+  "midterm_slot": null
 }

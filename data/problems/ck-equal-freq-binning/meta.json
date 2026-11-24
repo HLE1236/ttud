@@ -1,7 +1,7 @@
 {
   "id": "ck-equal-freq-binning",
   "title": "Chia khoảng tần suất cân bằng (Equal-Frequency Binning)",
-  "track": "midterm",
+  "track": "final",
   "topic": "dp-knapsack",
   "difficulty": "Nâng cao",
   "exam_tags": [
@@ -31,5 +31,11 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1750
+  "elo": 1750,
+  "subtags": [
+    "dp-knapsack",
+    "two-pointers",
+    "prefix-sum"
+  ],
+  "midterm_slot": null
 }

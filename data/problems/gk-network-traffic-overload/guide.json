@@ -1,0 +1,7 @@
+{
+  "pattern": "prefix-sum",
+  "recognize": "Đề bài có `m <= 2 * 10^6` truy vấn tổng đoạn `[u, v]` trên mảng tĩnh `n <= 2 * 10^5`. Đây là bài toán kinh điển áp dụng Mảng cộng dồn (Prefix Sum).",
+  "idea": "Tiền xử lý mảng `pref[i] = d[1] + ... + d[i]` (`long long`). Mỗi truy vấn `(u, v)` chỉ cần kiểm tra `pref[v] - pref[u - 1] > H` trong `O(1)`.",
+  "pseudocode": "Đọc n, L, H\npref[0] = 0\nVới i = 1 .. n:\n  Đọc x; pref[i] = pref[i - 1] + x\nĐọc m, ans = 0\nLặp m lần:\n  Đọc u, v\n  Nếu pref[v] - pref[u - 1] > H: ans++\nIn ans",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    long long L, H;\n    cin >> n >> L >> H;\n\n    vector<long long> pref(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        // TODO: Tính pref[i]\n    }\n\n    int m;\n    cin >> m;\n    int ans = 0;\n    while (m--) {\n        int u, v;\n        cin >> u >> v;\n        // TODO: Kiểm tra tổng đoạn [u, v] > H và cập nhật ans\n    }\n\n    cout << ans << \"\\n\";\n    return 0;\n}\n"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "gk-longest-decreasing-alternating-subseq",
+  "title": "Dãy con giảm ngặt chẵn lẻ xen kẽ dài nhất",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20232 (Kíp 2 - Bài 3)"
+  ],
+  "topic": "dp-subseq",
+  "theory_chapter": "chap4b",
+  "difficulty": "Trung bình",
+  "elo": 1550,
+  "midterm_slot": 4,
+  "subtags": [
+    "dp-subseq",
+    "lis",
+    "fenwick-tree"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho dãy số nguyên `A` gồm `n` số `a[1], a[2], ..., a[n]`. Hãy tìm độ dài dãy con (không nhất thiết liên tiếp) dài nhất có các phần tử **giảm ngặt** (`a[i_1] > a[i_2] > ... > a[i_k]`) và có tính **chẵn lẻ xen kẽ** nhau (tổng hai phần tử liên tiếp trong dãy con luôn là số lẻ).",
+  "input_spec": "- Dòng 1: số bộ test `T` (`1 <= T <= 10`).\n- Mỗi bộ test gồm 2 dòng:\n  - Dòng 1: số nguyên dương `n` (`1 <= n <= 100000`).\n  - Dòng 2: `n` số nguyên `a[1], a[2], ..., a[n]` (`|a[i]| <= 10^9`).",
+  "output_spec": "In ra `T` dòng, mỗi dòng là độ dài dãy con dài nhất thỏa mãn cho từng bộ test.",
+  "samples": [
+    {
+      "input": "2\n10\n107 -249 14 -7 -5 17 -9 -44 41 -22\n15\n155 19 104 -17 5 39 69 -32 7 6 -155 -27 39 -19 -15",
+      "output": "4\n5",
+      "explanation": "Test 1: dãy con độ dài 4, ví dụ `107, 14, -7, -44`. Test 2: độ dài 5, ví dụ `155, 104, -17, -32, -155`."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\nĐọc đề & Nhìn giới hạn: Tìm dãy con giảm ngặt dài nhất có điều kiện chẵn lẻ xen kẽ với `n <= 100000`.\n- Nếu dùng DP `O(n^2)` truyền thống sẽ bị TLE ở 20% test lớn (`n = 10^5`).\n- Hướng đi: Rời rạc hóa giá trị `a[i]` và dùng **2 cây Fenwick (BIT)** (hoặc Segment Tree) cho hai trạng thái kết thúc chẵn và kết thúc lẻ để đạt `O(n log n)`.\n\n**2. Cách suy nghĩ cho bài này:**\n- Gọi `dp[i]` là độ dài dãy con thỏa mãn dài nhất kết thúc tại `a[i]`.\n- `dp[i] = 1 + max(dp[j])` với `j < i`, `a[j] > a[i]`, và `(a[j] & 1) != (a[i] & 1)`.\n- Rời rạc hóa `a` theo thứ tự **giảm dần** (hoặc đảo ngược chỉ số `m - idx + 1`) để truy vấn `max` trên các giá trị `> a[i]` trở thành truy vấn `prefix max` trên Fenwick Tree!\n- Lưu ý số âm trong C++: dùng `(x & 1)` để lấy tính chẵn lẻ chính xác (0 là chẵn, 1 là lẻ).",
+  "hints": [
+    "Với `n <= 10^5`, cần tối ưu DP từ `O(n^2)` xuống `O(n log n)` bằng Fenwick Tree (BIT) tìm max.",
+    "Rời rạc hóa mảng `a` theo thứ tự giảm dần (giá trị lớn hơn có chỉ số nhỏ hơn) để truy vấn `a[j] > a[i]` thành `query(idx - 1)`.",
+    "Dùng 2 BIT: `bit[0]` lưu max độ dài kết thúc bằng số chẵn, `bit[1]` lưu max độ dài kết thúc bằng số lẻ."
+  ],
+  "complexity": "Time: O(T * n log n) | Space: O(n)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

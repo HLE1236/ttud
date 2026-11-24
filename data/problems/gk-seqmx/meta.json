@@ -1,0 +1,39 @@
+{
+  "id": "gk-seqmx",
+  "title": "Đoạn con dài ít nhất k có trung bình cộng lớn nhất (SEQMX)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20201 (Bài 4)"
+  ],
+  "topic": "prefix-sum",
+  "theory_chapter": "chap2",
+  "difficulty": "Khá",
+  "elo": 1300,
+  "midterm_slot": 2,
+  "subtags": [
+    "prefix-sum",
+    "binary-search"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho dãy số nguyên `a[1], a[2], ..., a[n]` và một số nguyên dương `k`.\n\nHãy tìm một đoạn con liên tiếp của `a` có ít nhất `k` phần tử và có trung bình cộng lớn nhất có thể.",
+  "input_spec": "- Dòng đầu: hai số nguyên dương `n` và `k` (`1 <= k <= n <= 10^5`).\n- Dòng tiếp theo: `n` số nguyên `a[1], a[2], ..., a[n]` (`-10^5 <= a[i] <= 10^5`).",
+  "output_spec": "Ghi trung bình cộng lớn nhất tìm được, làm tròn đến 5 chữ số thập phân (định dạng `%.5lf`).",
+  "samples": [
+    {
+      "input": "7 3\n2 4 5 1 3 4 1",
+      "output": "3.66667",
+      "explanation": "Đoạn con [2, 4, 5] có độ dài 3 >= k và trung bình cộng là (2 + 4 + 5) / 3 = 11 / 3 ≈ 3.66667."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- `n <= 10^5`, tìm đoạn con liên tiếp độ dài `>= k` có trung bình cộng lớn nhất -> không thể duyệt `O(n^2)` mọi đoạn `[l, r]`.\n- Bài toán hỏi giá trị lớn nhất của trung bình cộng: có tính đơn điệu theo đáp án -> nghĩ ngay tới **Tìm kiếm nhị phân kết quả** kết hợp **Mảng cộng dồn (Prefix Sum)**.\n\n**2. Cách suy nghĩ cho bài này:**\n- Giả sử ta muốn kiểm tra xem có tồn tại đoạn `[l, r]` (`r - l + 1 >= k`) có trung bình cộng `>= X` hay không:\n  `(a[l] + ... + a[r]) / (r - l + 1) >= X`\n  `<=> (a[l] - X) + ... + (a[r] - X) >= 0`.\n- Đặt `b[i] = a[i] - X` và mảng cộng dồn `pref[i] = b[1] + ... + b[i]` (`pref[0] = 0`).\n- Điều kiện trở thành: tồn tại `i >= k` và `j <= i - k` sao cho `pref[i] - pref[j] >= 0`, tức `pref[i] >= min_{0 <= j <= i - k} pref[j]`.\n- Ta chỉ cần duy trì `min_pref = min(min_pref, pref[i - k + 1])` khi duyệt `i` từ `k` đến `n` -> kiểm tra trong `O(n)`.\n- Chạy tìm kiếm nhị phân `65` lần trên `[min(a), max(a)]` -> tổng độ phức tạp `O(n log(maxA / eps))`.",
+  "hints": [
+    "Chặt nhị phân giá trị trung bình cộng `mid` trên đoạn `[min(a), max(a)]` với khoảng 60–65 bước lặp.",
+    "Trừ mỗi phần tử `a[i]` đi `mid`, bài toán kiểm tra quy về: có đoạn con độ dài `>= k` nào có tổng `>= 0` không.",
+    "Dùng mảng cộng dồn `pref[i]` của dãy `(a[i] - mid)` và lưu `min_pref` của các vị trí `0 .. i - k` để kiểm tra trong `O(n)`."
+  ],
+  "complexity": "Time: O(n * 65) | Space: O(n)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

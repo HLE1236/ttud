@@ -31,5 +31,9 @@
     "space": "O(n^2)"
   },
   "test_count": 10,
-  "elo": 1300
+  "elo": 1300,
+  "subtags": [
+    "graph"
+  ],
+  "midterm_slot": null
 }

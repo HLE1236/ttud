@@ -1,0 +1,41 @@
+{
+  "id": "gk-binary-crossword",
+  "title": "Ô chữ nhị phân",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20212 (Bài 3)"
+  ],
+  "topic": "stl-basic",
+  "theory_chapter": "chap1",
+  "difficulty": "Trung bình",
+  "elo": 1250,
+  "midterm_slot": null,
+  "subtags": [
+    "stl-sim"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho một bảng kích thước `N x N` trong đó mỗi ô chứa một bit `0` hoặc `1`. Cho một tập `D` gồm `M` từ (mỗi từ là một xâu nhị phân độ dài `<= 50`).\n\nMột từ trong bảng là một dãy các bit trong một số ô liên tiếp cạnh nhau trên `1` hàng nào đó của bảng (từ trái sang phải). Hãy đếm số từ trong bảng xuất hiện trong tập `D`.",
+  "input_spec": "- Dòng 1: số nguyên dương `N` (`1 <= N <= 100`).\n- Dòng `i + 1` (`i = 1..N`): chứa dòng thứ `i` của bảng (gồm `N` bit `0` hoặc `1`).\n- Dòng `N + 2`: số nguyên dương `M` (`1 <= M <= 10^5`).\n- `M` dòng tiếp theo: mỗi dòng chứa `1` từ (xâu nhị phân độ dài `<= 50`) của tập `D`.",
+  "output_spec": "Ghi ra số lượng từ của bảng xuất hiện trong tập `D`.",
+  "samples": [
+    {
+      "input": "4\n0101\n1100\n0011\n1010\n5\n01\n110\n00\n1010\n1111",
+      "output": "8",
+      "explanation": "Các lần xuất hiện theo hàng: hàng 1 có `01` (2 lần); hàng 2 có `110`, `00`; hàng 3 có `00`, `01`; hàng 4 có `1010`, `01`. Tổng cộng 8 lần."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Bảng nhỏ `N <= 100` nhưng tập từ điển `D` lớn (`M <= 10^5`), mỗi từ dài tối đa `50`.\n- Nếu sinh tất cả các đoạn con trên các hàng có độ dài `<= 50`, tổng số đoạn con tối đa là `100 * 100 * 50 = 5 * 10^5`.\n\n**2. Cách suy nghĩ cho bài này:**\n- Cách 1 (STL `unordered_set` / Hash): Lưu `M` từ của `D` vào `unordered_set<string>` (hoặc hash 64-bit theo cặp `(độ dài, giá trị)` vì độ dài `<= 50` vừa khít `uint64_t`!). Sau đó duyệt mọi `(hàng i, cột bắt đầu j)` và mở rộng độ dài `1..50` để tra cứu.\n- Cách 2 (Trie nhị phân - tối ưu nhất): Dựng cây Trie nhị phân cho `M` từ trong `D` (đánh dấu `is_word = true` ở nút kết thúc, tự động xử lý trùng lặp trong `D`). Với mỗi `(i, j)` trên bảng, đi dần xuống Trie tối đa `50` bước; nếu rẽ nhánh không tồn tại thì `break` ngay, gặp `is_word` thì `ans++`.",
+  "hints": [
+    "Mỗi từ chỉ nằm trên 1 hàng từ trái sang phải và có độ dài `<= 50`.",
+    "Dựng cây Trie 2 nhánh (`0` và `1`) cho `M` từ của tập `D`, đánh dấu `is_word = true` ở nút cuối của mỗi từ.",
+    "Với mỗi ô `(i, j)`, duyệt `k` từ `j` đến `min(n - 1, j + 49)` để đi xuống cây Trie; nếu gặp `nxt[b] == -1` thì dừng sớm."
+  ],
+  "complexity": {
+    "time": "O(M * L + N^2 * L) với L <= 50",
+    "space": "O(M * L)"
+  },
+  "test_count": 10
+}

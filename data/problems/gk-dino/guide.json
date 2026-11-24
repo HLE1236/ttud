@@ -1,0 +1,7 @@
+{
+  "pattern": "stack-queue-sim",
+  "recognize": "Đề bài mô tả trực tiếp hai cấu trúc dữ liệu `Stack` (vào sau ra trước) và `Queue` (vào trước ra trước) với `|s| <= 10^6` thao tác. Mỗi thao tác `O(1)` nên mô phỏng trực tiếp bằng `std::stack` và `std::queue`.",
+  "idea": "Đẩy các phần tử của `p` từ cuối về đầu vào `stack<int> cage` để `p[0]` ở đỉnh (`top`). Duyệt từng ký tự của `s`: gặp `'C'` chuyển đỉnh `cage` sang `queue<int> corridor` (nếu `cage` không rỗng); gặp `'H'` chuyển đầu `corridor` sang `cage` (nếu `corridor` không rỗng). Cuối cùng pop hết `cage` để in kết quả.",
+  "pseudocode": "Đọc n, mảng p[0..n-1], xâu s\nKhởi tạo stack cage (push p[n-1] .. p[0]), queue corridor\nVới mỗi ký tự ch trong s:\n  Nếu ch == 'C' và cage không rỗng:\n    corridor.push(cage.top()); cage.pop()\n  Nếu ch == 'H' và corridor không rỗng:\n    cage.push(corridor.front()); corridor.pop()\nTrong khi cage không rỗng:\n  In cage.top(), cage.pop()",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<int> p(n);\n    for (int i = 0; i < n; i++) cin >> p[i];\n    string s;\n    cin >> s;\n\n    stack<int> cage;\n    for (int i = n - 1; i >= 0; i--) cage.push(p[i]);\n    queue<int> corridor;\n\n    // TODO: Duyệt xâu s để mô phỏng thao tác 'C' và 'H'\n    // TODO: In các phần tử trong cage từ đỉnh xuống đáy\n\n    return 0;\n}\n"
+}

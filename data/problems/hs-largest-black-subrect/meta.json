@@ -28,5 +28,9 @@
   "complexity": "O(n * m)",
   "id": "hs-largest-black-subrect",
   "test_count": 10,
-  "elo": 1600
+  "elo": 1600,
+  "subtags": [
+    "dp-grid"
+  ],
+  "midterm_slot": 4
 }

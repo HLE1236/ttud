@@ -29,5 +29,9 @@
   "complexity": "Quay lui có đánh dấu O(1) mỗi bước",
   "id": "hs-sudoku-count",
   "test_count": 10,
-  "elo": 1300
+  "elo": 1300,
+  "subtags": [
+    "backtrack"
+  ],
+  "midterm_slot": 3
 }

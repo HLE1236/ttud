@@ -28,5 +28,10 @@
   "complexity": "O(tổng độ dài các xâu)",
   "id": "hs-hash-string",
   "test_count": 10,
-  "elo": 1050
+  "elo": 1050,
+  "subtags": [
+    "stl-sim",
+    "math-mod"
+  ],
+  "midterm_slot": null
 }

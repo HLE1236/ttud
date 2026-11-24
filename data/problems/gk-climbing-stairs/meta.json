@@ -31,5 +31,9 @@
   "reference_cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<long long> dp(max(4, n + 1), 0);\n    dp[1] = 1; dp[2] = 2; dp[3] = 4;\n    for (int i = 4; i <= n; i++) {\n        dp[i] = dp[i - 1] + dp[i - 2] + dp[i - 3];\n    }\n    cout << dp[n] << \"\\n\";\n    return 0;\n}\n",
   "id": "gk-climbing-stairs",
   "test_count": 8,
-  "elo": 950
+  "elo": 950,
+  "subtags": [
+    "dp-1d"
+  ],
+  "midterm_slot": 4
 }

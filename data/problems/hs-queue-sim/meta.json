@@ -32,5 +32,10 @@
     "space": "O(Q)"
   },
   "test_count": 10,
-  "elo": 950
+  "elo": 950,
+  "subtags": [
+    "stl-sim",
+    "queue"
+  ],
+  "midterm_slot": null
 }

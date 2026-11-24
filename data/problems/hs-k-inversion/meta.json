@@ -29,5 +29,10 @@
   "complexity": "O(k * n log n)",
   "id": "hs-k-inversion",
   "test_count": 10,
-  "elo": 1700
+  "elo": 1700,
+  "subtags": [
+    "dp-subseq",
+    "dp-counting"
+  ],
+  "midterm_slot": 4
 }

@@ -1,0 +1,38 @@
+{
+  "id": "gk-run",
+  "title": "Cắt dãy thành ít đoạn con tăng nhất (RUN)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20201 (Bài 1)"
+  ],
+  "topic": "stl-basic",
+  "theory_chapter": "chap1",
+  "difficulty": "Cơ bản",
+  "elo": 850,
+  "midterm_slot": 1,
+  "subtags": [
+    "array-basic"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Huyền đang có một dãy số nguyên `a = a[1], a[2], ..., a[n]`. Cô muốn cắt `a` thành các đoạn con gồm các phần tử liên tiếp của `a`, sao cho mỗi đoạn đều là một dãy tăng ngặt (`a[i] < a[i+1]`).\n\nHãy tính xem cô phải cắt `a` thành ít nhất bao nhiêu đoạn để thỏa mãn tính chất trên.",
+  "input_spec": "- Dòng đầu: số nguyên dương `n` (`1 <= n <= 10^5`).\n- Dòng tiếp theo: `n` số nguyên `a[1], a[2], ..., a[n]` (`0 <= a[i] <= 10^9`).",
+  "output_spec": "Ghi một số nguyên duy nhất là số ít nhất các đoạn con tăng của `a`.",
+  "samples": [
+    {
+      "input": "6\n3 6 1 7 8 2",
+      "output": "3",
+      "explanation": "Cách cắt tối ưu gồm 3 đoạn: [3, 6], [1, 7, 8], [2]."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Với `n <= 10^5`, ta cần thuật toán `O(n)`.\n- Để số đoạn cắt là ít nhất, ta luôn cố gắng kéo dài đoạn tăng hiện tại nhất có thể, chỉ bắt đầu đoạn mới khi gặp phần tử không lớn hơn phần tử đứng trước (`a[i] <= a[i-1]`).\n\n**2. Cách suy nghĩ cho bài này:**\n- Khởi tạo `ans = 1` (vì luôn có ít nhất 1 đoạn bắt đầu từ `a[1]`).\n- Duyệt từ `a[2]` đến `a[n]`: nếu `a[i] <= a[i-1]` thì không thể nối tiếp vào đoạn hiện tại, ta phải cắt tại đây (`ans++`).\n- Thậm chí không cần lưu cả mảng, chỉ cần giữ giá trị phần tử liền trước `prev`.",
+  "hints": [
+    "Bắt đầu với `ans = 1` cho đoạn đầu tiên.",
+    "Mỗi khi `a[i] <= a[i-1]`, bắt buộc phải cắt sang một đoạn mới nên tăng `ans` lên 1.",
+    "Chú ý dấu `<=` vì dãy tăng ngặt không cho phép hai phần tử liên tiếp bằng nhau."
+  ],
+  "complexity": "Time: O(n) | Space: O(1)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

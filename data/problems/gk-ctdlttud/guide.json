@@ -1,0 +1,7 @@
+{
+  "pattern": "backtrack-permutation",
+  "recognize": "Bài toán điền chữ số đôi một khác nhau cho 6 chữ cái (`C, T, D, L, G, U`). Số cấu hình tối đa là `P(10, 6) = 151200`, nên dùng quay lui thử mọi chỉnh hợp.",
+  "idea": "Dùng hàm quay lui `backtrack(idx)` gán lần lượt chữ số cho 6 chữ cái với mảng đánh dấu `used[10]` (riêng `C` và `T` thử từ `1..9`). Khi đủ 6 chữ cái, tính `CTDLGT + TTUD`, nếu bằng `N` thì tăng `ans`.",
+  "pseudocode": "backtrack(idx):\n  Nếu idx == 6:\n    Tính ctdlgt và ttud từ d[0..5]\n    Nếu ctdlgt + ttud == N: ans++\n    return\n  start = (idx == 0 hoặc idx == 1) ? 1 : 0\n  Với val = start .. 9:\n    Nếu !used[val]:\n      used[val] = true; d[idx] = val\n      backtrack(idx + 1)\n      used[val] = false",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long N, ans = 0;\nbool used[10];\nint d[6]; // 0:C, 1:T, 2:D, 3:L, 4:G, 5:U\n\nvoid backtrack(int idx) {\n    // TODO: Base case idx == 6 -> tính CTDLGT + TTUD và so sánh với N\n    // TODO: Thử val từ start (1 nếu C hoặc T, ngược lại 0) đến 9 chưa dùng\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> N;\n    backtrack(0);\n    cout << ans << \"\\n\";\n    return 0;\n}\n"
+}

@@ -1,7 +1,7 @@
 {
   "id": "ck-stock-k-transactions",
   "title": "Đầu tư chứng khoán tối đa K lần giao dịch (Stock K)",
-  "track": "midterm",
+  "track": "final",
   "topic": "dp-knapsack",
   "difficulty": "Nâng cao",
   "exam_tags": [
@@ -39,5 +39,9 @@
     "space": "O(k)"
   },
   "test_count": 10,
-  "elo": 1600
+  "elo": 1600,
+  "subtags": [
+    "dp-knapsack"
+  ],
+  "midterm_slot": null
 }

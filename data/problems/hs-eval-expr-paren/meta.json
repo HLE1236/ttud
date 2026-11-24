@@ -33,5 +33,9 @@
   "complexity": "O(|S|)",
   "id": "hs-eval-expr-paren",
   "test_count": 10,
-  "elo": 1300
+  "elo": 1300,
+  "subtags": [
+    "stl-sim"
+  ],
+  "midterm_slot": null
 }

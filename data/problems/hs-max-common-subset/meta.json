@@ -31,5 +31,9 @@
     "space": "O(maxA)"
   },
   "test_count": 10,
-  "elo": 1050
+  "elo": 1050,
+  "subtags": [
+    "two-pointers"
+  ],
+  "midterm_slot": 2
 }

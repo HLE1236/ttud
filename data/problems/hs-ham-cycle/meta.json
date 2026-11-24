@@ -29,5 +29,10 @@
   ],
   "complexity": "Quay lui + Cắt nhánh theo bậc đỉnh",
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "graph",
+    "backtrack"
+  ],
+  "midterm_slot": null
 }

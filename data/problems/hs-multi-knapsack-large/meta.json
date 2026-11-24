@@ -30,5 +30,11 @@
   ],
   "complexity": "Tham lam First-Fit Decreasing + Đánh giá mở xe O(n * m)",
   "test_count": 10,
-  "elo": 1900
+  "elo": 1900,
+  "subtags": [
+    "np-hard",
+    "branch-bound",
+    "greedy"
+  ],
+  "midterm_slot": 5
 }

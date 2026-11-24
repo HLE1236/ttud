@@ -35,5 +35,10 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1450
+  "elo": 1600,
+  "subtags": [
+    "np-hard",
+    "branch-bound"
+  ],
+  "midterm_slot": 5
 }

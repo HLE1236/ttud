@@ -31,5 +31,9 @@
     "space": "O(N + M)"
   },
   "test_count": 10,
-  "elo": 1200
+  "elo": 1200,
+  "subtags": [
+    "graph"
+  ],
+  "midterm_slot": null
 }

@@ -31,5 +31,10 @@
     "space": "O(n log n)"
   },
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "data-structure",
+    "rmq"
+  ],
+  "midterm_slot": null
 }

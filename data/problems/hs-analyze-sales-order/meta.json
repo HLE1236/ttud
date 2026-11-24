@@ -28,5 +28,11 @@
   "complexity": "O(N + Q + 86400)",
   "id": "hs-analyze-sales-order",
   "test_count": 10,
-  "elo": 1250
+  "elo": 1250,
+  "subtags": [
+    "log-parsing",
+    "stl-sim",
+    "prefix-sum"
+  ],
+  "midterm_slot": null
 }

@@ -1,0 +1,7 @@
+{
+  "pattern": "backtrack-gen",
+  "recognize": "`n <= 10`, đếm số chu trình đi qua tất cả các đỉnh với tổng độ dài `<= L` -> Quay lui sinh hoán vị kết hợp cắt nhánh khi `cur_dist > L`.",
+  "idea": "Cố định đỉnh xuất phát `0`, đánh dấu `vis[0] = true`.\nHàm `Try(step, prev, cur_dist)`:\n- Nếu `cur_dist > L`: `return`.\n- Nếu `step == n`: kiểm tra `cur_dist + dist(prev, 0) <= L`, nếu đúng thì `ans++`.\n- Ngược lại, duyệt `v` từ `1` đến `n - 1`, nếu chưa thăm thì đánh dấu, gọi `Try(step + 1, v, cur_dist + dist(prev, v))`, rồi bỏ đánh dấu.",
+  "pseudocode": "Đọc n, tọa độ n điểm, và L\nvis[0] = true\nTry(step, prev, cur_dist):\n  Nếu cur_dist > L: return\n  Nếu step == n:\n    Nếu cur_dist + dist(prev, 0) <= L: ans++\n    return\n  Với v từ 1 đến n-1:\n    Nếu !vis[v]:\n      vis[v] = true\n      Try(step + 1, v, cur_dist + dist(prev, v))\n      vis[v] = false\nGọi Try(1, 0, 0)\nIn ans",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n;\nlong long L, ans = 0;\nint x[15], y[15];\nbool vis[15];\n\nint dist(int i, int j) {\n    return abs(x[i] - x[j]) + abs(y[i] - y[j]);\n}\n\nvoid Try(int step, int prev, long long cur_dist) {\n    // TODO: Quay lui dem so chu trinh co tong do dai <= L\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> x[i] >> y[i];\n    cin >> L;\n\n    vis[0] = true;\n    Try(1, 0, 0);\n    cout << ans << \"\\n\";\n    return 0;\n}\n"
+}

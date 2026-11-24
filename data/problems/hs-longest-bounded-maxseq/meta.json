@@ -31,5 +31,10 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1150
+  "elo": 1150,
+  "subtags": [
+    "two-pointers",
+    "sliding-window"
+  ],
+  "midterm_slot": 2
 }

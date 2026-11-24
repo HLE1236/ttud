@@ -1,0 +1,7 @@
+{
+  "pattern": "prefix-sum",
+  "recognize": "Tìm đoạn con liên tiếp độ dài `>= k` có trung bình cộng lớn nhất với `n <= 10^5`. Ta biến đổi điều kiện trung bình cộng `>= mid` thành tổng của `(a[i] - mid) >= 0` rồi dùng Prefix Sum kiểm tra trong `O(n)`.",
+  "idea": "Chặt nhị phân đáp án `mid` trong `[min(a), max(a)]` (65 vòng lặp). Với mỗi `mid`, tính mảng cộng dồn `pref[i] = pref[i-1] + (a[i] - mid)`. Khi duyệt `i` từ `k` đến `n`, cập nhật `min_pref = min_{0 <= j <= i-k} pref[j]`; nếu `pref[i] - min_pref >= 0` thì `mid` khả thi.",
+  "pseudocode": "lo = min(a), hi = max(a)\nLặp 65 lần:\n  mid = (lo + hi) / 2\n  Tính pref[i] = pref[i-1] + (a[i-1] - mid) với i = 1..n\n  min_pref = 0, ok = false\n  Với i = k..n:\n    Nếu pref[i] - min_pref >= 0: ok = true; break\n    min_pref = min(min_pref, pref[i - k + 1])\n  Nếu ok: lo = mid; ngược lại: hi = mid\nIn lo với 5 chữ số thập phân",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, k;\n    cin >> n >> k;\n    vector<long long> a(n);\n    long long mn = 1e9, mx = -1e9;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n        mn = min(mn, a[i]);\n        mx = max(mx, a[i]);\n    }\n\n    vector<double> pref(n + 1, 0.0);\n    // TODO: Viết hàm kiểm tra ok(double mid) dùng mảng cộng dồn pref và min_pref\n    // TODO: Chặt nhị phân trên [mn, mx] khoảng 65 lần và in kết quả với setprecision(5)\n\n    return 0;\n}\n"
+}

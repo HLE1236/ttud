@@ -34,5 +34,10 @@
   ],
   "complexity": "O(n)",
   "test_count": 10,
-  "elo": 1150
+  "elo": 1150,
+  "subtags": [
+    "graph",
+    "bfs"
+  ],
+  "midterm_slot": null
 }

@@ -30,5 +30,11 @@
   ],
   "complexity": "O(n)",
   "test_count": 10,
-  "elo": 1600
+  "elo": 1600,
+  "subtags": [
+    "graph",
+    "tree-dp",
+    "dfs"
+  ],
+  "midterm_slot": null
 }

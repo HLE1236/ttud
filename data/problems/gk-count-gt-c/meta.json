@@ -32,5 +32,9 @@
     "space": "O(1)"
   },
   "test_count": 10,
-  "elo": 800
+  "elo": 800,
+  "subtags": [
+    "array-basic"
+  ],
+  "midterm_slot": 1
 }

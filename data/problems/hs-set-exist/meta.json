@@ -28,5 +28,10 @@
   "complexity": "O(n) trung bình (unordered_set) hoặc O(n log n) (set)",
   "id": "hs-set-exist",
   "test_count": 10,
-  "elo": 950
+  "elo": 950,
+  "subtags": [
+    "stl-sim",
+    "hash"
+  ],
+  "midterm_slot": null
 }

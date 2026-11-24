@@ -1,0 +1,7 @@
+{
+  "pattern": "dp-grid",
+  "recognize": "Bài toán tìm đường đi tổng lớn nhất trên lưới `M x N` (`<= 1000`) từ cột 1 sang cột `N` có cuộn tròn hàng -> Quy hoạch động trên lưới theo từng cột.",
+  "idea": "Đánh số hàng `0..M-1`, cột `0..N-1`.\nDuyệt từng cột `j = 1..N-1`, tính `dp[i][j]` từ 3 ô ở cột `j-1`: hàng `(i - 1 + M) % M`, hàng `i`, hàng `(i + 1) % M`.\nĐáp án là `max` của cột `N - 1`.",
+  "pseudocode": "Đọc M, N và ma trận a[0..M-1][0..N-1]\nKhởi tạo dp[i] = a[i][0] với mọi i\nVới j từ 1 đến N-1:\n  Với i từ 0 đến M-1:\n    up = (i - 1 + M) % M\n    down = (i + 1) % M\n    ndp[i] = a[i][j] + max({dp[up], dp[i], dp[down]})\n  dp = ndp\nIn max(dp[0..M-1])",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int M, N;\n    cin >> M >> N;\n    vector<vector<int>> a(M, vector<int>(N));\n    for (int i = 0; i < M; i++)\n        for (int j = 0; j < N; j++)\n            cin >> a[i][j];\n\n    // TODO: Quy hoach dong theo tung cot voi phep cuon tron (i - 1 + M) % M va (i + 1) % M\n    return 0;\n}\n"
+}

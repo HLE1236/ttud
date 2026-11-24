@@ -28,5 +28,9 @@
   "complexity": "O(n * n!)",
   "id": "hs-permutation-gen",
   "test_count": 10,
-  "elo": 1000
+  "elo": 1100,
+  "subtags": [
+    "backtrack"
+  ],
+  "midterm_slot": 3
 }

@@ -30,5 +30,10 @@
   ],
   "complexity": "O(n * 144^2) thời gian (~2 * 10^7 phép bit), O(144) bộ nhớ",
   "test_count": 10,
-  "elo": 1800
+  "elo": 1600,
+  "subtags": [
+    "dp-grid",
+    "bitmask-dp"
+  ],
+  "midterm_slot": 4
 }

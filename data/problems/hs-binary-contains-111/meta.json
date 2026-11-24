@@ -35,5 +35,9 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1200
+  "elo": 1200,
+  "subtags": [
+    "backtrack"
+  ],
+  "midterm_slot": 3
 }

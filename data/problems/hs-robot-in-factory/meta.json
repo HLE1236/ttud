@@ -28,5 +28,10 @@
   "complexity": "BFS ngắn nhất + tái định tuyến cục bộ",
   "id": "hs-robot-in-factory",
   "test_count": 10,
-  "elo": 2100
+  "elo": 2100,
+  "subtags": [
+    "graph",
+    "greedy"
+  ],
+  "midterm_slot": null
 }

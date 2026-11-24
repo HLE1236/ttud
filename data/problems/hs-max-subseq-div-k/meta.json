@@ -34,5 +34,10 @@
   ],
   "complexity": "O(n) thời gian, O(K) bộ nhớ",
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "dp-1d",
+    "prefix-sum"
+  ],
+  "midterm_slot": 4
 }

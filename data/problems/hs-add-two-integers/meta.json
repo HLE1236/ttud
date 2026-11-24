@@ -31,5 +31,10 @@
     "space": "O(|a| + |b|)"
   },
   "test_count": 10,
-  "elo": 800
+  "elo": 850,
+  "subtags": [
+    "bigint",
+    "stl-sim"
+  ],
+  "midterm_slot": null
 }

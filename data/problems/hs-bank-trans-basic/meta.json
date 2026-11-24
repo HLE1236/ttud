@@ -28,5 +28,11 @@
   "complexity": "O(N log N + Q * DFS)",
   "id": "hs-bank-trans-basic",
   "test_count": 10,
-  "elo": 1400
+  "elo": 1400,
+  "subtags": [
+    "graph",
+    "log-parsing",
+    "stl-sim"
+  ],
+  "midterm_slot": null
 }

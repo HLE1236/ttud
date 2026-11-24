@@ -32,5 +32,10 @@
   "reference_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint m, n, crd[35], load_gv[15], x[35], best = 1e9;\nvector<int> teach[35];\nbool conf[35][35];\n\nvoid Try(int k, int cur_max) {\n    if (cur_max >= best) return;\n    if (k > n) { best = cur_max; return; }\n    for (int v : teach[k]) {\n        bool ok = (load_gv[v] + crd[k] < best);\n        for (int i = 1; i < k && ok; i++)\n            if (conf[i][k] && x[i] == v) ok = false;\n        if (!ok) continue;\n\n        x[k] = v;\n        load_gv[v] += crd[k];\n        Try(k + 1, max(cur_max, load_gv[v]));\n        load_gv[v] -= crd[k];\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cin >> m >> n;\n    for (int i = 1; i <= m; i++) {\n        int k, c; cin >> k;\n        while (k--) cin >> c, teach[c].push_back(i);\n    }\n    for (int i = 1; i <= n; i++) cin >> crd[i];\n    int K, u, v; cin >> K;\n    while (K--) cin >> u >> v, conf[u][v] = conf[v][u] = true;\n    Try(1, 0);\n    cout << (best == 1e9 ? -1 : best) << '\\n';\n    return 0;\n}\n",
   "id": "gk-bca-credit",
   "test_count": 8,
-  "elo": 1550
+  "elo": 1550,
+  "subtags": [
+    "np-hard",
+    "branch-bound"
+  ],
+  "midterm_slot": 5
 }

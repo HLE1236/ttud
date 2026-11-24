@@ -1,0 +1,39 @@
+{
+  "id": "gk-manhattan-cycles",
+  "title": "Đếm chu trình Manhattan có độ dài không quá L",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20241"
+  ],
+  "topic": "backtrack-gen",
+  "theory_chapter": "chap3",
+  "difficulty": "Trung bình",
+  "elo": 1250,
+  "midterm_slot": 3,
+  "subtags": [
+    "backtrack",
+    "tsp"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho `n` điểm trên mặt phẳng tọa độ, mỗi điểm `i` (`1 <= i <= n`) có tọa độ nguyên `(x[i], y[i])`. Hãy đếm số lượng chu trình có hướng xuất phát từ điểm `1`, đi qua tất cả `n - 1` điểm còn lại mỗi điểm đúng một lần rồi quay trở về điểm `1`, sao cho tổng độ dài chu trình không vượt quá `L`.\n\nKhoảng cách giữa hai điểm `i` và `j` là khoảng cách Manhattan: `|x[i] - x[j]| + |y[i] - y[j]|`.",
+  "input_spec": "- Dòng 1: số nguyên dương `n` (`1 <= n <= 10`).\n- `n` dòng tiếp theo: mỗi dòng chứa 2 số nguyên `x[i], y[i]` (`0 <= x[i], y[i] <= 100`).\n- Dòng cuối cùng: số nguyên dương `L` (`1 <= L <= 100000`).",
+  "output_spec": "Ghi ra một số nguyên duy nhất là số chu trình hợp lệ.",
+  "samples": [
+    {
+      "input": "5\n41 67\n34 0\n69 24\n78 58\n62 64\n222",
+      "output": "2",
+      "explanation": "Có 2 chu trình có hướng xuất phát từ điểm 1 với tổng khoảng cách Manhattan <= 222."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\nĐọc đề & Nhìn giới hạn: `n <= 10` (`(n-1)! = 362880`), yêu cầu **đếm số chu trình** đi qua tất cả các điểm -> Bài toán **Quay lui sinh hoán vị**.\n\n**2. Cách suy nghĩ cho bài này:**\n- Cố định điểm xuất phát là điểm `0` (chỉ số 0).\n- Dùng `Try(k)` để chọn điểm thứ `k` trong hành trình (`1 <= k < n`), duy trì `cur_dist` là tổng khoảng cách đã đi.\n- Nếu `cur_dist > L`, cắt nhánh ngay vì khoảng cách Manhattan luôn `>= 0`.\n- Khi `k == n`: cộng thêm khoảng cách quay về `0`, nếu `cur_dist + dist(last, 0) <= L` thì tăng biến đếm `ans++`.",
+  "hints": [
+    "Cố định điểm đầu tiên là điểm 0, quay lui sinh hoán vị của `n - 1` điểm còn lại.",
+    "Nếu tổng khoảng cách hiện tại `cur_dist > L` thì dừng nhánh đó ngay.",
+    "Nếu `n == 1`, chu trình có độ dài 0 (luôn `<= L`, đáp án là 1)."
+  ],
+  "complexity": "Time: O((n-1)!) | Space: O(n)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

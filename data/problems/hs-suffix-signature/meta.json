@@ -29,5 +29,10 @@
   "complexity": "O(t * |S|)",
   "id": "hs-suffix-signature",
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "string-matching",
+    "z-algorithm"
+  ],
+  "midterm_slot": null
 }

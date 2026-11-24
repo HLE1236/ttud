@@ -1,7 +1,7 @@
 {
   "id": "ck-d-increasing-subseq",
   "title": "Dãy con D-tăng dài nhất (D-increasing Subsequence)",
-  "track": "midterm",
+  "track": "final",
   "topic": "dp-subseq",
   "difficulty": "Trung bình",
   "exam_tags": [
@@ -31,5 +31,9 @@
     "space": "O(M) hoặc O(n)"
   },
   "test_count": 10,
-  "elo": 1300
+  "elo": 1300,
+  "subtags": [
+    "dp-subseq"
+  ],
+  "midterm_slot": null
 }

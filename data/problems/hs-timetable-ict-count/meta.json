@@ -34,5 +34,9 @@
   ],
   "complexity": "Quay lui kết hợp gộp nhóm phòng O(tổng lựa chọn thời gian rời nhau)",
   "test_count": 10,
-  "elo": 1400
+  "elo": 1400,
+  "subtags": [
+    "backtrack"
+  ],
+  "midterm_slot": 3
 }

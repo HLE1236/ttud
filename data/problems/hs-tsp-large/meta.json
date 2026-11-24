@@ -30,5 +30,11 @@
   ],
   "complexity": "O(n^2) Nearest Neighbor + Local Search 2-opt",
   "test_count": 10,
-  "elo": 1950
+  "elo": 1950,
+  "subtags": [
+    "np-hard",
+    "branch-bound",
+    "greedy"
+  ],
+  "midterm_slot": 5
 }

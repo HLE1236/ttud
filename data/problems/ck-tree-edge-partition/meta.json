@@ -31,5 +31,10 @@
   "reference_cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    vector<int> deg(n + 1, 0);\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        cin >> u >> v;\n        deg[u]++;\n        deg[v]++;\n    }\n    const int MOD = 10000;\n    vector<int> pow2(n + 1, 1);\n    for (int i = 1; i <= n; i++) pow2[i] = (pow2[i - 1] * 2) % MOD;\n    long long ans = 0;\n    for (int u = 1; u <= n; u++) {\n        if (deg[u] >= 2) {\n            ans = (ans + pow2[deg[u] - 1] - 1 + MOD) % MOD;\n        }\n    }\n    cout << ans << \"\\n\";\n    return 0;\n}\n",
   "id": "ck-tree-edge-partition",
   "test_count": 10,
-  "elo": 1750
+  "elo": 1750,
+  "subtags": [
+    "graph",
+    "math-mod"
+  ],
+  "midterm_slot": null
 }

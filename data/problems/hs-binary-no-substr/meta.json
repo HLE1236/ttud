@@ -31,5 +31,10 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1250
+  "elo": 1250,
+  "subtags": [
+    "dp-counting",
+    "dp-1d"
+  ],
+  "midterm_slot": 4
 }

@@ -29,5 +29,10 @@
   "complexity": "Quay lui có cận trên",
   "id": "hs-knight-move-score",
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "backtrack",
+    "branch-bound"
+  ],
+  "midterm_slot": 3
 }

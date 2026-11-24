@@ -31,5 +31,9 @@
     "space": "O(max(a[i]))"
   },
   "test_count": 10,
-  "elo": 950
+  "elo": 950,
+  "subtags": [
+    "stl-sim"
+  ],
+  "midterm_slot": null
 }

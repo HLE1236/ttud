@@ -31,5 +31,10 @@
     "space": "O(K)"
   },
   "test_count": 10,
-  "elo": 1050
+  "elo": 1050,
+  "subtags": [
+    "stl-sim",
+    "map"
+  ],
+  "midterm_slot": null
 }

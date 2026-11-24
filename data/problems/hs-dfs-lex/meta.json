@@ -30,5 +30,9 @@
   ],
   "complexity": "O(n + m log m)",
   "test_count": 10,
-  "elo": 1050
+  "elo": 1050,
+  "subtags": [
+    "graph"
+  ],
+  "midterm_slot": null
 }

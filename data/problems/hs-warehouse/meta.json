@@ -28,5 +28,10 @@
   "complexity": "O(N * T * D)",
   "id": "hs-warehouse",
   "test_count": 10,
-  "elo": 1450
+  "elo": 1450,
+  "subtags": [
+    "dp-knapsack",
+    "dp-1d"
+  ],
+  "midterm_slot": 4
 }

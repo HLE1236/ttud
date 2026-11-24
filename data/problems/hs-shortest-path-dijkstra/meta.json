@@ -30,5 +30,10 @@
   ],
   "complexity": "O((n + m) log n)",
   "test_count": 10,
-  "elo": 1150
+  "elo": 1150,
+  "subtags": [
+    "graph",
+    "dijkstra"
+  ],
+  "midterm_slot": null
 }

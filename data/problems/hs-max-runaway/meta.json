@@ -28,5 +28,9 @@
   "complexity": "O(V^2 E) (Dinic trên tối đa 800 đỉnh)",
   "id": "hs-max-runaway",
   "test_count": 10,
-  "elo": 1850
+  "elo": 1850,
+  "subtags": [
+    "graph"
+  ],
+  "midterm_slot": null
 }

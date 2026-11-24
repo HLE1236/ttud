@@ -31,5 +31,10 @@
     "space": "O(4 * n)"
   },
   "test_count": 10,
-  "elo": 1400
+  "elo": 1400,
+  "subtags": [
+    "data-structure",
+    "segment-tree"
+  ],
+  "midterm_slot": null
 }

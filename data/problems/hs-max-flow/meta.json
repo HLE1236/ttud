@@ -30,5 +30,9 @@
   ],
   "complexity": "Dinic Algorithm (rất nhanh trên đồ thị tới 10^4 đỉnh)",
   "test_count": 10,
-  "elo": 1700
+  "elo": 1700,
+  "subtags": [
+    "graph"
+  ],
+  "midterm_slot": null
 }

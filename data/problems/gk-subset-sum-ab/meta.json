@@ -33,5 +33,9 @@
   "reference_cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint n, A, B, a[25], ans = 0;\nvoid Try(int idx, int sum) {\n    if (idx == n) {\n        if (sum >= A && sum <= B) ans++;\n        return;\n    }\n    Try(idx + 1, sum);\n    if (sum + a[idx] <= B) Try(idx + 1, sum + a[idx]);\n}\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cin >> n >> A >> B;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    Try(0, 0);\n    cout << ans << \"\\n\";\n    return 0;\n}\n",
   "id": "gk-subset-sum-ab",
   "test_count": 10,
-  "elo": 1100
+  "elo": 1100,
+  "subtags": [
+    "backtrack"
+  ],
+  "midterm_slot": 3
 }

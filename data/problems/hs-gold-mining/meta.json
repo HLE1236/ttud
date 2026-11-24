@@ -29,5 +29,10 @@
   "complexity": "O(n) thời gian, O(n) bộ nhớ",
   "id": "hs-gold-mining",
   "test_count": 10,
-  "elo": 1650
+  "elo": 1650,
+  "subtags": [
+    "dp-1d",
+    "sliding-window"
+  ],
+  "midterm_slot": 4
 }

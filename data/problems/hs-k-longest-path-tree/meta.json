@@ -30,5 +30,9 @@
   ],
   "complexity": "O(n * K) thời gian, O(n * K) bộ nhớ",
   "test_count": 10,
-  "elo": 1800
+  "elo": 1800,
+  "subtags": [
+    "graph"
+  ],
+  "midterm_slot": null
 }

@@ -43,6 +43,11 @@ const state = {
   noteTimer: null,
   busyJudge: false,
   examFilterTrack: "midterm",
+  examRandomLevel: "standard",
+  examCustomEloMin: 1150,
+  examCustomEloMax: 1450,
+  examAvoidSolved: true,
+  examAvoidRecent: true,
   activeExam: null,
   lastFinishedExam: null,
   examTimerInterval: null,
@@ -1906,67 +1911,87 @@ window.startPresetExam = function (presetId) {
   launchExamSession(p.id, p.title, p.track, p.problems, p.teacher_intro);
 };
 
-window.startRandomExam = function (track) {
+window.startRandomExam = async function (track) {
   if (state.activeExam && !confirm("Bạn đang có một bài thi thử chưa nộp. Bắt đầu đề mới sẽ hủy đề đang làm. Tiếp tục?")) {
     return;
   }
+
+  const payload = {
+    track,
+    preset_level: state.examRandomLevel || "standard",
+    avoid_solved: !!state.examAvoidSolved,
+    avoid_recent: !!state.examAvoidRecent,
+  };
+  if (payload.preset_level === "custom") {
+    const rawMin = Number(state.examCustomEloMin) || 800;
+    const rawMax = Number(state.examCustomEloMax) || 2000;
+    payload.target_elo_min = Math.min(rawMin, rawMax);
+    payload.target_elo_max = Math.max(rawMin, rawMax);
+  }
+
+  try {
+    const res = await apiPost("/api/exam/generate", payload);
+    if (!res || res.error || !Array.isArray(res.problems) || res.problems.length === 0) {
+      throw new Error(res?.error || "Không sinh được đề từ server");
+    }
+    launchExamSession(
+      res.exam_id || `rand-${track}-${Date.now()}`,
+      res.title || (track === "midterm" ? "Đề Giữa kỳ Ngẫu nhiên" : "Đề Cuối kỳ Ngẫu nhiên"),
+      res.track || track,
+      res.problems,
+      res.teacher_intro || ""
+    );
+    return;
+  } catch (err) {
+    console.warn("Fallback to client-side random exam generator:", err);
+  }
+
   const allProbs = state.bootstrap?.problems || [];
-  // Strict rule: Midterm ONLY has track === 'midterm' (Chapters 1 to 4B, NEVER Graph)
+  // Strict rule: Midterm ONLY has track === 'midterm' (never ck-* / chap5 / graph*)
   const pool = track === "midterm"
-    ? allProbs.filter((p) => p.track === "midterm" && p.theory_chapter !== "chap5" && !p.topic.startsWith("graph"))
+    ? allProbs.filter(
+        (p) =>
+          p.track === "midterm" &&
+          !String(p.id || "").startsWith("ck-") &&
+          p.theory_chapter !== "chap5" &&
+          !String(p.topic || "").startsWith("graph")
+      )
     : allProbs;
 
   const picked = new Set();
-  const pickOne = (filterFn, fallbackFn) => {
-    let cands = pool.filter((p) => !picked.has(p.id) && filterFn(p));
+  const pickOne = (slot, fallbackFn) => {
+    let cands = pool.filter((p) => !picked.has(p.id) && p.midterm_slot === slot);
     if (!cands.length && fallbackFn) cands = pool.filter((p) => !picked.has(p.id) && fallbackFn(p));
     if (!cands.length) cands = pool.filter((p) => !picked.has(p.id));
-    const unsolved = cands.filter((p) => !p.status?.solved);
+    const unsolved = state.examAvoidSolved ? cands.filter((p) => !p.status?.solved) : [];
     const usePool = unsolved.length ? unsolved : cands;
     const chosen = usePool[Math.floor(Math.random() * usePool.length)];
     if (chosen) picked.add(chosen.id);
     return chosen?.id;
   };
 
-  // Slot 1: Easy warm-up (Elo 800..1050)
-  const q1 = pickOne(
-    (p) => p.elo <= 1050 && ["stl-basic", "prefix-sum", "two-pointers"].includes(p.topic),
-    (p) => p.elo <= 1100
-  );
-  // Slot 2: Easy-Medium Data structures / Prefix sum / Two pointers / Greedy / Basic Graph (if final)
-  const q2 = pickOne(
-    (p) => p.elo >= 950 && p.elo <= 1300 && (track === "midterm"
-      ? ["prefix-sum", "two-pointers", "greedy", "stl-basic"].includes(p.topic)
-      : ["prefix-sum", "two-pointers", "stl-basic", "graph-traversal", "graph-shortest-mst"].includes(p.topic)),
-    (p) => p.elo >= 950 && p.elo <= 1350
-  );
-  // Slot 3: Backtracking (Elo 1050..1550)
-  const q3 = pickOne(
-    (p) => ["backtrack-gen", "branch-bound"].includes(p.topic) && p.elo >= 1050 && p.elo <= 1550,
-    (p) => ["backtrack-gen", "branch-bound"].includes(p.topic)
-  );
-  // Slot 4: Dynamic Programming (Elo 1100..1650)
-  const q4 = pickOne(
-    (p) => ["dp-1d", "dp-knapsack", "dp-subseq", "dp-grid"].includes(p.topic) && p.elo >= 1100 && p.elo <= 1650,
-    (p) => p.theory_chapter === "chap4b"
-  );
-  // Slot 5: Super Hard (Elo >= 1550)
-  const q5 = pickOne(
-    (p) => track === "midterm"
-      ? p.elo >= 1550 && ["branch-bound", "dp-knapsack", "dp-grid", "dp-subseq", "dp-1d", "divide-conquer"].includes(p.topic)
-      : p.elo >= 1600 && ["graph-advanced", "graph-traversal", "graph-shortest-mst", "dp-grid", "dp-knapsack"].includes(p.topic),
-    (p) => p.elo >= 1500
-  );
+  // Slot 1: Bài dễ (tìm max/min, tổng, đếm cơ bản)
+  const q1 = pickOne(1, (p) => p.elo <= 1100);
+  // Slot 2: 2 con trỏ / Sliding Window / Prefix Sum
+  const q2 = pickOne(2, (p) => ["prefix-sum", "two-pointers", "greedy", "stl-basic"].includes(p.topic));
+  // Slot 3: Quay lui (Backtracking)
+  const q3 = pickOne(3, (p) => ["backtrack-gen", "branch-bound"].includes(p.topic));
+  // Slot 4: Quy hoạch động (DP)
+  const q4 = pickOne(4, (p) => ["dp-1d", "dp-knapsack", "dp-subseq", "dp-grid"].includes(p.topic) || p.theory_chapter === "chap4b");
+  // Slot 5: Bài khó NP-hard (Nhánh cận / Tối ưu tổ hợp)
+  const q5 = pickOne(5, (p) => p.elo >= 1500);
 
   const pids = [q1, q2, q3, q4, q5].filter(Boolean);
   const pmap = getProblemMap();
-  const avgElo = Math.round(pids.reduce((s, id) => s + (pmap[id]?.elo || 1200), 0) / pids.length);
+  const avgElo = pids.length
+    ? Math.round(pids.reduce((s, id) => s + (pmap[id]?.elo || 1200), 0) / pids.length)
+    : 1200;
   const title = track === "midterm"
     ? `Đề Giữa kỳ Ngẫu nhiên theo Elo (TB Elo ${avgElo})`
     : `Đề Cuối kỳ Ngẫu nhiên theo Elo (TB Elo ${avgElo})`;
   const intro = track === "midterm"
-    ? "Đề sinh tự động đúng chuẩn Giữa kỳ (Chương 1 đến hết Quy hoạch động, không có Đồ thị): 2 câu đầu khởi động & cấu trúc dữ liệu, câu 3 Quay lui, câu 4 Quy hoạch động, câu 5 phân loại điểm 9–10."
-    : "Đề sinh tự động đúng chuẩn Cuối kỳ: 2 câu đầu ăn điểm nền tảng/đồ thị cơ bản, câu 3 Quay lui/Nhánh cận, câu 4 Quy hoạch động, câu 5 Đồ thị nâng cao / Bitmask DP.";
+    ? "Đề sinh tự động đúng chuẩn Giữa kỳ (Chương 1 đến hết Quy hoạch động, không có Đồ thị): Câu 1 Bài dễ, Câu 2 2 con trỏ/Sliding Window/Prefix Sum, Câu 3 Quay lui, Câu 4 Quy hoạch động, Câu 5 Bài khó NP-hard."
+    : "Đề sinh tự động đúng chuẩn Cuối kỳ: 2 câu đầu ăn điểm nền tảng/đồ thị cơ bản, Câu 3 Quay lui/Nhánh cận, Câu 4 Quy hoạch động, Câu 5 Đồ thị nâng cao / Tối ưu tổ hợp.";
   launchExamSession(`rand-${track}-${Date.now()}`, title, track, pids, intro);
 };
 
@@ -2013,7 +2038,8 @@ function buildTeacherFeedback(ex, totalScore, pmap) {
     res: ex.results[pid] || { bestScore: 0, passed: 0, total: 0, verdict: "" },
   }));
 
-  const easyScore = (rList[0]?.res.bestScore || 0) + (rList[1]?.res.bestScore || 0);
+  const s1Score = rList[0]?.res.bestScore || 0;
+  const s2Score = rList[1]?.res.bestScore || 0;
   const btScore = rList[2]?.res.bestScore || 0;
   const dpScore = rList[3]?.res.bestScore || 0;
   const hardScore = rList[4]?.res.bestScore || 0;
@@ -2028,28 +2054,34 @@ function buildTeacherFeedback(ex, totalScore, pmap) {
     lines.push("- **Đánh giá tổng quan (Cần báo động)**: Bạn đang mất điểm ngay từ 2 câu đầu tiên. Đừng vội học câu khó, hãy quay lại Chặng 1–4 để nắm chắc Fast I/O, `unordered_map`, Mảng cộng dồn và Hai con trỏ trước.");
   }
 
-  if (easyScore < 3.5) {
-    lines.push("- **Câu 1 & Câu 2 (Nhóm lấy 4 điểm đầu trong 30 phút)**: Bạn mới đạt **" + easyScore.toFixed(2) + "/4.0đ**. Khi đi thi, 2 câu này bắt buộc phải AC 100% để giữ tâm lý. Hãy kiểm tra xem bạn bị TLE do dùng 2 vòng `for` (quên dùng Mảng cộng dồn / `unordered_map` / Hai con trỏ) hay bị WA do quên `long long`.");
+  if (s1Score < 1.8) {
+    lines.push(`- **Câu 1 — Bài dễ (tìm max/min, tổng, đếm cơ bản) (${rList[0]?.prob?.title || ""})**: Đạt **${s1Score.toFixed(2)}/2.0đ**. Câu khởi động bắt buộc phải AC 100% để giữ tâm lý; kiểm tra lại kiểu \`long long\`, Fast I/O và các trường hợp biên.`);
   } else {
-    lines.push("- **Câu 1 & Câu 2**: Đạt **" + easyScore.toFixed(2) + "/4.0đ** — phản xạ tốt với nhóm bài cơ bản và cấu trúc dữ liệu.");
+    lines.push(`- **Câu 1 — Bài dễ (tìm max/min, tổng, đếm cơ bản)**: Đạt **${s1Score.toFixed(2)}/2.0đ** — xử lý nhanh, chắc chắn bài khởi động.`);
+  }
+
+  if (s2Score < 1.8) {
+    lines.push(`- **Câu 2 — 2 con trỏ / Sliding Window / Prefix Sum (${rList[1]?.prob?.title || ""})**: Đạt **${s2Score.toFixed(2)}/2.0đ**. Kiểm tra xem bạn có bị TLE do dùng 2 vòng \`for\` (quên dùng Mảng cộng dồn / Cửa sổ trượt / Hai con trỏ) hay sai biên chỉ số.`);
+  } else {
+    lines.push(`- **Câu 2 — 2 con trỏ / Sliding Window / Prefix Sum**: Đạt **${s2Score.toFixed(2)}/2.0đ** — phản xạ tốt với kỹ thuật tối ưu O(n).`);
   }
 
   if (btScore < 1.5) {
-    lines.push(`- **Câu 3 — Quay lui (${rList[2]?.prob?.title || ""})**: Đạt **${btScore.toFixed(2)}/2.0đ**. Hãy mở lại bài giảng **Chương 3**, xem kỹ khung \`Try(k)\`, điều kiện dừng và nhớ hoàn tác trạng thái ngay sau lời gọi đệ quy.`);
+    lines.push(`- **Câu 3 — Quay lui (Backtracking) (${rList[2]?.prob?.title || ""})**: Đạt **${btScore.toFixed(2)}/2.0đ**. Hãy mở lại bài giảng **Chương 3**, xem kỹ khung \`Try(k)\`, điều kiện dừng và nhớ hoàn tác trạng thái ngay sau lời gọi đệ quy.`);
   } else {
-    lines.push(`- **Câu 3 — Quay lui**: Đạt **${btScore.toFixed(2)}/2.0đ** — nắm vững khung duyệt đệ quy và cắt nhánh.`);
+    lines.push(`- **Câu 3 — Quay lui (Backtracking)**: Đạt **${btScore.toFixed(2)}/2.0đ** — nắm vững khung duyệt đệ quy và cắt nhánh.`);
   }
 
   if (dpScore < 1.5) {
-    lines.push(`- **Câu 4 — Quy hoạch động (${rList[3]?.prob?.title || ""})**: Đạt **${dpScore.toFixed(2)}/2.0đ**. Hãy mở tab **Hướng dẫn giải** của bài này, tự viết lại ý nghĩa của mảng \`dp[...]\` ra giấy và kiểm tra giá trị khởi tạo cơ sở.`);
+    lines.push(`- **Câu 4 — Quy hoạch động (DP) (${rList[3]?.prob?.title || ""})**: Đạt **${dpScore.toFixed(2)}/2.0đ**. Hãy mở tab **Hướng dẫn giải** của bài này, tự viết lại ý nghĩa của mảng \`dp[...]\` ra giấy và kiểm tra giá trị khởi tạo cơ sở.`);
   } else {
-    lines.push(`- **Câu 4 — Quy hoạch động**: Đạt **${dpScore.toFixed(2)}/2.0đ** — xây dựng đúng công thức chuyển trạng thái.`);
+    lines.push(`- **Câu 4 — Quy hoạch động (DP)**: Đạt **${dpScore.toFixed(2)}/2.0đ** — xây dựng đúng công thức chuyển trạng thái.`);
   }
 
   if (hardScore < 1.0) {
-    lines.push(`- **Câu 5 — Phân loại điểm 9–10 (${rList[4]?.prob?.title || ""})**: Đạt **${hardScore.toFixed(2)}/2.0đ**. Với câu siêu khó trong phòng thi, nếu chưa nghĩ ra thuật toán tối ưu hoàn toàn, hãy luôn viết nhánh cận hoặc vét cạn cho \`n\` nhỏ để lấy 30%–50% số test.`);
+    lines.push(`- **Câu 5 — Bài khó NP-hard (Nhánh cận / Tối ưu tổ hợp) (${rList[4]?.prob?.title || ""})**: Đạt **${hardScore.toFixed(2)}/2.0đ**. Với câu siêu khó trong phòng thi, nếu chưa nghĩ ra thuật toán tối ưu hoàn toàn, hãy luôn viết nhánh cận hoặc vét cạn cho \`n\` nhỏ để lấy 30%–50% số test.`);
   } else {
-    lines.push(`- **Câu 5 — Phân loại điểm 9–10**: Đạt **${hardScore.toFixed(2)}/2.0đ** — ăn được điểm ở câu khó nhất đề.`);
+    lines.push(`- **Câu 5 — Bài khó NP-hard (Nhánh cận / Tối ưu tổ hợp)**: Đạt **${hardScore.toFixed(2)}/2.0đ** — ăn được điểm ở câu khó nhất đề.`);
   }
 
   return lines.join("\n");
@@ -2342,6 +2374,37 @@ function renderExamView() {
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="startRandomExam('midterm')">🎲 Sinh đề Giữa kỳ ngẫu nhiên (Không Graph)</button>
           <button class="btn btn-secondary" onclick="startRandomExam('final')">🎲 Sinh đề Cuối kỳ ngẫu nhiên</button>
+        </div>
+      </div>
+
+      <div class="exam-random-config">
+        <div class="exam-random-group">
+          <span class="muted small" style="font-weight:600;">Mức độ đề ngẫu nhiên:</span>
+          <div class="track-pills">
+            <button class="filter-pill ${state.examRandomLevel === "easy" ? "active" : ""}" onclick="state.examRandomLevel='easy'; renderExamView();">Dễ (Làm quen)</button>
+            <button class="filter-pill ${state.examRandomLevel === "standard" ? "active" : ""}" onclick="state.examRandomLevel='standard'; renderExamView();">Chuẩn thi thật</button>
+            <button class="filter-pill ${state.examRandomLevel === "hard" ? "active" : ""}" onclick="state.examRandomLevel='hard'; renderExamView();">Khó (Săn 9–10đ)</button>
+            <button class="filter-pill ${state.examRandomLevel === "custom" ? "active" : ""}" onclick="state.examRandomLevel='custom'; renderExamView();">Tùy chỉnh Elo</button>
+          </div>
+        </div>
+        ${state.examRandomLevel === "custom" ? `
+        <div class="exam-elo-inputs">
+          <label class="small muted">Elo min
+            <input type="number" class="exam-elo-input" min="600" max="2400" step="50" value="${Number(state.examCustomEloMin) || 1150}" onchange="state.examCustomEloMin=Number(this.value)||1150;" />
+          </label>
+          <label class="small muted">Elo max
+            <input type="number" class="exam-elo-input" min="600" max="2400" step="50" value="${Number(state.examCustomEloMax) || 1450}" onchange="state.examCustomEloMax=Number(this.value)||1450;" />
+          </label>
+        </div>` : ""}
+        <div class="exam-random-checks">
+          <label class="exam-check-label">
+            <input type="checkbox" ${state.examAvoidSolved ? "checked" : ""} onchange="state.examAvoidSolved=this.checked;" />
+            <span>Ưu tiên bài chưa AC</span>
+          </label>
+          <label class="exam-check-label">
+            <input type="checkbox" ${state.examAvoidRecent ? "checked" : ""} onchange="state.examAvoidRecent=this.checked;" />
+            <span>Tránh lặp bài vừa thi</span>
+          </label>
         </div>
       </div>
 

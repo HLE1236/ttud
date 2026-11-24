@@ -5,7 +5,8 @@
   "difficulty": "Khó",
   "exam_tags": [
     "HUSTack Project1 (BCA_CREDIT_LB_ON_NUMBER_COURSES)",
-    "HUSTack: Đã AC"
+    "HUSTack: Đã AC",
+    "GK 20241"
   ],
   "time_limit_ms": 1500,
   "memory_limit_mb": 256,
@@ -29,5 +30,10 @@
   "complexity": "Nhánh và Cận với cắt tỉa LB + MRV",
   "id": "hs-bca-credit-lb",
   "test_count": 10,
-  "elo": 1800
+  "elo": 1800,
+  "subtags": [
+    "np-hard",
+    "branch-bound"
+  ],
+  "midterm_slot": 5
 }

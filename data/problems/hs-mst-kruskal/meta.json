@@ -29,5 +29,11 @@
   ],
   "complexity": "O(M log M)",
   "test_count": 10,
-  "elo": 1150
+  "elo": 1150,
+  "subtags": [
+    "graph",
+    "mst",
+    "dsu"
+  ],
+  "midterm_slot": null
 }

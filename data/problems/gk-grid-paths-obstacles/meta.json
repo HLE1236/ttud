@@ -1,0 +1,44 @@
+{
+  "id": "gk-grid-paths-obstacles",
+  "title": "Đếm số đường đi trên lưới có chướng ngại vật",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20241"
+  ],
+  "topic": "dp-grid",
+  "theory_chapter": "chap4a",
+  "difficulty": "Cơ bản",
+  "elo": 1200,
+  "midterm_slot": 4,
+  "subtags": [
+    "dp-grid",
+    "dp-counting"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho một lưới hình chữ nhật có kích thước `m x n`. Mỗi ô trên lưới có thể là ô trống (`0`) hoặc ô có chướng ngại vật (`1`). Bạn bắt đầu từ ô trên cùng bên trái `(1, 1)` và mục tiêu là di chuyển đến ô dưới cùng bên phải `(m, n)`.\n\nTại mỗi bước, bạn chỉ được phép di chuyển sang phải một ô `(x, y + 1)` hoặc xuống dưới một ô `(x + 1, y)`, và không được đi vào ô có chướng ngại vật. Hãy tính số lượng đường đi từ ô `(1, 1)` đến ô `(m, n)` theo modulo `10^9 + 7`. Dữ liệu đảm bảo ô `(1, 1)` và ô `(m, n)` luôn là ô trống (`0`).",
+  "input_spec": "- Dòng 1: hai số nguyên dương `m` và `n` (`1 <= m, n <= 1000`).\n- `m` dòng tiếp theo: mỗi dòng chứa `n` số nguyên `0` hoặc `1` mô tả lưới.",
+  "output_spec": "In ra một số nguyên duy nhất là số đường đi từ `(1, 1)` đến `(m, n)` theo modulo `10^9 + 7`.",
+  "samples": [
+    {
+      "input": "3 3\n0 0 0\n0 1 0\n0 0 0",
+      "output": "2",
+      "explanation": "Có 2 đường đi tránh ô (2, 2): đi viền trên-phải hoặc viền trái-dưới."
+    },
+    {
+      "input": "2 2\n0 1\n0 0",
+      "output": "1",
+      "explanation": "Chỉ có 1 đường đi là `(1,1) -> (2,1) -> (2,2)`."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\nĐọc đề & Nhìn giới hạn: Lưới `m x n` (`<= 1000`), đếm số đường đi chỉ đi phải hoặc xuống -> **Quy hoạch động trên lưới (`dp-grid`)**.\n\n**2. Cách suy nghĩ cho bài này:**\n- Gọi `dp[i][j]` là số cách đi tới ô `(i, j)`.\n- Nếu ô `(i, j)` là vật cản (`1`), đặt `dp[i][j] = 0`.\n- Ngược lại: `dp[1][1] = 1`, và với các ô khác `dp[i][j] = (dp[i-1][j] + dp[i][j-1]) % (10^9 + 7)`.\n- Có thể dùng mảng 1 chiều `dp[1..n]` để tiết kiệm bộ nhớ.",
+  "hints": [
+    "Nếu ô `(i, j)` có giá trị `1`, số đường đi qua nó bằng `0`.",
+    "Công thức: `dp[j] = (dp[j] + dp[j - 1]) % MOD` nếu ô `(i, j)` là `0`, ngược lại `dp[j] = 0`.",
+    "Nhớ lấy modulo `1000000007` ở mỗi phép cộng."
+  ],
+  "complexity": "Time: O(m * n) | Space: O(n)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

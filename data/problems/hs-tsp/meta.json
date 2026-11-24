@@ -31,5 +31,11 @@
     "space": "O(n * 2^(n-1))"
   },
   "test_count": 10,
-  "elo": 1500
+  "elo": 1550,
+  "subtags": [
+    "np-hard",
+    "branch-bound",
+    "bitmask-dp"
+  ],
+  "midterm_slot": 5
 }

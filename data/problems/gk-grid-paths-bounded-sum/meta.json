@@ -1,0 +1,41 @@
+{
+  "id": "gk-grid-paths-bounded-sum",
+  "title": "Tìm đường đi trong lưới với tổng giới hạn",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20222 (Bài 3)"
+  ],
+  "topic": "backtrack-gen",
+  "theory_chapter": "chap3",
+  "difficulty": "Trung bình",
+  "elo": 1300,
+  "midterm_slot": 3,
+  "subtags": [
+    "backtrack",
+    "grid-paths"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho lưới ô vuông kích thước `m x n`, mỗi ô chứa một số nguyên dương biểu diễn giá trị năng lượng. Bắt đầu từ ô `(0, 0)` đi đến ô `(m - 1, n - 1)`, mỗi bước chỉ được đi sang phải (`'R'`) hoặc xuống dưới (`'D'`).\n\nHãy liệt kê tất cả các đường đi có tổng năng lượng (tính cả ô đầu và ô cuối) không vượt quá ngưỡng `E` theo thứ tự từ điển tăng dần của chuỗi hướng di chuyển (`'D'` đứng trước `'R'`).",
+  "input_spec": "- Dòng 1: ba số nguyên dương `m, n, E` (`1 <= m, n <= 15`, `1 <= E <= 1000`).\n- `m` dòng tiếp theo: mỗi dòng chứa `n` số nguyên dương biểu diễn lưới (giá trị mỗi ô từ `1` đến `100`).",
+  "output_spec": "- Dòng đầu tiên: số lượng đường đi thỏa mãn.\n- Mỗi dòng tiếp theo: tổng năng lượng của đường đi và chuỗi hướng di chuyển (`D`/`R`), sắp xếp theo thứ tự từ điển tăng dần.",
+  "samples": [
+    {
+      "input": "3 3 15\n1 3 1\n2 5 3\n4 2 1",
+      "output": "6\n10 DDRR\n11 DRDR\n12 DRRD\n12 RDDR\n13 RDRD\n9 RRDD",
+      "explanation": "Có 6 đường đi từ (0, 0) đến (2, 2) có tổng <= 15, được liệt kê theo thứ tự từ điển của chuỗi hướng đi."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Yêu cầu **liệt kê tất cả** các đường đi thỏa mãn điều kiện và sắp xếp theo thứ tự từ điển -> bài toán Quay lui (Backtracking) trên lưới.\n- Do `'D'` < `'R'` theo bảng mã ASCII, nếu ở mỗi ô ta luôn thử đi xuống (`'D'`) trước rồi mới thử đi sang phải (`'R'`), các đường đi tìm được sẽ **tự động đúng thứ tự từ điển** mà không cần `sort` lại!\n\n**2. Cách suy nghĩ & cắt nhánh:**\n- Nếu `m, n = 15` và `E` nhỏ, cây quay lui có thể rất lớn nếu không cắt tỉa.\n- Ta tính trước bằng QHD ngược `min_rem[r][c]`: tổng năng lượng **nhỏ nhất** để đi từ `(r, c)` tới `(m - 1, n - 1)`.\n- Trước khi rẽ sang ô kế tiếp `(nr, nc)`, nếu `cur_sum + min_rem[nr][nc] > E` thì chắc chắn không thể về đích với tổng `<= E` -> cắt nhánh ngay lập tức!",
+  "hints": [
+    "Thử hướng `'D'` (`r + 1, c`) trước hướng `'R'` (`r, c + 1`) để kết quả tự động theo thứ tự từ điển.",
+    "Tính trước `min_rem[r][c]` từ `(m - 1, n - 1)` ngược về `(0, 0)` để cắt nhánh khi `cur_sum + min_rem[nr][nc] > E`."
+  ],
+  "complexity": {
+    "time": "O(K * (m + n)) với K là số đường đi hợp lệ",
+    "space": "O(m * n + K * (m + n))"
+  },
+  "test_count": 10
+}

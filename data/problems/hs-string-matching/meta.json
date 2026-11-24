@@ -29,5 +29,10 @@
   "complexity": "O(|P| + |T|)",
   "id": "hs-string-matching",
   "test_count": 10,
-  "elo": 1200
+  "elo": 1200,
+  "subtags": [
+    "string-matching",
+    "kmp"
+  ],
+  "midterm_slot": null
 }

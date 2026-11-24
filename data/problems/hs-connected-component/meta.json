@@ -29,5 +29,9 @@
   ],
   "complexity": "O((N + M) * alpha(N))",
   "test_count": 10,
-  "elo": 1050
+  "elo": 1050,
+  "subtags": [
+    "graph"
+  ],
+  "midterm_slot": null
 }

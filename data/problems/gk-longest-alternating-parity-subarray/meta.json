@@ -1,0 +1,39 @@
+{
+  "id": "gk-longest-alternating-parity-subarray",
+  "title": "Dãy con liên tiếp dài nhất có tính chẵn lẻ xen kẽ",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20232 (Kíp 2 - Bài 1)"
+  ],
+  "topic": "dp-1d",
+  "theory_chapter": "chap4b",
+  "difficulty": "Cơ bản",
+  "elo": 1150,
+  "midterm_slot": 4,
+  "subtags": [
+    "dp-1d",
+    "array-basic"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho dãy số nguyên `a[1], a[2], ..., a[n]`. Hãy tìm dãy con gồm các phần tử liên tiếp đứng cạnh nhau có ít nhất 2 phần tử, đồng thời 2 phần tử đứng cạnh nhau bất kỳ có tính chẵn lẻ khác nhau (1 chẵn, 1 lẻ), sao cho số phần tử của dãy con là lớn nhất.\n\nNếu không tồn tại dãy con nào thỏa mãn (tức mọi phần tử đều cùng tính chẵn lẻ), ghi ra `0`.",
+  "input_spec": "- Dòng 1: số nguyên dương `n` (`2 <= n <= 100000`).\n- Dòng 2: `n` số nguyên `a[1], a[2], ..., a[n]` (`1 <= a[i] <= 1000000`).",
+  "output_spec": "Ghi ra một số nguyên duy nhất là số phần tử của dãy con dài nhất tìm được (hoặc `0` nếu không có dãy con độ dài >= 2 nào thỏa mãn).",
+  "samples": [
+    {
+      "input": "10\n1 2 3 4 5 9 8 5 8 10",
+      "output": "5",
+      "explanation": "Dãy con liên tiếp chẵn lẻ xen kẽ dài nhất là `1 2 3 4 5` có 5 phần tử."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\nĐọc đề & Nhìn giới hạn: `n <= 100000`, yêu cầu tìm **dãy con liên tiếp** dài nhất thỏa mãn điều kiện giữa hai phần tử kề nhau.\n- Với `n <= 10^5`, ta cần giải trong `O(n)`.\n- Hướng đi: Quy hoạch động 1 chiều (hoặc duyệt 1 vòng lưu độ dài hiện tại).\n\n**2. Cách suy nghĩ cho bài này:**\nGọi `dp[i]` là độ dài dãy con liên tiếp dài nhất kết thúc tại `a[i]` có tính chẵn lẻ xen kẽ:\n- Nếu `a[i]` và `a[i-1]` khác tính chẵn lẻ (`(a[i] % 2) != (a[i-1] % 2)`): ta nối tiếp được dãy trước đó, nên `cur = cur + 1`.\n- Ngược lại: dãy bị ngắt, bắt đầu dãy mới độ dài `cur = 1`.\n- Cập nhật `ans = max(ans, cur)`. Cuối cùng, vì đề yêu cầu ít nhất 2 phần tử, nếu `ans < 2` thì in `0`, ngược lại in `ans`.",
+  "hints": [
+    "Chỉ cần một biến `cur` lưu độ dài dãy con liên tiếp xen kẽ kết thúc tại vị trí hiện tại.",
+    "Kiểm tra khác tính chẵn lẻ bằng `(a[i] & 1) != (a[i - 1] & 1)`.",
+    "Chú ý điều kiện đề bài: dãy con phải có ít nhất 2 phần tử, nếu `ans < 2` thì in `0`."
+  ],
+  "complexity": "Time: O(n) | Space: O(1)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

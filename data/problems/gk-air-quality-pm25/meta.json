@@ -1,0 +1,40 @@
+{
+  "id": "gk-air-quality-pm25",
+  "title": "Phân tích chất lượng không khí (PM2.5)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20222 (Bài 1)"
+  ],
+  "topic": "stl-basic",
+  "theory_chapter": "chap1",
+  "difficulty": "Cơ bản",
+  "elo": 800,
+  "midterm_slot": 1,
+  "subtags": [
+    "array-basic"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một trạm đo chất lượng không khí ghi nhận chỉ số bụi mịn PM2.5 trong `n` ngày liên tiếp, lưu trong mảng `p[0], p[1], ..., p[n-1]`.\n\nChất lượng không khí được xem là **Tốt** khi chỉ số PM2.5 nhỏ hơn hẳn `A` (`p[i] < A`), và **Nguy hiểm** khi chỉ số PM2.5 lớn hơn hẳn `B` (`p[i] > B`). Hãy đếm số ngày mà chất lượng không khí được xếp vào một trong hai mức trên.",
+  "input_spec": "- Dòng 1: chứa 3 số nguyên dương `n, A, B` (`1 <= n <= 200000`, `1 <= A < B <= 1000`).\n- Dòng 2: chứa `n` số nguyên `p[0], p[1], ..., p[n-1]` (`0 <= p[i] <= 1000`).",
+  "output_spec": "In ra số lượng ngày có chất lượng không khí ở mức 'Tốt' hoặc 'Nguy hiểm'.",
+  "samples": [
+    {
+      "input": "6 50 150\n30 60 120 180 40 200",
+      "output": "4",
+      "explanation": "Có 4 ngày thỏa mãn: ngày 0 (`30 < 50`), ngày 3 (`180 > 150`), ngày 4 (`40 < 50`), ngày 5 (`200 > 150`)."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Bài khởi động duyệt 1 vòng `O(n)` với `n <= 200000`.\n- Chỉ cần đếm số phần tử thỏa điều kiện `p[i] < A || p[i] > B`.\n\n**2. Cách suy nghĩ cho bài này:**\n- Bật Fast I/O (`ios::sync_with_stdio(false); cin.tie(nullptr);`).\n- Không cần lưu cả mảng `p`, chỉ cần đọc từng số `x` trong vòng lặp `n` lần và kiểm tra `if (x < A || x > B) ans++;`.\n- Chú ý dấu so sánh ngặt (`< A` và `> B`, không tính dấu `=`).",
+  "hints": [
+    "Dùng vòng lặp `for` từ `0` đến `n - 1`, đọc từng số `x`.",
+    "Kiểm tra `if (x < A || x > B) ans++;` (lưu ý không lấy dấu bằng)."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "test_count": 10
+}

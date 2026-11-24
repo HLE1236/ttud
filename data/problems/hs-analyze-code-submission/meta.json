@@ -28,5 +28,11 @@
   "complexity": "O(N + Q + 86400)",
   "id": "hs-analyze-code-submission",
   "test_count": 10,
-  "elo": 1300
+  "elo": 1300,
+  "subtags": [
+    "log-parsing",
+    "stl-sim",
+    "prefix-sum"
+  ],
+  "midterm_slot": null
 }

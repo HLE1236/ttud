@@ -1,0 +1,41 @@
+{
+  "id": "gk-cvrp-conflict",
+  "title": "Giao vận có ràng buộc xung đột (CVRP with Conflicts)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20231 (Nhóm 1 - Bài 4)"
+  ],
+  "topic": "branch-bound",
+  "theory_chapter": "chap3",
+  "difficulty": "Nâng cao",
+  "elo": 1850,
+  "midterm_slot": 5,
+  "subtags": [
+    "np-hard",
+    "bitmask-dp"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một đội `K` xe tải giống nhau có sức chứa `Q` thực hiện giao hàng từ kho `0` cho `n` khách hàng `1..n` (khách hàng `i` yêu cầu `d[i]` gói hàng). Khoảng cách di chuyển từ điểm `i` đến điểm `j` là `c[i][j]` (`0 <= i, j <= n`).\n\nCó danh sách `F` gồm `M` cặp khách hàng `(i, j)` xung đột: hai khách hàng trong cùng một cặp không thể được phục vụ bởi cùng một xe tải trên cùng một hành trình. Mỗi khách hàng phải được giao bởi đúng `1` xe (có thể có xe không đi), và tổng lượng hàng trên mỗi xe không vượt quá `Q`.\n\nHãy tìm tổng quãng đường di chuyển tối thiểu của cả đội xe, hoặc ghi `-1` nếu không có phương án thỏa mãn.",
+  "input_spec": "- Dòng 1: 3 số nguyên `n, K, Q` (`2 < n < 12`, `1 < K < 5`, `1 < Q < 50`).\n- Dòng 2: `n` số nguyên `d[1], ..., d[n]` (`1 < d[i] < 10`).\n- `n + 1` dòng tiếp theo (`i = 0..n`): dòng thứ `i` của ma trận khoảng cách `c[i][0..n]` (`1 < c[i][j] < 30` với `i != j`, `c[i][i] = 0`).\n- Dòng tiếp theo: số nguyên `M` (`0 <= M <= n*(n-1)/2`).\n- `M` dòng tiếp theo: mỗi dòng chứa `2` số nguyên dương `i` và `j` là một cặp xung đột trong `F`.",
+  "output_spec": "Ghi ra tổng quãng đường di chuyển tối thiểu hoặc `-1` nếu không có lời giải.",
+  "samples": [
+    {
+      "input": "3 2 7\n3 2 3\n0 2 3 1\n4 0 1 3\n2 3 0 4\n3 2 4 0\n1\n1 2",
+      "output": "12",
+      "explanation": "Xe 1 đi 0 -> 3 -> 1 -> 0 (tải 3 + 3 = 6 <= 7, quãng đường 1 + 2 + 4 = 7). Xe 2 đi 0 -> 2 -> 0 (tải 2 <= 7, quãng đường 3 + 2 = 5). Khách 1 và 2 khác xe. Tổng = 12."
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- `n <= 11`, `K <= 4`: đây là bài toán định tuyến xe có tải trọng (CVRP) kết hợp ràng buộc xung đột cặp đỉnh.\n- Có 2 hướng tiếp cận chính đều chạy rất nhanh với `n <= 11`:\n\n**2. Cách suy nghĩ:**\n- **Hướng 1 (Nhánh cận CVRP chuẩn):** Gán lộ trình từng xe bằng mảng `y[1..K]` (khách đầu tiên mỗi xe) và `x[0..n]` (khách kế tiếp), kết hợp kiểm tra `load[k] <= Q`, không có khách xung đột trên cùng xe `k`, và cắt nhánh bằng cận dưới `cur_cost + c_min * số_cạnh_còn_lại`.\n- **Hướng 2 (Bitmask DP + Held-Karp TSP - cực gọn và ổn định ~1ms):**\n  1. Dùng Held-Karp `O(n^2 * 2^n)` tính `tour_cost[mask]` = hành trình `0 -> ... -> 0` ngắn nhất đi qua tập khách `mask` (chỉ xét các `mask` có `sum(d) <= Q` và không chứa cặp xung đột nào).\n  2. Dùng DP phân hoạch tập con `O(K * 3^n)`: `dp[k][mask]` = chi phí nhỏ nhất phủ tập `mask` bằng tối đa `k` xe, chuyển trạng thái qua mọi tập con `sub` của `mask`.",
+  "hints": [
+    "Với `n <= 11`, `2^n = 2048` và `3^n = 177147`, Bitmask DP chạy trong khoảng 1ms và không sợ trường hợp xấu của Nhánh cận.",
+    "Nếu làm Nhánh cận: dùng `conflict_mask[u]` (bitmask các khách xung đột với `u`) để kiểm tra xung đột trong `O(1)`."
+  ],
+  "complexity": {
+    "time": "O(n^2 * 2^n + K * 3^n)",
+    "space": "O(n * 2^n)"
+  },
+  "test_count": 10
+}

@@ -1,0 +1,37 @@
+{
+  "id": "gk-ctdlttud",
+  "title": "Điền chữ số CTDLGT + TTUD = N (CTDLTTUD)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20202 (Bài 1)"
+  ],
+  "topic": "backtrack-gen",
+  "theory_chapter": "chap3",
+  "difficulty": "Trung bình",
+  "elo": 1150,
+  "midterm_slot": 3,
+  "subtags": [
+    "backtrack"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Cho số nguyên dương `N`. Hãy tính số cách gán cho các chữ cái `C, T, D, L, G, U` các chữ số từ `0` đến `9` sao cho biểu thức:\n\n`CTDLGT + TTUD = N`\n\nđúng. Các chữ cái khác nhau phải được gán các chữ số khác nhau, đồng thời `C` và `T` phải khác `0`.",
+  "input_spec": "1 dòng duy nhất ghi số nguyên dương `N` (`1 <= N <= 9999999`).",
+  "output_spec": "Ghi ra số cách gán tìm được.",
+  "samples": [
+    {
+      "input": "300079",
+      "output": "2"
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Có đúng 6 chữ cái phân biệt: `C, T, D, L, G, U`.\n- Mỗi chữ cái nhận một chữ số đôi một khác nhau từ `0..9` (`C != 0`, `T != 0`).\n- Số lượng cấu hình tối đa là `P(10, 6) = 151200` — quá nhỏ để quay lui vét cạn chạy trong vài mili-giây.\n\n**2. Cách suy nghĩ cho bài này:**\n- Viết hàm quay lui `backtrack(idx)` thử lần lượt 6 chữ cái.\n- Dùng mảng `used[10]` để đảm bảo không gán trùng chữ số.\n- Khi gán đủ 6 chữ cái, tính:\n  - `CTDLGT = C*100000 + T*10000 + D*1000 + L*100 + G*10 + T`\n  - `TTUD = T*1000 + T*100 + U*10 + D`\n- Nếu `CTDLGT + TTUD == N` thì tăng biến đếm `ans++`.",
+  "hints": [
+    "Có 6 chữ cái phân biệt (`C, T, D, L, G, U`), chú ý chữ cái `T` xuất hiện nhiều lần trong biểu thức.",
+    "Dùng mảng `used[10]` khi quay lui và bắt buộc `C != 0`, `T != 0`.",
+    "Tổng `CTDLGT + TTUD` chỉ nằm trong khoảng `[100000, 1010000]`, nên ngoài khoảng này đáp án là `0`."
+  ],
+  "complexity": "Time: O(P(10, 6)) | Space: O(1)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}

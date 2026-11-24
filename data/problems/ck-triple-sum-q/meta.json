@@ -1,7 +1,7 @@
 {
   "id": "ck-triple-sum-q",
   "title": "Đếm bộ 3 có tổng bằng Q (3-SUM Two Pointers)",
-  "track": "midterm",
+  "track": "final",
   "topic": "two-pointers",
   "difficulty": "Trung bình",
   "exam_tags": [
@@ -32,5 +32,9 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1250
+  "elo": 1250,
+  "subtags": [
+    "two-pointers"
+  ],
+  "midterm_slot": null
 }

@@ -29,5 +29,11 @@
   "complexity": "O((N + K) * số hoán vị theo nhóm bậc)",
   "id": "hs-store-search-graph",
   "test_count": 10,
-  "elo": 1950
+  "elo": 1950,
+  "subtags": [
+    "graph",
+    "backtrack",
+    "hash"
+  ],
+  "midterm_slot": null
 }

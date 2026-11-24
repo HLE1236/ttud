@@ -29,5 +29,10 @@
   "complexity": "O(n + M^2) với M = max(A[i]) = 1000",
   "id": "hs-triple-index-max",
   "test_count": 10,
-  "elo": 1300
+  "elo": 1300,
+  "subtags": [
+    "prefix-sum",
+    "two-pointers"
+  ],
+  "midterm_slot": 2
 }

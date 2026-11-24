@@ -29,5 +29,10 @@
   "complexity": "O(n + Q log n)",
   "id": "hs-sim-fenwick-tree",
   "test_count": 10,
-  "elo": 1350
+  "elo": 1350,
+  "subtags": [
+    "data-structure",
+    "fenwick-tree"
+  ],
+  "midterm_slot": null
 }

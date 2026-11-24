@@ -31,5 +31,9 @@
     "space": "O(n)"
   },
   "test_count": 10,
-  "elo": 1300
+  "elo": 1300,
+  "subtags": [
+    "greedy"
+  ],
+  "midterm_slot": null
 }

@@ -31,5 +31,9 @@
   "reference_cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s1, s2;\n    long long k;\n    cin >> s1 >> s2 >> k;\n    vector<long long> len(100);\n    len[1] = s1.size();\n    len[2] = s2.size();\n    int n = 2;\n    while (len[n] <= k) {\n        n++;\n        len[n] = len[n - 1] + len[n - 2];\n    }\n    while (n > 2) {\n        if (k < len[n - 1]) {\n            n = n - 1;\n        } else {\n            k -= len[n - 1];\n            n = n - 2;\n        }\n    }\n    if (n == 1) cout << s1[k] << \"\\n\";\n    else cout << s2[k] << \"\\n\";\n    return 0;\n}\n",
   "id": "gk-fib-string",
   "test_count": 11,
-  "elo": 1250
+  "elo": 1250,
+  "subtags": [
+    "divide-conquer"
+  ],
+  "midterm_slot": null
 }

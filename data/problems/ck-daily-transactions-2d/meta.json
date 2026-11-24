@@ -1,7 +1,7 @@
 {
   "id": "ck-daily-transactions-2d",
   "title": "Tổng giao dịch theo ngày và khoảng khách hàng (Prefix Sum 2D/1D)",
-  "track": "midterm",
+  "track": "final",
   "topic": "prefix-sum",
   "difficulty": "Trung bình",
   "exam_tags": [
@@ -31,5 +31,9 @@
     "space": "O(10^4 * 100)"
   },
   "test_count": 10,
-  "elo": 1200
+  "elo": 1200,
+  "subtags": [
+    "prefix-sum"
+  ],
+  "midterm_slot": null
 }

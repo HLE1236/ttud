@@ -1,0 +1,46 @@
+{
+  "id": "gk-games",
+  "title": "Đội chủ nhà mặc áo khách (Games)",
+  "track": "midterm",
+  "exam_tags": [
+    "GK 20171 (Bài A)"
+  ],
+  "topic": "stl-basic",
+  "theory_chapter": "chap1",
+  "difficulty": "Cơ bản",
+  "elo": 850,
+  "midterm_slot": 1,
+  "subtags": [
+    "array-basic"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "statement": "Có `n` đội bóng tham gia giải vô địch quốc gia gồm `n * (n - 1)` trận đấu (mỗi đội mời từng đội khác đến sân nhà của mình). Mỗi đội có 2 màu áo: áo sân nhà `h[i]` và áo sân khách `a[i]` (`h[i] != a[i]`).\n\nKhi đá trên sân nhà, đội chủ nhà mặc áo sân nhà trừ khi màu áo sân nhà của đội chủ nhà trùng với màu áo sân khách của đội khách — khi đó đội chủ nhà phải mặc áo sân khách.\n\nHãy đếm số trận đấu mà đội chủ nhà phải mặc áo sân khách.",
+  "input_spec": "- Dòng đầu: số nguyên `n` (`2 <= n <= 30`).\n- `n` dòng tiếp theo: mỗi dòng gồm 2 số nguyên `h[i]`, `a[i]` (`1 <= h[i], a[i] <= 100`, `h[i] != a[i]`) là màu áo sân nhà và sân khách của đội thứ `i`.",
+  "output_spec": "Ghi ra một số nguyên duy nhất là số trận đấu mà đội chủ nhà phải mặc áo sân khách.",
+  "samples": [
+    {
+      "input": "3\n1 2\n2 4\n3 4",
+      "output": "1",
+      "explanation": "Chỉ có 1 trận đội 2 tiếp đội 1 trên sân nhà: h[2] = 2 trùng với a[1] = 2 nên đội 2 phải mặc áo sân khách."
+    },
+    {
+      "input": "4\n100 42\n42 100\n5 42\n100 5",
+      "output": "5"
+    },
+    {
+      "input": "2\n1 2\n1 2",
+      "output": "0"
+    }
+  ],
+  "mindset": "**1. Nhận diện từ đề bài:**\n- Số đội rất nhỏ (`n <= 30`), có `n * (n - 1)` cặp trận đấu giữa đội chủ nhà `i` và đội khách `j` (`i != j`).\n- Với `n <= 30`, hai vòng lặp lồng nhau `O(n^2)` chỉ thực hiện tối đa `900` phép kiểm tra — cực kỳ nhanh.\n\n**2. Cách suy nghĩ cho bài này:**\n- Lưu 2 mảng `h[0..n-1]` và `a[0..n-1]`.\n- Duyệt mọi cặp `(i, j)` với `i != j`: nếu `h[i] == a[j]` thì tăng biến đếm `ans++`.\n- Thực tế vì đề cho `h[i] != a[i]`, ngay cả khi không kiểm tra `i != j` thì `h[i] == a[i]` cũng không bao giờ xảy ra, nhưng viết rõ `i != j` giúp code dễ hiểu và an toàn hơn.",
+  "hints": [
+    "Lưu hai mảng `h` và `a` kích thước `n`.",
+    "Dùng hai vòng lặp `for i` từ `0` đến `n-1` và `for j` từ `0` đến `n-1` để xét mọi trận đấu `(i là chủ nhà, j là khách)`.",
+    "Nếu `i != j && h[i] == a[j]`, tăng biến đếm thêm 1."
+  ],
+  "complexity": "Time: O(n^2) | Space: O(n)",
+  "test_count": 10,
+  "has_official_tests": false,
+  "has_checker": false
+}
