@@ -134,7 +134,8 @@
         "hs-nurse",
         "hs-c-k-n",
         "hs-domino",
-        "hs-gold-mining"
+        "hs-gold-mining",
+        "gk-longest-alternating-parity-subarray"
       ]
     },
     {
@@ -221,7 +222,10 @@
         "ck-longest-palindrome-subseq",
         "ck-interleaving-strings",
         "hs-max-weighted-disjoint-seg",
-        "hs-k-inversion"
+        "hs-k-inversion",
+        "gk-even-odd-inc-subseq",
+        "gk-lais",
+        "gk-longest-decreasing-alternating-subseq"
       ]
     },
     {
@@ -395,7 +399,9 @@
         "hs-pick-non-adj-table",
         "hs-largest-black-subrect",
         "hs-warehouse",
-        "hs-drone-pickup"
+        "hs-drone-pickup",
+        "gk-cylinder-ant",
+        "gk-grid-paths-obstacles"
       ]
     },
     {

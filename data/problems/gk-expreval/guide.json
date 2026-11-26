@@ -1,5 +1,5 @@
 {
-  "pattern": "expression-eval",
+  "pattern": "stl-containers",
   "recognize": "Biểu thức có `n <= 10^5` số hạng và chỉ gồm 3 phép toán `+`, `-`, `*` (không có ngoặc). Ta cần xử lý độ ưu tiên của phép `*` trước `+` và `-` trong một lượt duyệt `O(n)`.",
   "idea": "Xem biểu thức như các cụm phép nhân ngăn cách bởi dấu `+` hoặc `-`. Duy trì `ans` (tổng tích lũy), `cur` (tích hiện tại, khởi tạo `a[0] % MOD`), và `sign` (`+1` hoặc `-1`, khởi tạo `+1`). Gặp `*` thì nhân tiếp vào `cur`; gặp `+` hoặc `-` thì cộng `sign * cur` vào `ans`, rồi reset `cur = a[i] % MOD` và cập nhật `sign` mới.",
   "pseudocode": "MOD = 10^9 + 7\nans = 0, cur = a[0] % MOD, sign = 1\nVới i = 1 .. n - 1:\n  Nếu b[i - 1] == 2:\n    cur = (cur * (a[i] % MOD)) % MOD\n  Ngược lại:\n    ans = (ans + sign * cur) % MOD (chuẩn hóa >= 0)\n    cur = a[i] % MOD\n    sign = (b[i - 1] == 1 ? 1 : -1)\nans = (ans + sign * cur) % MOD (chuẩn hóa >= 0)\nIn ra ans",

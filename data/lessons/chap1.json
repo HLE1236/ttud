@@ -108,7 +108,14 @@
         "gk-count-positive",
         "ck-electricity-bill",
         "hs-add-two-integers",
-        "hs-sort-int"
+        "hs-sort-int",
+        "gk-air-quality-pm25",
+        "gk-exam-failed",
+        "gk-exam-highest",
+        "gk-exam-lowest",
+        "gk-exam-passed",
+        "gk-games",
+        "gk-run"
       ]
     },
     {
@@ -253,7 +260,9 @@
         "hs-linked-list-manip",
         "hs-bst-insertion",
         "hs-eval-expr-add-mul",
-        "hs-eval-expr-paren"
+        "hs-eval-expr-paren",
+        "gk-dino",
+        "gk-expreval"
       ]
     },
     {
@@ -328,7 +337,8 @@
         "hs-analyze-sales-order",
         "hs-analyze-quiz-log",
         "hs-analyze-code-submission",
-        "ck-delivery-trips"
+        "ck-delivery-trips",
+        "gk-binary-crossword"
       ]
     }
   ]

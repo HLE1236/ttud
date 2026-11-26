@@ -220,7 +220,8 @@
         "Trong hàm `canPlace`, việc chọn điểm đầu tiên `x[0]` luôn luôn tối ưu vì đẩy điểm đầu càng sang trái thì phần đất còn lại bên phải càng rộng."
       ],
       "problems": [
-        "hs-max-distance-subseq"
+        "hs-max-distance-subseq",
+        "gk-seqmx"
       ]
     },
     {

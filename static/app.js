@@ -829,16 +829,29 @@ function renderProblemBankFilters() {
   const patSel = document.getElementById("filter-pattern");
   if (patSel) {
     const curPat = patSel.value;
-    const patLabels = getPatternLabelMap();
     const patCounts = {};
     (state.bootstrap.problems || []).forEach((p) => {
       if (p.pattern) patCounts[p.pattern] = (patCounts[p.pattern] || 0) + 1;
     });
-    patSel.innerHTML = `<option value="all">Tất cả kỹ thuật</option>` +
-      Object.keys(patCounts)
-        .sort()
-        .map((k) => `<option value="${esc(k)}">${esc(patLabels[k] || k)} (${patCounts[k]})</option>`)
+    const usedPats = new Set();
+    let groupsHtml = "";
+    for (const chap of state.bootstrap?.theory?.chapters || []) {
+      const pats = (chap.lesson?.patterns || []).filter((pat) => patCounts[pat.id]);
+      if (!pats.length) continue;
+      const opts = pats
+        .map((pat) => {
+          usedPats.add(pat.id);
+          return `<option value="${esc(pat.id)}">${esc(pat.name)} (${patCounts[pat.id]})</option>`;
+        })
         .join("");
+      groupsHtml += `<optgroup label="${esc(chap.title || chap.id)}">${opts}</optgroup>`;
+    }
+    const extraPats = Object.keys(patCounts)
+      .filter((k) => !usedPats.has(k))
+      .sort()
+      .map((k) => `<option value="${esc(k)}">${esc(k)} (${patCounts[k]})</option>`)
+      .join("");
+    patSel.innerHTML = `<option value="all">Tất cả kỹ thuật</option>` + groupsHtml + extraPats;
     if (curPat) patSel.value = curPat;
   }
 
@@ -1080,8 +1093,11 @@ window.openProblem = async function (pid) {
   const inActiveExam = Boolean(state.activeExam);
   const skeleton = !inActiveExam ? prob.guide?.skeleton_cpp : null;
   if (prob.draft && prob.draft.trim()) {
-    state.editor.setValue(prob.draft);
-    document.getElementById("draft-status").textContent = "Đã nạp bản nháp";
+    const initialCode = inActiveExam ? stripTodoLines(prob.draft) : prob.draft;
+    state.editor.setValue(initialCode);
+    document.getElementById("draft-status").textContent = inActiveExam
+      ? "Đã nạp bản nháp (đã bỏ TODO)"
+      : "Đã nạp bản nháp";
   } else if (skeleton) {
     state.editor.setValue(skeleton);
     document.getElementById("draft-status").textContent = "Khung code có sẵn — điền vào các chỗ TODO";
@@ -1119,6 +1135,13 @@ window.openProblem = async function (pid) {
   setLeftTab("statement");
   setRightTab("sample");
 };
+
+function stripTodoLines(code) {
+  if (!code) return "";
+  const lines = String(code).replace(/\r\n/g, "\n").split("\n");
+  const filtered = lines.filter((line) => !/\/\/\s*TODO\b|\/\*\s*TODO\b/i.test(line));
+  return filtered.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+}
 
 function findPatternForProblem(pid, patternId) {
   for (const chap of state.bootstrap?.theory?.chapters || []) {
@@ -1786,18 +1809,79 @@ function saveActiveExam() {
   }
 }
 
+function getExamRemainingSec(ex) {
+  if (!ex) return 0;
+  const refMs = ex.isPaused && ex.pausedAtMs ? ex.pausedAtMs : Date.now();
+  return Math.max(0, Math.floor((ex.endTimeMs - refMs) / 1000));
+}
+
+function updateExamTimerUI() {
+  const pill = document.getElementById("nav-exam-timer-pill");
+  const ex = state.activeExam;
+  if (!ex) {
+    if (pill) {
+      pill.classList.add("hidden");
+      pill.classList.remove("paused");
+    }
+    return;
+  }
+  const remSec = getExamRemainingSec(ex);
+  const label = formatMMSS(remSec);
+  if (pill) {
+    pill.classList.remove("hidden");
+    pill.textContent = ex.isPaused ? `⏸ ${label}` : label;
+    pill.classList.toggle("paused", Boolean(ex.isPaused));
+  }
+  const bigTimers = document.querySelectorAll(".js-exam-timer");
+  bigTimers.forEach((el) => {
+    el.textContent = ex.isPaused ? `⏸ ${label}` : label;
+    el.classList.toggle("urgent", !ex.isPaused && remSec <= 600);
+    el.classList.toggle("paused", Boolean(ex.isPaused));
+  });
+}
+
+window.togglePauseExam = function () {
+  const ex = state.activeExam;
+  if (!ex) return;
+  if (ex.isPaused) {
+    const pausedDelta = Math.max(0, Date.now() - (ex.pausedAtMs || Date.now()));
+    ex.endTimeMs += pausedDelta;
+    ex.totalPausedMs = (ex.totalPausedMs || 0) + pausedDelta;
+    ex.isPaused = false;
+    ex.pausedAtMs = null;
+    saveActiveExam();
+    startExamTimerLoop();
+  } else {
+    ex.isPaused = true;
+    ex.pausedAtMs = Date.now();
+    saveActiveExam();
+    if (state.examTimerInterval) {
+      clearInterval(state.examTimerInterval);
+      state.examTimerInterval = null;
+    }
+    updateExamTimerUI();
+  }
+  renderArenaExamStrip();
+  if (state.currentView === "exam") renderExamView();
+};
+
 function restoreActiveExam() {
   try {
     const raw = localStorage.getItem(EXAM_STORAGE_KEY);
     if (!raw) return;
     const ex = JSON.parse(raw);
     if (ex && ex.endTimeMs && Array.isArray(ex.problemIds) && ex.problemIds.length === 5) {
-      if (Date.now() >= ex.endTimeMs) {
+      const refMs = ex.isPaused && ex.pausedAtMs ? ex.pausedAtMs : Date.now();
+      if (refMs >= ex.endTimeMs) {
         state.activeExam = ex;
         finishExam(true);
       } else {
         state.activeExam = ex;
-        startExamTimerLoop();
+        if (ex.isPaused) {
+          updateExamTimerUI();
+        } else {
+          startExamTimerLoop();
+        }
       }
     }
   } catch (e) {
@@ -1807,29 +1891,22 @@ function restoreActiveExam() {
 
 function startExamTimerLoop() {
   if (state.examTimerInterval) clearInterval(state.examTimerInterval);
-  const pill = document.getElementById("nav-exam-timer-pill");
   const tick = () => {
     if (!state.activeExam) {
-      if (pill) pill.classList.add("hidden");
+      updateExamTimerUI();
       clearInterval(state.examTimerInterval);
+      state.examTimerInterval = null;
       return;
     }
-    const remSec = Math.max(0, Math.floor((state.activeExam.endTimeMs - Date.now()) / 1000));
-    if (pill) {
-      pill.classList.remove("hidden");
-      pill.textContent = formatMMSS(remSec);
-    }
-    const bigTimers = document.querySelectorAll(".js-exam-timer");
-    bigTimers.forEach((el) => {
-      el.textContent = formatMMSS(remSec);
-      el.classList.toggle("urgent", remSec <= 600);
-    });
-    if (remSec <= 0) {
+    updateExamTimerUI();
+    if (!state.activeExam.isPaused && getExamRemainingSec(state.activeExam) <= 0) {
       finishExam(true);
     }
   };
   tick();
-  state.examTimerInterval = setInterval(tick, 1000);
+  if (!state.activeExam?.isPaused) {
+    state.examTimerInterval = setInterval(tick, 1000);
+  }
 }
 
 function computeExamCurrentTotal(ex) {
@@ -1873,7 +1950,7 @@ function renderArenaExamStrip() {
     return;
   }
   strip.classList.remove("hidden");
-  const remSec = Math.max(0, Math.floor((ex.endTimeMs - Date.now()) / 1000));
+  const remSec = getExamRemainingSec(ex);
   const totalScore = computeExamCurrentTotal(ex).toFixed(2);
   const pillsHtml = ex.problemIds
     .map((pid, idx) => {
@@ -1892,9 +1969,10 @@ function renderArenaExamStrip() {
       <strong>${esc(ex.title)}</strong>
       <div class="exam-prob-pills">${pillsHtml}</div>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span>Điểm tạm tính: <strong>${totalScore} / 10.0</strong></span>
-      <span class="exam-timer-big js-exam-timer ${remSec <= 600 ? "urgent" : ""}">${formatMMSS(remSec)}</span>
+      <span class="exam-timer-big js-exam-timer ${!ex.isPaused && remSec <= 600 ? "urgent" : ""} ${ex.isPaused ? "paused" : ""}">${ex.isPaused ? `⏸ ${formatMMSS(remSec)}` : formatMMSS(remSec)}</span>
+      <button class="btn btn-sm ${ex.isPaused ? "btn-secondary" : "btn-ghost"}" onclick="togglePauseExam()" title="${ex.isPaused ? "Tiếp tục tính giờ làm bài" : "Tạm dừng đồng hồ khi có việc bận"}">${ex.isPaused ? "▶ Tiếp tục" : "⏸ Tạm dừng"}</button>
       <button class="btn btn-sm btn-ghost" onclick="switchView('exam'); renderExamView();">Bảng đề</button>
       <button class="btn btn-sm btn-primary" onclick="confirmFinishExam()">Nộp đề &amp; Kết thúc</button>
     </div>
@@ -2011,6 +2089,9 @@ function launchExamSession(examId, title, track, problemIds, teacherIntro) {
     startTimeMs: now,
     endTimeMs: now + durationSec * 1000,
     durationSec,
+    isPaused: false,
+    pausedAtMs: null,
+    totalPausedMs: 0,
     results,
   };
   state.lastFinishedExam = null;
@@ -2091,7 +2172,9 @@ async function finishExam(autoTimeout = false) {
   const ex = state.activeExam;
   if (!ex) return;
   const pmap = getProblemMap();
-  const usedSec = Math.min(ex.durationSec, Math.max(1, Math.floor((Date.now() - ex.startTimeMs) / 1000)));
+  const endRefMs = ex.isPaused && ex.pausedAtMs ? ex.pausedAtMs : Date.now();
+  const elapsedMs = Math.max(0, endRefMs - ex.startTimeMs - (ex.totalPausedMs || 0));
+  const usedSec = Math.min(ex.durationSec, Math.max(1, Math.floor(elapsedMs / 1000)));
   const totalScore = Math.round(computeExamCurrentTotal(ex) * 100) / 100;
   const feedback = buildTeacherFeedback(ex, totalScore, pmap);
   const probDetails = ex.problemIds.map((pid, idx) => {
@@ -2182,7 +2265,7 @@ function renderExamView() {
   let activeHtml = "";
   if (state.activeExam) {
     const ex = state.activeExam;
-    const remSec = Math.max(0, Math.floor((ex.endTimeMs - Date.now()) / 1000));
+    const remSec = getExamRemainingSec(ex);
     const totalScore = computeExamCurrentTotal(ex).toFixed(2);
     const rowsHtml = ex.problemIds
       .map((pid, idx) => {
@@ -2215,12 +2298,13 @@ function renderExamView() {
             <h2 style="margin:6px 0 4px;">${esc(ex.title)}</h2>
             <p class="muted small-prose" style="margin:0;">${esc(ex.teacherIntro)}</p>
           </div>
-          <div style="display:flex;align-items:center;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <div style="text-align:right;">
               <div class="muted small">Điểm hiện tại</div>
               <strong style="font-size:18px;">${totalScore} / 10.0</strong>
             </div>
-            <div class="exam-timer-big js-exam-timer ${remSec <= 600 ? "urgent" : ""}">${formatMMSS(remSec)}</div>
+            <div class="exam-timer-big js-exam-timer ${!ex.isPaused && remSec <= 600 ? "urgent" : ""} ${ex.isPaused ? "paused" : ""}">${ex.isPaused ? `⏸ ${formatMMSS(remSec)}` : formatMMSS(remSec)}</div>
+            <button class="btn ${ex.isPaused ? "btn-secondary" : "btn-ghost"}" onclick="togglePauseExam()">${ex.isPaused ? "▶ Tiếp tục" : "⏸ Tạm dừng"}</button>
             <button class="btn btn-primary" onclick="confirmFinishExam()">Nộp đề &amp; Kết thúc</button>
           </div>
         </div>

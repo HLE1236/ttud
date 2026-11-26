@@ -251,7 +251,10 @@
         "hs-queen-large-multi",
         "hs-permutation-gen",
         "hs-sum-int-partition",
-        "hs-sudoku-count"
+        "hs-sudoku-count",
+        "gk-ctdlttud",
+        "gk-digits-hust-soict",
+        "gk-grid-paths-bounded-sum"
       ]
     },
     {
@@ -347,7 +350,8 @@
         "hs-bacp",
         "hs-timetable-min-max-load",
         "hs-balanced-set-partition",
-        "hs-bca-credit-lb"
+        "hs-bca-credit-lb",
+        "gk-schedule"
       ]
     },
     {
@@ -434,7 +438,11 @@
         "hs-tsp",
         "hs-cvrp",
         "hs-tsp-large",
-        "hs-knight-move-score"
+        "hs-knight-move-score",
+        "gk-cbus-min-distance",
+        "gk-cvrp-conflict",
+        "gk-manhattan-cycles",
+        "gk-postman-minmax-vrp"
       ]
     }
   ]

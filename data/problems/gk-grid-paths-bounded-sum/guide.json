@@ -1,5 +1,5 @@
 {
-  "pattern": "backtrack-gen",
+  "pattern": "comb-constraint",
   "recognize": "Yêu cầu liệt kê toàn bộ đường đi từ `(0, 0)` tới `(m-1, n-1)` với tổng `<= E` theo thứ tự từ điển (`D` trước `R`). Đây là dạng Quay lui có cắt nhánh cận dưới.",
   "idea": "1. Dùng QHD tính `min_rem[r][c]` = tổng nhỏ nhất từ `(r, c)` đến `(m-1, n-1)`.\n2. Quay lui `dfs(r, c, cur_sum)`: nếu tới `(m-1, n-1)` thì lưu `(cur_sum, path)`.\n3. Thử `'D'` trước, `'R'` sau; chỉ đi tiếp vào `(nr, nc)` khi `cur_sum + min_rem[nr][nc] <= E`.",
   "pseudocode": "Đọc m, n, E và lưới a[m][n]\nTính min_rem[r][c] từ (m-1, n-1) ngược về (0, 0)\nHàm dfs(r, c, cur_sum):\n  Nếu r == m-1 và c == n-1: lưu (cur_sum, path); return\n  Nếu r+1 < m và cur_sum + min_rem[r+1][c] <= E:\n    path.push('D'); dfs(r+1, c, cur_sum + a[r+1][c]); path.pop()\n  Nếu c+1 < n và cur_sum + min_rem[r][c+1] <= E:\n    path.push('R'); dfs(r, c+1, cur_sum + a[r][c+1]); path.pop()\nNếu min_rem[0][0] <= E: dfs(0, 0, a[0][0])\nIn số lượng và danh sách kết quả",

@@ -1,5 +1,5 @@
 {
-  "pattern": "branch-bound",
+  "pattern": "group-partition",
   "recognize": "Đọc đề thấy `n <= 15`, yêu cầu phân hoạch `n` môn học có thời lượng `d[i]` vào ít ngày nhất với sức chứa mỗi ngày `6`. Đây là bài toán Bin Packing kinh điển (NP-hard), giải bằng Nhánh cận (Branch & Bound) kết hợp cắt tỉa.",
   "idea": "Sắp xếp `d` giảm dần. Tại bước `idx`, thử xếp môn `d[idx]` vào một ngày `j` đã mở nếu `day_load[j] + d[idx] <= 6`, hoặc mở ngày mới.\n- Dùng `tried[7]` để tránh thử hai ngày có cùng `day_load` (phá đối xứng).\n- Dùng cận dưới: nếu `num_days + ceil(max(0, suf_sum[idx] - rem_cap) / 6) >= best_days` thì cắt nhánh.",
   "pseudocode": "Sắp xếp d[] giảm dần, tính suf_sum[i] = tổng d[i..n-1]\nbest_days = n\nhàm dfs(idx, num_days):\n  nếu num_days >= best_days: return\n  nếu idx == n: best_days = num_days; return\n  tính rem_cap = tổng (6 - day_load[j]) với j < num_days\n  nếu num_days + ceil(max(0, suf_sum[idx] - rem_cap) / 6) >= best_days: return\n  tried[0..6] = false\n  for j = 0 .. num_days - 1:\n    nếu day_load[j] + d[idx] <= 6 và !tried[day_load[j]]:\n      tried[day_load[j]] = true\n      day_load[j] += d[idx]\n      dfs(idx + 1, num_days)\n      day_load[j] -= d[idx]\n  mở ngày mới: day_load[num_days] = d[idx]; dfs(idx + 1, num_days + 1); day_load[num_days] = 0",

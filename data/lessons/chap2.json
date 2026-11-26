@@ -100,7 +100,8 @@
         "hs-sim-prefix-sum-1d",
         "gk-even-subarrays",
         "hs-sim-prefix-sum-2d",
-        "ck-daily-transactions-2d"
+        "ck-daily-transactions-2d",
+        "gk-network-traffic-overload"
       ]
     },
     {
@@ -161,7 +162,9 @@
         "gk-resource-allocation",
         "hs-k-subseq-even",
         "gk-k-subseq-weight",
-        "gk-k-subseq-bounded"
+        "gk-k-subseq-bounded",
+        "gk-k-subseq-geq",
+        "gk-k-subseq-leq"
       ]
     },
     {
@@ -241,7 +244,9 @@
         "hs-max-common-subset",
         "hs-longest-bounded-maxseq",
         "ck-triple-sum-q",
-        "hs-triple-index-max"
+        "hs-triple-index-max",
+        "gk-revenue-geq-d",
+        "gk-revenue-leq-d"
       ]
     },
     {

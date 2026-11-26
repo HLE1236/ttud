@@ -1,5 +1,5 @@
 {
-  "pattern": "prefix-sum",
+  "pattern": "prefix-sum-1d-2d",
   "recognize": "Đề bài có `m <= 2 * 10^6` truy vấn tổng đoạn `[u, v]` trên mảng tĩnh `n <= 2 * 10^5`. Đây là bài toán kinh điển áp dụng Mảng cộng dồn (Prefix Sum).",
   "idea": "Tiền xử lý mảng `pref[i] = d[1] + ... + d[i]` (`long long`). Mỗi truy vấn `(u, v)` chỉ cần kiểm tra `pref[v] - pref[u - 1] > H` trong `O(1)`.",
   "pseudocode": "Đọc n, L, H\npref[0] = 0\nVới i = 1 .. n:\n  Đọc x; pref[i] = pref[i - 1] + x\nĐọc m, ans = 0\nLặp m lần:\n  Đọc u, v\n  Nếu pref[v] - pref[u - 1] > H: ans++\nIn ans",

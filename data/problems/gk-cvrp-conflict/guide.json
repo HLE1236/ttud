@@ -1,5 +1,5 @@
 {
-  "pattern": "branch-bound",
+  "pattern": "bnb-routing",
   "recognize": "Bài toán CVRP (`n <= 11, K <= 4`) có thêm ràng buộc xung đột giữa các cặp khách hàng trên cùng một xe. Có thể giải bằng Nhánh cận CVRP hoặc Bitmask DP (`O(n^2 * 2^n + K * 3^n)`).",
   "idea": "Cách 1 (Bitmask DP): Tính `hk[mask][last]` (Held-Karp TSP từ kho `0` qua tập `mask` kết thúc tại `last`), suy ra `tour_cost[mask]` cho các `mask` hợp lệ (tổng tải `<= Q` và không có xung đột nội bộ). Sau đó DP qua `K` xe bằng cách tách tập con `sub` của `mask`.\nCách 2 (Nhánh cận): Quay lui gán khách vào từng xe có kiểm tra tải trọng, bitmask xung đột và cận dưới.",
   "pseudocode": "Đọc n, K, Q, d[0..n-1], ma trận c[0..n][0..n], M cặp xung đột\nTính hk[mask][last] bằng Held-Karp cho mọi mask 1..(1<<n)-1\nVới mỗi mask:\n  Nếu tổng d[i] <= Q và không có cặp xung đột trong mask:\n    tour_cost[mask] = min(hk[mask][last] + c[last+1][0])\ndp[0] = 0, các mask khác = INF\nLặp K lần:\n  ndp = dp\n  Với mỗi mask: duyệt mọi tập con sub của mask:\n    ndp[mask] = min(ndp[mask], dp[mask ^ sub] + tour_cost[sub])\n  dp = ndp\nIn dp[(1<<n)-1] (hoặc -1 nếu >= INF)",

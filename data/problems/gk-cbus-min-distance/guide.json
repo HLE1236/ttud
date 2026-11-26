@@ -1,5 +1,5 @@
 {
-  "pattern": "branch-bound",
+  "pattern": "bnb-routing",
   "recognize": "Bài toán CBUS với `n <= 11`, cần tìm lộ trình ngắn nhất có thêm ràng buộc phụ -> Dùng Nhánh và cận (Branch and Bound).",
   "idea": "Giữ nguyên khung CBUS:\n- `vis[1..2n]`: đánh dấu điểm đã thăm.\n- `load`: số khách đang trên xe (`<= k`).\n- `pickup_dist[1..n]`: lưu tổng quãng đường xe đã đi tính đến lúc đón khách `i`.\n- Tại bước `step` (từ `1` đến `2n`), thử các điểm `v` chưa thăm:\n  - Nếu `v <= n`: cần `load < k`. Ghi `pickup_dist[v] = f + cost`.\n  - Nếu `v > n`: cần `vis[v - n]` đã thăm VÀ `(f + cost) - pickup_dist[v - n] >= D`.\n- Tính cận dưới bằng tổng `min_out` các điểm còn lại để cắt nhánh khi `f + cost + lb >= best`.",
   "pseudocode": "Try(step):\n  Nếu step == 2n + 1:\n    best = min(best, f + c[last][0])\n    return\n  Với v từ 1 đến 2n:\n    Nếu vis[v] thì bỏ qua\n    Nếu v <= n và load >= k thì bỏ qua\n    Nếu v > n và (!vis[v - n] hoặc f + c[last][v] - pickup_dist[v - n] < D) thì bỏ qua\n    Nếu f + c[last][v] + rem_lb - min_out[v] >= best thì bỏ qua\n    Cập nhật trạng thái, nếu v <= n ghi pickup_dist[v] = f + c[last][v]\n    Gọi Try(step + 1)\n    Khôi phục trạng thái",

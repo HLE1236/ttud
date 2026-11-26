@@ -1,5 +1,5 @@
 {
-  "pattern": "branch-bound",
+  "pattern": "bnb-routing",
   "recognize": "Bài toán Min-Max K-VRP với `N <= 12, K <= 5` -> Có thể dùng Nhánh và cận hoặc Bitmask DP trên tập con để tìm nghiệm tối ưu chính xác.",
   "idea": "Chia làm 2 giai đoạn với Bitmask:\n1. `tsp[mask][u]`: đường đi ngắn nhất từ `0` qua tập `mask` kết thúc tại `u` (`1 <= u <= N`). Từ đó `best_route[mask] = min_u tsp[mask][u]` (với `best_route[0] = 0`).\n2. `dp[k][mask]`: giá trị min-max nhỏ nhất để `k` bưu tá phục vụ tập `mask`. Khởi tạo `dp[1][mask] = best_route[mask]`, rồi với `k = 2..K` duyệt mọi `sub` của `mask`: `dp[k][mask] = min(dp[k][mask], max(dp[k-1][mask ^ sub], best_route[sub]))`.",
   "pseudocode": "Đọc N, K và ma trận d[0..N][0..N]\nTính tsp[mask][u] cho mọi mask từ 1 đến (1<<N)-1\nTính best_route[mask] = min_u tsp[mask][u]\ndp[1][mask] = best_route[mask]\nVới k từ 2 đến min(K, N):\n  Với mọi mask:\n    dp[k][mask] = dp[k-1][mask]\n    Với mọi sub là tập con của mask:\n      dp[k][mask] = min(dp[k][mask], max(dp[k-1][mask ^ sub], best_route[sub]))\nIn dp[min(K, N)][(1<<N) - 1]",

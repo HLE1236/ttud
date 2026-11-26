@@ -1447,6 +1447,12 @@ kbd {
   border-color: var(--red-border);
   background: var(--red-soft);
 }
+.exam-timer-big.paused,
+.pill-count.paused {
+  color: var(--amber);
+  border-color: var(--amber-border);
+  background: var(--amber-soft);
+}
 
 
 

@@ -1,5 +1,5 @@
 {
-  "pattern": "backtrack-gen",
+  "pattern": "bnb-routing",
   "recognize": "`n <= 10`, đếm số chu trình đi qua tất cả các đỉnh với tổng độ dài `<= L` -> Quay lui sinh hoán vị kết hợp cắt nhánh khi `cur_dist > L`.",
   "idea": "Cố định đỉnh xuất phát `0`, đánh dấu `vis[0] = true`.\nHàm `Try(step, prev, cur_dist)`:\n- Nếu `cur_dist > L`: `return`.\n- Nếu `step == n`: kiểm tra `cur_dist + dist(prev, 0) <= L`, nếu đúng thì `ans++`.\n- Ngược lại, duyệt `v` từ `1` đến `n - 1`, nếu chưa thăm thì đánh dấu, gọi `Try(step + 1, v, cur_dist + dist(prev, v))`, rồi bỏ đánh dấu.",
   "pseudocode": "Đọc n, tọa độ n điểm, và L\nvis[0] = true\nTry(step, prev, cur_dist):\n  Nếu cur_dist > L: return\n  Nếu step == n:\n    Nếu cur_dist + dist(prev, 0) <= L: ans++\n    return\n  Với v từ 1 đến n-1:\n    Nếu !vis[v]:\n      vis[v] = true\n      Try(step + 1, v, cur_dist + dist(prev, v))\n      vis[v] = false\nGọi Try(1, 0, 0)\nIn ans",

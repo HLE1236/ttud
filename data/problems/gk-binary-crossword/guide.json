@@ -1,5 +1,5 @@
 {
-  "pattern": "trie",
+  "pattern": "string-log-queries",
   "recognize": "Cần đếm số xâu con độ dài `<= 50` trên các hàng của bảng `N x N` (`N <= 100`) thuộc tập từ điển `D` có `M <= 10^5` xâu nhị phân. Dùng cây Trie nhị phân giúp tra cứu mọi tiền tố bắt đầu từ `(i, j)` trong `O(50)`.",
   "idea": "Xây dựng cây Trie gồm các nút có `nxt[0], nxt[1]` và cờ `is_word`.\nChèn toàn bộ `M` từ vào Trie.\nSau đó duyệt từng hàng `i` (`0..N-1`), từng cột bắt đầu `j` (`0..N-1`), đi theo cây Trie tối đa `50` ký tự; mỗi lần đi qua nút có `is_word == true` thì tăng biến đếm.",
   "pseudocode": "Đọc N và bảng grid[N][N]\nĐọc M và chèn M từ vào Trie (mỗi nút có nxt[0..1], is_word)\nans = 0\nVới i = 0 .. N-1:\n  Với j = 0 .. N-1:\n    cur = 0\n    Với k = j .. min(N-1, j+49):\n      b = grid[i][k] - '0'\n      Nếu trie[cur].nxt[b] == -1: break\n      cur = trie[cur].nxt[b]\n      Nếu trie[cur].is_word: ans++\nIn ans",
