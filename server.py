@@ -766,14 +766,30 @@ FINAL_AVG_TARGETS = {
 }
 
 
+MIDTERM_FORBIDDEN_GRAPH_IDS = {
+    "hs-count-spanning-trees-k",
+    "hs-bst-insertion",
+    "hs-linked-list-manip",
+    "hs-tree-manipulation",
+    "hs-family-tree",
+    "hs-store-search-graph",
+}
+
+
 def is_midterm_eligible(p):
+    pid = str(p.get("id", ""))
+    if pid in MIDTERM_FORBIDDEN_GRAPH_IDS:
+        return False
     if p.get("theory_chapter") == "chap5" or str(p.get("topic", "")).startswith("graph"):
+        return False
+    title_low = str(p.get("title", "")).lower()
+    if any(kw in title_low for kw in ("đồ thị", "cây khung", "spanning tree", "dijkstra", "kruskal", "bipartite", "tarjan", "cây gia phả", "steiner", "luồng cực đại", "cặp ghép")):
         return False
     if p.get("allow_midterm"):
         return p.get("midterm_slot") in (1, 2, 3, 4)
     return (
         p.get("track") == "midterm"
-        and not str(p.get("id", "")).startswith("ck-")
+        and not pid.startswith("ck-")
         and p.get("midterm_slot") in (1, 2, 3, 4)
     )
 

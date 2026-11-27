@@ -186,7 +186,6 @@
         "hs-knight-move-score",
         "hs-timetable-ict-count",
         "hs-timetable-min-max-load",
-        "hs-count-spanning-trees-k",
         "hs-balanced-set-partition",
         "hs-queen-large-multi"
       ]
@@ -357,6 +356,7 @@
         "hs-all-pair-shortest-path",
         "hs-longest-path-dag",
         "hs-make-span-schedule",
+        "hs-count-spanning-trees-k",
         "hs-ship-traverse-islands",
         "hs-ic-bus",
         "ck-travel-time-window"

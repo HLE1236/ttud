@@ -92,6 +92,9 @@ def test_generator():
                     assert server.is_midterm_eligible(p), f"{arch}/{lvl} run {i}: ineligible {p['id']}"
                     assert not p.get("topic", "").startswith("graph"), f"{arch}/{lvl} run {i}: graph {p['id']}"
                     assert p.get("theory_chapter") != "chap5", f"{arch}/{lvl} run {i}: chap5 {p['id']}"
+                    assert p["id"] not in server.MIDTERM_FORBIDDEN_GRAPH_IDS, f"{arch}/{lvl} run {i}: forbidden {p['id']}"
+                    t_low = p.get("title", "").lower()
+                    assert not any(kw in t_low for kw in ("đồ thị", "cây khung", "spanning tree", "dijkstra", "kruskal", "bipartite", "tarjan")), f"Graph title leaked: {p['id']}"
                     if arch == "standard_2025":
                         assert p.get("topic") in server.MIDTERM_STD_TOPICS[idx], (
                             f"std_2025/{lvl} B{idx} ({p['id']}) unexpected topic {p.get('topic')}"

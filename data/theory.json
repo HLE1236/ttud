@@ -320,7 +320,6 @@
         "hs-sudoku-count",
         "hs-material-cut",
         "hs-timetable-ict-count",
-        "hs-count-spanning-trees-k",
         "hs-queen-large-multi",
         "gk-partition-2-groups",
         "gk-bca-credit",
@@ -1342,12 +1341,12 @@
                 "`hs-permutation-gen`, `gk-digits-hust-soict`, `gk-ctdlttud`"
               ],
               [
-                "**Dạng 4: Lưới, Đồ thị nhỏ & Ràng buộc 2D**",
-                "Chọn ô kế tiếp, tọa độ đặt mảnh, hoặc nhãn cho ô/cạnh k",
+                "**Dạng 4: Lưới 4 hướng & Ràng buộc 2D**",
+                "Chọn ô kế tiếp, tọa độ đặt mảnh, hoặc nhãn cho ô k",
                 "Ô kề `(nr, nc)` hoặc mọi vị trí hợp lệ",
-                "Mảng đánh dấu 2D `vis[][]`, bitmask hàng/cột/ô, `occ[t]`, DSU",
+                "Mảng đánh dấu 2D `vis[][]`, bitmask hàng/cột/ô, `occ[t]`",
                 "**[BẮT BUỘC]** (lưới) / **[NÊN NẮM]** (2D)",
-                "`ck-matrix-max-reward`, `gk-grid-paths-bounded-sum`, `hs-knight-move-score`, `hs-sudoku-count`, `hs-material-cut`, `hs-timetable-ict-count`, `hs-count-spanning-trees-k`, `ck-min-vertex-cover`"
+                "`ck-matrix-max-reward`, `gk-grid-paths-bounded-sum`, `hs-knight-move-score`, `hs-sudoku-count`, `hs-material-cut`, `hs-timetable-ict-count`"
               ],
               [
                 "**Dạng 5: Phân hoạch & Phân công cân bằng**",

@@ -2504,8 +2504,11 @@ window.startRandomExam = async function (track) {
     ? allProbs.filter(
         (p) =>
           (p.track === "midterm" || p.allow_midterm) &&
+          p.midterm_slot >= 1 &&
+          p.midterm_slot <= 4 &&
           p.theory_chapter !== "chap5" &&
-          !String(p.topic || "").startsWith("graph")
+          !String(p.topic || "").startsWith("graph") &&
+          !/đồ thị|cây khung|spanning tree|dijkstra|kruskal|bipartite|tarjan/i.test(p.title || "")
       )
     : allProbs;
 
