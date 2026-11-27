@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "grid-csp",
   "recognize": "Xếp `n <= 10` hình chữ nhật nhỏ (được xoay 90 độ) vào tấm lớn `H x W` (`H, W <= 10`).\n- `n <= 10`, kích thước bảng `<= 10 x 10` → **Quay lui đặt hình lên lưới `grid[H][W]`**.",
   "idea": "Sắp xếp các mảnh nhỏ theo **diện tích giảm dần** (mảnh to đặt trước sẽ sớm phát hiện không vừa để cắt nhánh).\nỞ bước `k`, thử cả 2 hướng `(h, w)` và `(w, h)` (bỏ hướng 2 nếu `h == w`), duyệt mọi góc trên-trái `(r, c)`: nếu đặt vừa và không đè ô nào đang `true`, đánh dấu `true`, gọi `Try(k + 1)`, rồi hoàn tác về `false`.",
   "pseudocode": "nếu tổng diện tích các mảnh > H * W: in 0, kết thúc\nsắp xếp mảnh theo diện tích giảm dần\nhàm Try(k):\n    nếu found: return\n    nếu k == n: found = true; return\n    với 2 hướng xoay (h, w) của mảnh k:\n        với mọi góc (r, c) hợp lệ:\n            nếu can_place(r, c, h, w):\n                đặt mảnh (gán grid = true)\n                Try(k + 1)\n                gỡ mảnh (gán grid = false)",

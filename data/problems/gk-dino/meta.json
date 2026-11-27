@@ -9,7 +9,7 @@
   "theory_chapter": "chap1",
   "difficulty": "Cơ bản",
   "elo": 1000,
-  "midterm_slot": null,
+  "midterm_slot": 2,
   "subtags": [
     "stl-sim"
   ],

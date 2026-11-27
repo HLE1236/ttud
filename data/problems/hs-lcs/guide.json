@@ -1,5 +1,5 @@
 {
-  "pattern": "dp-subseq",
+  "pattern": "dp-strings",
   "recognize": "Tìm độ dài **dãy con chung dài nhất (LCS)** của 2 dãy số `n, m <= 10000`.\n- Cẩn thận bộ nhớ: mảng `int dp[10005][10005]` tốn ~400 MB vượt giới hạn 256 MB! Phải dùng **mảng lăn 1 chiều (rolling array)**.",
   "idea": "Đặt `dp[i][j]` = LCS của `i` phần tử đầu của `a` và `j` phần tử đầu của `b`.\n- Nếu `a[i-1] == b[j-1]`: `dp[i][j] = dp[i-1][j-1] + 1`.\n- Ngược lại: `dp[i][j] = max(dp[i-1][j], dp[i][j-1])`.\nVì hàng `i` chỉ cần hàng `i-1`, ta chỉ giữ 2 vector `prev(m+1)` và `cur(m+1)` (nếu `n < m` có thể swap để `m` nhỏ nhất).",
   "pseudocode": "nếu n < m: swap(a, b)\ntạo prev[m+1] = 0, cur[m+1] = 0\nvới i từ 0 đến n-1:\n    với j từ 1 đến m:\n        nếu a[i] == b[j-1]: cur[j] = prev[j-1] + 1\n        ngược lại: cur[j] = max(prev[j], cur[j-1])\n    swap(prev, cur)\nin prev[m]",

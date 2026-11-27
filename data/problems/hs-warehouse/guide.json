@@ -1,5 +1,5 @@
 {
-  "pattern": "dp-grid",
+  "pattern": "dp-knapsack",
   "recognize": "Chọn dãy trạm tăng dần cách nhau `<= D`, tổng thời gian `<= T` (`N <= 1000, T <= 100, D <= 10`) -> **QHĐ 2D `dp[i][t]`**.",
   "idea": "`dp[i][t]` = lượng hàng tối đa khi dừng cuối ở trạm `i` với tổng thời gian `t`. Thử mọi trạm `j` trong `[i-D .. i-1]`.",
   "pseudocode": "for i = 1..N:\n  if t[i] <= T: dp[i][t[i]] = a[i]\n  for j = max(1, i - D) .. i - 1:\n    for tm = t[i] .. T:\n      if dp[j][tm - t[i]] >= 0:\n        dp[i][tm] = max(dp[i][tm], dp[j][tm - t[i]] + a[i])",

@@ -1,5 +1,5 @@
 {
-  "pattern": "bnb-routing",
+  "pattern": "grid-csp",
   "recognize": "Robot đi **4 hướng** (lên, xuống, trái, phải) trên ma trận `M x N` nhỏ (`M*N <= 25` ô đi được) từ `(xs, ys)` đến `(xt, yt)` không lặp ô, tổng phần thưởng lớn nhất.\n- Được quay lại 4 hướng (có chu trình nếu không đánh dấu) nên KHÔNG dùng DP lưới được → dùng **DFS Quay lui + Nhánh cận**.",
   "idea": "Gọi `total_pos` là tổng mọi ô `> 0`. Duy trì `cur` (tổng đã ăn) và `rem` (tổng các ô `> 0` chưa đi qua).\n- **Cắt nhánh**: nếu `cur + rem <= best` (dù ăn sạch tất cả ô còn lại vẫn không vượt `best`) → `return` ngay!\n- Khi `(x, y) == (xt, yt)` thì cập nhật `best = max(best, cur)`.",
   "pseudocode": "hàm dfs(x, y, cur, rem):\n    nếu cur + rem <= best: return\n    nếu (x, y) == (xt, yt): best = max(best, cur); return\n    với 4 hướng (nx, ny):\n        nếu hợp lệ && !vis[nx][ny] && w[nx][ny] > 0:\n            vis[nx][ny] = true\n            dfs(nx, ny, cur + w[nx][ny], rem - w[nx][ny])\n            vis[nx][ny] = false",

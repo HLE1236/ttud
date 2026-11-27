@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "grid-csp",
   "recognize": "Đếm số cách xếp `n <= 10` lớp học vào `m <= 10` phòng học sao cho **không hai lớp nào trùng khung giờ** (dù khác phòng).\n- `n, m <= 10` + *đếm số cách xếp lịch* → **Quay lui có tiền xử lý**.",
   "idea": "Mấu chốt giúp chạy siêu nhanh: các lớp không được trùng thời gian kể cả ở phòng khác nhau! Vậy khi chọn giờ bắt đầu `st` cho lớp `i`, tính hợp lệ về thời gian chỉ phụ thuộc vào mảng `occ[t]` (tiết `t` đã có lớp học chưa).\nTa đếm trước `cands[i]` = danh sách cặp `(st, số_phòng_trống_đủ_chỗ)` cho lớp `i`. Khi quay lui xếp lớp `i` vào `st`, chỉ cần nhân tích `prod * w` mà không phải lặp từng phòng!",
   "pseudocode": "với mỗi lớp i, tính danh sách (st, số phòng r có cap[r] >= v[i] và rảnh suốt [st..st+d[i]-1])\nsắp xếp các lớp theo số ứng viên tăng dần (ít lựa chọn nhất xếp trước)\nhàm Try(pos, prod):\n    nếu pos == n: ans += prod; return\n    với mỗi (st, w) của lớp ord[pos]:\n        nếu đoạn [st..st+d[i]-1] trong occ[] đều trống:\n            đánh dấu occ[t] = 1\n            Try(pos + 1, prod * w)\n            hoàn tác occ[t] = 0",

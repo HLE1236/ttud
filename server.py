@@ -235,6 +235,7 @@ def load_all_problem_summaries():
                 "test_count": m.get("test_count", 0),
                 "theory_chapter": m.get("theory_chapter", "chap1"),
                 "midterm_slot": m.get("midterm_slot"),
+                "allow_midterm": bool(m.get("allow_midterm", False)),
                 "subtags": m.get("subtags", []),
             })
     return items
@@ -692,33 +693,39 @@ def judge_stress_test(pid, code, max_iters=60):
 
 MIDTERM_SLOT_BANDS = {
     "easy": {
-        1: (800, 850),
-        2: (950, 1050),
-        3: (950, 1200),
-        4: (950, 1250),
-        5: (1550, 1650),
+        1: (800, 900),
+        2: (950, 1100),
+        3: (950, 1300),
+        4: (950, 1300),
     },
     "standard": {
-        1: (800, 900),
-        2: (1000, 1150),
-        3: (1100, 1350),
-        4: (1150, 1450),
-        5: (1550, 1800),
+        1: (800, 950),
+        2: (950, 1250),
+        3: (1100, 1650),
+        4: (1150, 1550),
     },
     "hard": {
-        1: (850, 900),
-        2: (1050, 1300),
-        3: (1250, 1500),
-        4: (1350, 1700),
-        5: (1750, 1950),
+        1: (850, 1150),
+        2: (1050, 1400),
+        3: (1300, 1850),
+        4: (1350, 1950),
     },
 }
 
 MIDTERM_AVG_TARGETS = {
-    "easy": (1100, 1200),
-    "standard": (1250, 1380),
-    "hard": (1420, 1600),
+    "easy": (950, 1150),
+    "standard": (1120, 1320),
+    "hard": (1320, 1600),
 }
+
+MIDTERM_STD_TOPICS = {
+    1: {"stl-basic", "two-pointers", "dp-1d"},
+    2: {"two-pointers", "prefix-sum", "stl-basic"},
+    3: {"backtrack-gen", "branch-bound"},
+    4: {"dp-1d", "dp-knapsack", "dp-subseq", "dp-grid"},
+}
+
+MIDTERM_SLOT_MINUTES = {1: 15, 2: 25, 3: 35, 4: 45}
 
 FINAL_SLOT_TOPICS = {
     1: {"stl-basic", "prefix-sum", "two-pointers", "greedy", "graph-traversal"},
@@ -757,6 +764,18 @@ FINAL_AVG_TARGETS = {
     "standard": (1300, 1500),
     "hard": (1450, 1700),
 }
+
+
+def is_midterm_eligible(p):
+    if p.get("theory_chapter") == "chap5" or str(p.get("topic", "")).startswith("graph"):
+        return False
+    if p.get("allow_midterm"):
+        return p.get("midterm_slot") in (1, 2, 3, 4)
+    return (
+        p.get("track") == "midterm"
+        and not str(p.get("id", "")).startswith("ck-")
+        and p.get("midterm_slot") in (1, 2, 3, 4)
+    )
 
 
 def _query_avoid_sets(db_path, avoid_solved=True, avoid_recent=True):
@@ -820,8 +839,15 @@ def _filter_band_with_widening(pool, band):
     return filtered if filtered else list(pool)
 
 
-def _is_monotonic_elo(chosen):
+def _is_valid_elo_progression(chosen, track="midterm"):
     elos = [p.get("elo", 1200) for p in chosen]
+    if track == "midterm":
+        # 4-problem midterm: Q1 <= Q2 <= min(Q3, Q4); Q4 need not exceed Q3 (e.g. GK 2025.1 Matrix vs Knapsack)
+        if len(elos) != 4:
+            return False
+        return elos[0] <= elos[1] <= min(elos[2], elos[3])
+    if len(elos) != 5:
+        return False
     return elos[0] <= elos[1] <= elos[2] <= elos[3] < elos[4]
 
 
@@ -832,8 +858,27 @@ def _pick_from_slot(tiered_pool, avoid_ids):
     return random.choice(tiered_pool)
 
 
+def _fallback_midterm_4_tuple(slot_pools, avoid_ids):
+    s1 = sorted(slot_pools[1], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
+    s2 = sorted(slot_pools[2], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
+    s3 = sorted(slot_pools[3], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
+    s4 = sorted(slot_pools[4], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
+    for p1 in s1:
+        for p2 in s2:
+            if p2["id"] == p1["id"] or p2["elo"] < p1["elo"]:
+                continue
+            for p3 in s3:
+                if p3["id"] in (p1["id"], p2["id"]) or p3["elo"] < p2["elo"]:
+                    continue
+                for p4 in s4:
+                    if p4["id"] in (p1["id"], p2["id"], p3["id"]) or p4["elo"] < p2["elo"]:
+                        continue
+                    return [p1, p2, p3, p4]
+    return None
+
+
 def _fallback_monotonic_tuple(slot_pools, avoid_ids, require_final_curriculum=False):
-    # Deterministic fallback: try sorted pools from lowest to highest Elo
+    # Deterministic fallback for 5-problem final exam
     s1 = sorted(slot_pools[1], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
     s2 = sorted(slot_pools[2], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
     s3 = sorted(slot_pools[3], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
@@ -872,6 +917,15 @@ def generate_exam(params=None, db_path=DB_PATH):
     preset_level = str(params.get("preset_level") or "standard").strip().lower()
     if preset_level not in ("easy", "standard", "hard", "custom"):
         raise ValueError(f"Invalid preset_level: {preset_level}")
+    archetype = str(params.get("archetype") or "standard_2025").strip().lower()
+    if archetype not in ("standard_2025", "variant_mix"):
+        archetype = "standard_2025"
+
+    drill_slot = params.get("drill_slot")
+    if drill_slot is not None:
+        drill_slot = int(drill_slot)
+        if drill_slot not in (1, 2, 3, 4):
+            raise ValueError(f"Invalid drill_slot: {drill_slot}")
 
     avoid_solved = bool(params.get("avoid_solved", True))
     avoid_recent = bool(params.get("avoid_recent", True))
@@ -887,31 +941,82 @@ def generate_exam(params=None, db_path=DB_PATH):
     solved_ids, recent_ids = _query_avoid_sets(db_path, avoid_solved=avoid_solved, avoid_recent=avoid_recent)
     avoid_ids = solved_ids | recent_ids
 
+    level_labels = {
+        "easy": "Khởi động / Dễ",
+        "standard": "Chuẩn",
+        "hard": "Nâng cao / Khó",
+        "custom": "Tùy chỉnh",
+    }
+
+    # Single-Slot Targeted Drill Mode (Midterm Câu 1..4)
+    if drill_slot is not None:
+        base_pool = [p for p in all_problems if is_midterm_eligible(p) and p.get("midterm_slot") == drill_slot]
+        if archetype == "standard_2025":
+            std_filtered = [p for p in base_pool if p.get("topic") in MIDTERM_STD_TOPICS[drill_slot]]
+            if std_filtered:
+                base_pool = std_filtered
+        bands = MIDTERM_SLOT_BANDS.get(preset_level)
+        band = bands[drill_slot] if bands else (
+            (target_min if target_min is not None else 800, target_max if target_max is not None else 1950)
+        )
+        tiered = _filter_band_with_widening(base_pool, band)
+        if not tiered:
+            raise RuntimeError(f"Empty drill pool for slot={drill_slot}")
+        chosen = _pick_from_slot(tiered, avoid_ids)
+        mins = int(params.get("duration_minutes") or MIDTERM_SLOT_MINUTES[drill_slot])
+        slot_names = {
+            1: "Câu 1 · Mảng & Đếm cơ bản",
+            2: "Câu 2 · 2 Con trỏ / Prefix Sum / STL",
+            3: "Câu 3 · Quay lui & Nhánh cận",
+            4: "Câu 4 · Quy hoạch động & Tối ưu",
+        }
+        return {
+            "exam_id": f"drill-s{drill_slot}-{preset_level}-{int(time.time())}-{random.randint(100, 999)}",
+            "title": f"Luyện tốc độ {slot_names[drill_slot]} ({mins} phút · {level_labels[preset_level]})",
+            "track": "midterm",
+            "mode": "drill",
+            "drill_slot": drill_slot,
+            "preset_level": preset_level,
+            "archetype": archetype,
+            "duration_seconds": mins * 60,
+            "weights": [2.5],
+            "max_score": 2.5,
+            "avg_elo": int(chosen.get("elo", 1200)),
+            "problems": [chosen["id"]],
+            "problem_details": [chosen],
+            "teacher_intro": (
+                f"Chế độ Luyện tập trung {slot_names[drill_slot]}: hoàn thành trọn vẹn 1 bài chuẩn vị trí Câu {drill_slot} "
+                f"trong {mins} phút (thang 2.50 điểm, khóa gợi ý như thi thật)."
+            ),
+        }
+
     if track == "midterm":
-        base_pool = [
-            p for p in all_problems
-            if p.get("track") == "midterm"
-            and not p["id"].startswith("ck-")
-            and p.get("theory_chapter") != "chap5"
-            and not p.get("topic", "").startswith("graph")
-            and p.get("midterm_slot") in (1, 2, 3, 4, 5)
-        ]
-        slot_full = {s: [p for p in base_pool if p.get("midterm_slot") == s] for s in (1, 2, 3, 4, 5)}
+        slots = (1, 2, 3, 4)
+        base_pool = [p for p in all_problems if is_midterm_eligible(p)]
+        slot_full = {}
+        for s in slots:
+            items = [p for p in base_pool if p.get("midterm_slot") == s]
+            if archetype == "standard_2025":
+                std_items = [p for p in items if p.get("topic") in MIDTERM_STD_TOPICS[s]]
+                if std_items:
+                    items = std_items
+            slot_full[s] = items
         bands = MIDTERM_SLOT_BANDS.get(preset_level)
         slot_tiered = {
             s: _filter_band_with_widening(slot_full[s], bands[s] if bands else None)
-            for s in (1, 2, 3, 4, 5)
+            for s in slots
         }
         avg_lo, avg_hi = MIDTERM_AVG_TARGETS.get(
             preset_level,
             (
-                target_min if target_min is not None else 1150,
-                target_max if target_max is not None else 1450,
+                target_min if target_min is not None else 1100,
+                target_max if target_max is not None else 1400,
             ),
         )
     else:
+        slots = (1, 2, 3, 4, 5)
         slot_full = {}
-        for s in (1, 2, 3, 4, 5):
+        for s in slots:
             allowed_topics = FINAL_SLOT_TOPICS[s]
             pool = [p for p in all_problems if p.get("topic") in allowed_topics]
             if s == 5:
@@ -920,7 +1025,7 @@ def generate_exam(params=None, db_path=DB_PATH):
         bands = FINAL_SLOT_BANDS.get(preset_level)
         slot_tiered = {
             s: _filter_band_with_widening(slot_full[s], bands[s] if bands else None)
-            for s in (1, 2, 3, 4, 5)
+            for s in slots
         }
         avg_lo, avg_hi = FINAL_AVG_TARGETS.get(
             preset_level,
@@ -933,18 +1038,19 @@ def generate_exam(params=None, db_path=DB_PATH):
     if avg_lo > avg_hi:
         avg_lo, avg_hi = avg_hi, avg_lo
 
-    for s in (1, 2, 3, 4, 5):
+    for s in slots:
         if not slot_tiered[s]:
             raise RuntimeError(f"Empty problem pool for track={track}, slot={s}")
 
+    prob_count = len(slots)
     best_cand = None
     best_cost = None
 
-    for _ in range(60):
-        cand = [_pick_from_slot(slot_tiered[s], avoid_ids) for s in (1, 2, 3, 4, 5)]
-        if len({p["id"] for p in cand}) != 5:
+    for _ in range(80):
+        cand = [_pick_from_slot(slot_tiered[s], avoid_ids) for s in slots]
+        if len({p["id"] for p in cand}) != prob_count:
             continue
-        if not _is_monotonic_elo(cand):
+        if not _is_valid_elo_progression(cand, track=track):
             continue
         if track == "final":
             final_cnt = sum(
@@ -954,7 +1060,7 @@ def generate_exam(params=None, db_path=DB_PATH):
             if final_cnt < 2:
                 continue
 
-        avg_elo = sum(p.get("elo", 1200) for p in cand) / 5.0
+        avg_elo = sum(p.get("elo", 1200) for p in cand) / float(prob_count)
         if avg_elo < avg_lo:
             elo_dist = avg_lo - avg_elo
         elif avg_elo > avg_hi:
@@ -972,35 +1078,46 @@ def generate_exam(params=None, db_path=DB_PATH):
             best_cand = cand
 
     if best_cand is None:
-        best_cand = _fallback_monotonic_tuple(
-            slot_tiered, avoid_ids, require_final_curriculum=(track == "final")
-        )
+        if track == "midterm":
+            best_cand = _fallback_midterm_4_tuple(slot_tiered, avoid_ids) or _fallback_midterm_4_tuple(slot_full, avoid_ids)
+        else:
+            best_cand = (
+                _fallback_monotonic_tuple(slot_tiered, avoid_ids, require_final_curriculum=True)
+                or _fallback_monotonic_tuple(slot_full, avoid_ids, require_final_curriculum=True)
+            )
     if best_cand is None:
-        best_cand = _fallback_monotonic_tuple(
-            slot_full, avoid_ids, require_final_curriculum=(track == "final")
-        )
-    if best_cand is None:
-        raise RuntimeError(f"Unable to generate valid 5-problem exam for track={track}, level={preset_level}")
+        raise RuntimeError(f"Unable to generate valid {prob_count}-problem exam for track={track}, level={preset_level}")
 
-    avg_elo = int(round(sum(p.get("elo", 1200) for p in best_cand) / 5.0))
-    level_labels = {
-        "easy": "Khởi động / Dễ",
-        "standard": "Chuẩn",
-        "hard": "Nâng cao / Khó",
-        "custom": f"Tùy chỉnh ({avg_lo}–{avg_hi})",
-    }
-    track_label = "Giữa kỳ" if track == "midterm" else "Cuối kỳ"
+    avg_elo = int(round(sum(p.get("elo", 1200) for p in best_cand) / float(prob_count)))
+    if preset_level == "custom":
+        level_labels["custom"] = f"Tùy chỉnh ({avg_lo}–{avg_hi})"
+    track_label = "Giữa kỳ (4 bài)" if track == "midterm" else "Cuối kỳ (5 bài)"
+    arch_suffix = ""
+    if track == "midterm":
+        arch_suffix = " · Khuôn GK 2025.1" if archetype == "standard_2025" else " · Khuôn Biến thể (Tham lam / D&C / VRP)"
     exam_id = f"gen-{track}-{preset_level}-{int(time.time())}-{random.randint(100, 999)}"
-    title = f"Đề {track_label} Tự sinh · {level_labels[preset_level]}"
-    teacher_intro = (
-        f"Đề {track_label} tự sinh mức {level_labels[preset_level]} (Elo TB ~{avg_elo}), "
-        f"gồm 5 câu tăng dần độ khó theo chuẩn cấu trúc thi."
-    )
+    title = f"Đề {track_label} Tự sinh · {level_labels[preset_level]}{arch_suffix}"
+    weights = [2.5, 2.5, 2.5, 2.5] if track == "midterm" else [2.0, 2.0, 2.0, 2.0, 2.0]
+    if track == "midterm":
+        teacher_intro = (
+            f"Đề Giữa kỳ 4 bài tự sinh mức {level_labels[preset_level]}{arch_suffix} (Elo TB ~{avg_elo}, 2.5đ/bài, 120 phút, tuyệt đối không Graph): "
+            f"Câu 1 Mảng/Map -> Câu 2 2 Con trỏ/Prefix/STL -> Câu 3 Quay lui/Nhánh cận -> Câu 4 Quy hoạch động/Tối ưu."
+        )
+    else:
+        teacher_intro = (
+            f"Đề Cuối kỳ 5 bài tự sinh mức {level_labels[preset_level]} (Elo TB ~{avg_elo}, 2.0đ/bài, 120 phút), "
+            f"bao phủ toàn bộ học phần gồm cả Đồ thị, Đường đi ngắn nhất, Cây khung và Bitmask DP."
+        )
     return {
         "exam_id": exam_id,
         "title": title,
         "track": track,
+        "mode": "exam",
         "preset_level": preset_level,
+        "archetype": archetype if track == "midterm" else "final_5",
+        "duration_seconds": 7200,
+        "weights": weights,
+        "max_score": 10.0,
         "avg_elo": avg_elo,
         "problems": [p["id"] for p in best_cand],
         "problem_details": best_cand,
@@ -1051,6 +1168,10 @@ class TTUDHandler(BaseHTTPRequestHandler):
             if os.path.isfile(rec_path):
                 with open(rec_path, "r", encoding="utf-8") as f:
                     theory["recognition"] = json.load(f)
+            vt_path = os.path.join(DATA_DIR, "cheatsheet_vt.json")
+            if os.path.isfile(vt_path):
+                with open(vt_path, "r", encoding="utf-8") as f:
+                    theory["cheatsheet_vt"] = json.load(f)
             mock_exams_path = os.path.join(DATA_DIR, "mock_exams.json")
             mock_exams = {}
             if os.path.isfile(mock_exams_path):

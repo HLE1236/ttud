@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "grid-csp",
   "recognize": "Xếp `n` quân hậu tìm `k` nghiệm, nhưng **`n` lên tới `10000`**!\n- `n = 10000` thì quay lui `O(n!)` chắc chắn TLE → phải dùng tìm kiếm cục bộ **Min-Conflicts** (hoặc thuật toán tham lam/đổi chỗ giảm xung đột).",
   "idea": "Khởi tạo hoán vị ngẫu nhiên `p[1..n]` (đảm bảo sẵn mỗi cột 1 hậu, mỗi hàng 1 hậu → chỉ còn có thể trùng đường chéo!).\nLưu mảng đếm `d1[c - p[c] + n]` và `d2[c + p[c]]` để biết số xung đột ở cột `c` trong `O(1)`.\nLặp: chọn một cột đang xung đột `a`, lấy mẫu thử một số cột `b` và chọn `swap(p[a], p[b])` làm giảm tổng xung đột nhiều nhất.",
   "pseudocode": "lặp cho tới khi đủ k nghiệm khác nhau:\n    khởi tạo hoán vị ngẫu nhiên p[1..n], tính mảng đếm 2 đường chéo d1, d2\n    lặp tối đa 25*n bước:\n        nếu không còn cột nào xung đột: thoát vòng lặp (tìm được nghiệm)\n        chọn ngẫu nhiên cột a đang xung đột\n        thử vài cột b ngẫu nhiên, chọn b làm giảm xung đột nhiều nhất rồi swap(p[a], p[b])\n    nếu nghiệm chưa trùng trong seen: lưu lại và in ra",

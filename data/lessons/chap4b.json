@@ -1,61 +1,68 @@
 {
   "chapter": "chap4b",
-  "intro": "Quy hoạch động (QHĐ) là phần **chắc chắn có mặt** ở cả giữa kỳ và cuối kỳ TTUD. Nhiều bạn thấy khó vì không biết **bắt đầu từ đâu**.\n\nBí quyết là luôn đi đúng **5 câu hỏi vàng** cho mọi bài QHĐ:\n1. **Trạng thái**: `dp[...]` lưu ý nghĩa gì?\n2. **Công thức chuyển**: `dp[i]` tính từ các `dp[...]` nhỏ hơn nào?\n3. **Bài toán cơ sở**: giá trị khởi tạo ban đầu (`dp[0]`, `dp[1]`, ...) là gì?\n4. **Thứ tự vòng lặp**: duyệt `i` tăng dần hay giảm dần để cái cần dùng đã tính xong trước?\n5. **Đáp án ở đâu**: `dp[n]`, `max(dp[i])`, hay `dp[n][m]`?",
+  "intro": "**Quy hoạch động (Dynamic Programming — DP)** giải các bài toán tối ưu hoặc đếm số cách khi kích thước lớn (`n` tới `10^5..10^6`) bằng cách lưu lời giải của các bài toán con gối nhau vào bảng `dp[]` để mỗi bài toán con chỉ tính đúng một lần.\n\n**Cầu nối từ Đệ quy sang DP:** Nếu hàm đệ quy Top-Down lưu kết quả vào mảng `mem[]` (tránh gọi lại nhiều lần), thì khi chuyển thành vòng lặp Bottom-Up tính từ bài toán nhỏ lên lớn, chương trình chạy nhanh hơn, không tràn stack và dễ tối ưu bộ nhớ.\n\n**Quy trình 6 bước chuẩn cho mọi bài DP (bắt buộc viết nháp trước khi code):**\n- **Bước 1 (Trạng thái):** Định nghĩa rõ `dp[i]` hoặc `dp[i][j]` biểu diễn đại lượng gì trên bài toán con nào.\n- **Bước 2 (Công thức chuyển):** Trạng thái hiện tại tính từ các trạng thái trước nào?\n- **Bước 3 (Cơ sở):** Khởi tạo các trạng thái nhỏ nhất (`dp[0]`, `dp[1]`, `INF` hoặc `-INF`).\n- **Bước 4 (Thứ tự vòng lặp):** Đảm bảo các trạng thái ở vế phải đã được tính xong trước khi dùng.\n- **Bước 5 (Kết quả & Truy vết):** Đáp án nằm ở `dp[n]`, `dp[n][m]` hay `max(dp[1..n])`?\n- **Bước 6 (Độ phức tạp & RAM):** Kiểm tra số phép tính và dung lượng bảng `dp` (nén xuống 2 hàng `prev/cur` nếu cần).",
   "learning_path": {
     "guided": [
       "gk-climbing-stairs",
       "gk-no-2-adjacent",
-      "gk-supermarket-knapsack"
+      "gk-supermarket-knapsack",
+      "hs-coin-exchange-dp"
     ],
     "practice": [
       "gk-no-3-adjacent",
-      "hs-coin-exchange-dp",
+      "hs-domino",
+      "hs-c-k-n",
+      "hs-nurse",
+      "hs-max-even-subseq",
+      "hs-max-subseq-div-k",
+      "hs-gold-mining",
       "hs-longest-inc-subseq",
       "hs-lcs",
-      "hs-max-even-subseq",
       "hs-max-score-table",
-      "hs-nurse",
-      "hs-max-subseq-div-k",
-      "hs-max-weighted-disjoint-seg",
-      "hs-pick-non-adj-table",
-      "hs-c-k-n",
-      "hs-domino",
-      "hs-largest-black-subrect",
       "hs-warehouse",
       "hs-drone-pickup",
-      "hs-gold-mining",
-      "hs-k-inversion"
+      "hs-max-weighted-disjoint-seg",
+      "hs-largest-black-subrect",
+      "hs-k-inversion",
+      "hs-pick-non-adj-table",
+      "hs-multi-knapsack-large"
     ],
     "exam": [
       "gk-stock-increasing",
+      "gk-longest-alternating-parity-subarray",
+      "gk-grid-paths-obstacles",
       "gk-treasure-grid",
+      "gk-cylinder-ant",
+      "gk-even-odd-inc-subseq",
+      "gk-lais",
+      "gk-longest-decreasing-alternating-subseq",
       "ck-rod-cutting",
+      "ck-otp-dice-sum",
       "ck-d-increasing-subseq",
       "ck-treasure-2d-lis",
-      "ck-longest-palindrome-subseq",
       "ck-interleaving-strings",
-      "ck-otp-dice-sum",
+      "ck-longest-palindrome-subseq",
       "ck-stock-k-transactions",
-      "ck-stone-castle-3d",
-      "ck-equal-freq-binning"
+      "ck-equal-freq-binning",
+      "ck-stone-castle-3d"
     ]
   },
   "patterns": [
     {
       "id": "dp-1d",
-      "name": "Dạng 1: Quy hoạch động 1 chiều (Cầu thang, Không kề, Đoạn con)",
+      "name": "Nhóm 1: Quy hoạch động Tuyến tính 1 chiều (Tiền tố & Trạng thái tại bước i)",
       "when": [
-        "Dãy tuyến tính `1..n` (`n` tới `10^5 - 10^6`).",
-        "Đề hỏi: *số cách đi tới bước n*, *chọn tập phần tử không kề nhau có tổng lớn nhất*, *đoạn con liên tiếp dài nhất/tổng chẵn lớn nhất*, *lập lịch làm việc liên tiếp từ K1 đến K2 ngày*."
+        "Dãy tuyến tính `1..n` (`n` tới `10^5..10^6`).",
+        "Đề hỏi: *số cách đi tới bước n*, *chọn phần tử không kề nhau có tổng lớn nhất*, *lịch trực luân phiên*, hoặc *đoạn con liên tiếp có tổng chẵn / chia hết cho K*."
       ],
-      "idea": "Áp dụng đúng 5 bước (ví dụ bài **Không chọn 2 phần tử kề nhau**):\n1. **Trạng thái**: `dp[i]` = tổng lớn nhất chọn được khi chỉ xét `a[1..i]`.\n2. **Công thức**: tại `a[i]` có 2 lựa chọn: bỏ `a[i]` -> `dp[i-1]`; chọn `a[i]` (phải bỏ `a[i-1]`) -> `dp[i-2] + a[i]`. Vậy `dp[i] = max(dp[i-1], dp[i-2] + a[i])`.\n3. **Cơ sở**: `dp[0] = 0`, `dp[1] = a[1]`.\n4. **Thứ tự**: `i` tăng dần từ `2` đến `n`.\n5. **Đáp án**: `dp[n]`.",
+      "idea": "Áp dụng 6 bước (ví dụ bài **Không chọn 2 phần tử kề nhau** `gk-no-2-adjacent`):\n1. **Trạng thái:** `dp[i]` = tổng lớn nhất chọn được khi xét tiền tố `a[1..i]` (không ép phải lấy `a[i]`).\n2. **Công thức:** Xét phần tử cuối `a[i]`: bỏ `a[i]` -> `dp[i - 1]`; lấy `a[i]` (phải bỏ `a[i - 1]`) -> `dp[i - 2] + a[i]`. Suy ra `dp[i] = max(dp[i - 1], dp[i - 2] + a[i])`.\n3. **Cơ sở:** `dp[0] = 0`, `dp[1] = a[1]`.\n4. **Thứ tự:** `i` tăng dần từ `2` đến `n`.\n5. **Đáp án:** `dp[n]`.\n6. **Biến thể:** Nếu tại bước `i` có 2 trạng thái đối nghịch (như ngày nghỉ / ngày làm ở `hs-nurse`), dùng 2 mảng `dp0[i], dp1[i]`. Nếu hỏi đoạn con liên tiếp tổng chia hết `K`, lưu `min_pref[r]` cho từng số dư `0..K-1`.",
       "steps": [
-        "Bước 1: Ghi ra giấy ý nghĩa của `dp[i]` trước khi gõ một dòng code nào.",
-        "Bước 2: Xét bước cuối cùng ở vị trí `i`: nó có thể đi tới từ những trạng thái nào trước đó?",
-        "Bước 3: Khởi tạo cẩn thận các chỉ số nhỏ (`dp[0]`, `dp[1]`, `dp[2]`), dùng `long long` nếu tổng có thể vượt `2 * 10^9`.",
-        "Bước 4: Nếu bài hỏi *đoạn con liên tiếp tổng chia hết cho K* (hoặc chẵn), nhớ mẹo: lưu `min_pref[r]` = tổng tiền tố nhỏ nhất có số dư `r`."
+        "Bước 1: Ghi rõ nghĩa tiếng Việt của `dp[i]` (xét tiền tố `1..i` hay kết thúc bắt buộc tại `i`?).",
+        "Bước 2: Liệt kê hết các trường hợp ở bước cuối `i` (bỏ `a[i]` vs lấy `a[i]`, hoặc số bước nhảy cuối `1, 2, 3`).",
+        "Bước 3: Khởi tạo `dp[0]`, `dp[1]` (kiểm tra `if (n >= 1)`, `if (n >= 2)`) và dùng `long long` để tránh tràn số.",
+        "Bước 4: Với đoạn con liên tiếp chia hết `K` có số âm, luôn chuẩn hóa số dư dương bằng `((pref % K) + K) % K`."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i]; // Dung 1-based cho de viet dp[i-1], dp[i-2]\n\n    // 1. Trang thai: dp[i] = tong lon nhat khi xet tu a[1] den a[i]\n    vector<long long> dp(n + 1, 0);\n\n    // 2. Co so:\n    dp[0] = 0;\n    if (n >= 1) dp[1] = a[1]; // Chi co 1 phan tu thi chon luon (vi a[i] > 0)\n\n    // 3. Thu tu tinh: i tang dan tu 2 den n\n    for (int i = 2; i <= n; i++) {\n        long long skip_i = dp[i - 1];        // Khong chon a[i]\n        long long take_i = dp[i - 2] + a[i]; // Chon a[i] -> bat buoc bo a[i-1]\n        dp[i] = max(skip_i, take_i);         // 4. Cong thuc chuyen\n    }\n\n    // 5. Dap an nam tai dp[n]\n    cout << dp[n] << '\\n';\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i]; // Dung 1-based cho de viet dp[i-1], dp[i-2]\n\n    // 1. Trang thai: dp[i] = tong lon nhat chon duoc tu a[1..i]\n    vector<long long> dp(n + 1, 0);\n\n    // 2. Co so:\n    dp[0] = 0;\n    if (n >= 1) dp[1] = a[1];\n\n    // 3. Thu tu: i tang dan tu 2 den n\n    for (int i = 2; i <= n; i++) {\n        long long skip_i = dp[i - 1];        // Khong chon a[i]\n        long long take_i = dp[i - 2] + a[i]; // Chon a[i] -> bat buoc bo a[i - 1]\n        dp[i] = max(skip_i, take_i);         // 4. Cong thuc chuyen\n    }\n\n    // 5. Ket qua tai dp[n]\n    cout << dp[n] << '\\n';\n    return 0;\n}",
       "trace": {
         "title": "Chạy tay bài Không chọn 2 phần tử kề nhau",
         "input": "n = 5, a = [2, 5, 4, 6, 7]",
@@ -63,9 +70,9 @@
           "i",
           "a[i]",
           "Bỏ a[i] (dp[i-1])",
-          "Chọn a[i] (dp[i-2]+a[i])",
+          "Chọn a[i] (dp[i-2] + a[i])",
           "dp[i]",
-          "Nghiệm tương ứng"
+          "Tập tối ưu"
         ],
         "rows": [
           [
@@ -74,7 +81,7 @@
             "-",
             "-",
             "0",
-            "Rỗng"
+            "{}"
           ],
           [
             "1",
@@ -117,48 +124,522 @@
             "{2, 4, 7}"
           ]
         ],
-        "note": "Tại `i = 5`, dù `{5, 6}` tổng `11` đang lớn hơn `{2, 4}`, nhưng chọn `a[5] = 7` ghép với `dp[3] = 6` lại cho `13` (lớn hơn)."
+        "note": "Tại `i = 5`, phương án `{2, 4}` dù thua `{5, 6}` ở bước `4` nhưng khi ghép thêm `a[5] = 7` lại cho tổng `13` lớn nhất."
       },
       "pitfalls": [
-        "Dùng `int` trong bài `gk-climbing-stairs` (`n = 70` có đáp án vượt `10^18`, tràn `int` từ `n = 37`). Phải dùng `long long`.",
-        "Quên `if (n >= 2)` khi gán `dp[2]` lúc `n = 1` gây truy cập ngoài mảng.",
-        "Với bài `hs-max-even-subseq` / `hs-max-subseq-div-k`, số âm trong C++ có `x % K` ra âm nên phải chuẩn hóa `((pref % K) + K) % K`."
+        "Dùng `int` trong `gk-climbing-stairs` (`n = 70` có đáp án hơn `10^18`, tràn `int` từ `n = 37`). Phải dùng `long long`.",
+        "Quên `if (n >= 2)` khi gán `dp[2]` lúc `n = 1` gây lỗi truy cập ngoài mảng.",
+        "Nhầm số dư âm trong `hs-max-even-subseq` và `hs-max-subseq-div-k` (phải dùng `((pref % K) + K) % K`)."
       ],
       "problems": [
         "gk-climbing-stairs",
         "gk-stock-increasing",
+        "gk-longest-alternating-parity-subarray",
         "gk-no-2-adjacent",
         "gk-no-3-adjacent",
+        "hs-domino",
+        "hs-nurse",
         "hs-max-even-subseq",
         "hs-max-subseq-div-k",
-        "hs-nurse",
-        "hs-c-k-n",
-        "hs-domino",
         "hs-gold-mining",
-        "gk-longest-alternating-parity-subarray"
+        "hs-c-k-n"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "1. Đặc trưng nhận diện"
+        },
+        {
+          "type": "prose",
+          "text": "Cho dãy số tuyến tính `a_1, a_2, ..., a_n` (hoặc n bước thời gian từ 1 đến n), với n có thể lên tới `10^5 ... 10^6`. Lựa chọn tại vị trí i chỉ bị ràng buộc bởi một số hằng số cố định vị trí ngay sát trước nó (i-1, i-2, i-3, hoặc khoảng `[i-L_2, i-L_1]`), hoặc chỉ cần giữ thông tin đồng dư/tổng kết thúc tại i."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "2. Bài toán mẫu 1A: Leo cầu thang (`gk-climbing-stairs`, Giữa kỳ 2024.1)"
+        },
+        {
+          "type": "prose",
+          "text": "*Đề bài:* Có n bậc thang (1 ≤ n ≤ 70). Mỗi bước có thể leo `1`, `2`, hoặc `3` bậc. Đếm số cách leo từ sàn (bậc `0`) lên đỉnh bậc `n`."
+        },
+        {
+          "type": "prose",
+          "text": "**Phân tích 6 bước:**"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Trạng thái:** Đặt `dp[i]` là tổng số cách di chuyển từ bậc `0` lên đúng bậc `i` (0 ≤ i ≤ n).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Công thức chuyển:** Để bước chân cuối cùng chạm tới bậc `i`, người đó chỉ có thể đứng ở bậc `i - 1` (rồi bước thêm 1 bậc), hoặc bậc `i - 2` (rồi bước 2 bậc), hoặc bậc `i - 3` (rồi bước 3 bậc). Ba tập hợp đường đi này hoàn toàn rời nhau (vì bước cuối cùng khác nhau) và phủ hết mọi cách tới bậc `i`. Do đó: `dp[i] = dp[i - 1] + dp[i - 2] + dp[i - 3] (i ≥ 3)`",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Trạng thái cơ sở:** `dp[0] = 1` (có đúng 1 cách đứng yên tại sàn bậc `0`), `dp[1] = 1` (chỉ có `[1]`), `dp[2] = 2` (gồm `[1,1]` và `[2]`). *Tại sao nếu khởi tạo `dp[0] = 0` sẽ sai?* Nếu `dp[0] = 0`, khi tính `dp[3] = dp[2] + dp[1] + dp[0]` sẽ thiếu mất cách đi 1 bước thẳng từ sàn `0` lên bậc `3`, làm `dp[3]` chỉ còn `3` thay vì `4`, kéo theo sai toàn bộ dãy phía sau.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Thứ tự tính:** Vì `dp[i]` dùng `dp[i-1], dp[i-2], dp[i-3]`, duyệt `i` tăng dần từ `3` đến `n`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Kết quả:** `dp[n]`. Chú ý với `n = 70`, số cách khoảng `2.2 × 10^18`, vượt xa giới hạn `int` (`2.14 × 10^9`), **bắt buộc dùng kiểu `long long`**.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Độ phức tạp:** Thời gian `O(n)`, Bộ nhớ `O(n)` (có thể tối ưu xuống `O(1)` chỉ dùng 3 biến, nhưng n ≤ 70 dùng mảng rất gọn).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Code C++17 (so sánh trực tiếp Top-Down và Bottom-Up):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "// Cach 1: Top-Down (De quy co nho) - de hinh dung ban chat bai toan con\n#include <bits/stdc++.h>\nusing namespace std;\n\nlong long mem[75];\n\nlong long solveTopDown(int i) {\n    if (i == 0) return 1; // Co so: dung o san\n    if (i == 1) return 1;\n    if (i == 2) return 2;\n    if (mem[i] != -1) return mem[i]; // Da tinh roi thi tra ve ngay\n    return mem[i] = solveTopDown(i - 1) + solveTopDown(i - 2) + solveTopDown(i - 3);\n}\n\n// Cach 2: Bottom-Up (Lap bang) - khuyen dung trong phong thi\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> dp(max(3, n + 1), 0);\n    dp[0] = 1;\n    dp[1] = 1;\n    dp[2] = 2;\n    for (int i = 3; i <= n; i++) {\n        dp[i] = dp[i - 1] + dp[i - 2] + dp[i - 3];\n    }\n    cout << dp[n] << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "3. Bài toán mẫu 1B: Chọn tập con tổng lớn nhất không có 2 phần tử kề nhau (`gk-no-2-adjacent`, Giữa kỳ 2022.1)"
+        },
+        {
+          "type": "prose",
+          "text": "*Đề bài:* Cho n số nguyên dương `a_1, ..., a_n` (`n ≤ 10^5`). Tìm tổng lớn nhất của một tập con không chứa hai phần tử liên tiếp nhau."
+        },
+        {
+          "type": "prose",
+          "text": "**Phân tích 6 bước:**"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Trạng thái:** `dp[i]` = tổng lớn nhất thu được khi chỉ được quyền xét các phần tử từ `a[1]` đến `a[i]`. *(Lưu ý quan trọng: `dp[i]` không ép buộc phải chọn `a[i]`!)*",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Công thức chuyển:** Xét riêng hành động đối với phần tử cuối `a[i]` (i ≥ 2): `dp[i] = max(dp[i - 1], dp[i - 2] + a[i])`",
+              "subitems": [
+                "*Trường hợp 1 (Không chọn `a[i]`):* Khi đã bỏ `a[i]`, ta toàn quyền lấy phương án tối ưu trên `a[1..i-1]`, giá trị đúng bằng `dp[i - 1]`.",
+                "*Trường hợp 2 (Chọn `a[i]`):* Vì cấm 2 phần tử kề nhau, bắt buộc phải bỏ `a[i - 1]`, do đó phần còn lại chỉ được chọn trên `a[1..i-2]`, giá trị tốt nhất là `dp[i - 2] + a[i]`.",
+                "Kết hợp hai trường hợp:"
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Trạng thái cơ sở:** `dp[0] = 0` (tập rỗng), `dp[1] = a[1]` (vì `a[1] > 0`, nếu mảng có thể chứa số âm thì phải là `dp[1] = max(0LL, a[1])`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Thứ tự tính:** `i` tăng dần từ `2` đến `n`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Kết quả & Truy vết:** Kết quả là `dp[n]`. Để truy vết các phần tử đã chọn, xuất phát từ `i = n`: nếu `dp[i] == dp[i - 1]` thì bỏ `a[i]` và lùi về `i - 1`; ngược lại thì lấy `a[i]` và nhảy về `i - 2`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Độ phức tạp:** Thời gian `O(n)`, Bộ nhớ `O(n)`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Bảng chạy tay DP với `n = 5, a = [2, 5, 4, 6, 7]`:**"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "`i`",
+            "`a[i]`",
+            "Không chọn `a[i]` (`dp[i-1]`)",
+            "Chọn `a[i]` (`dp[i-2] + a[i]`)",
+            "`dp[i]`",
+            "Tập tối ưu tương ứng"
+          ],
+          "rows": [
+            [
+              "`0`",
+              "`-`",
+              "`-`",
+              "`-`",
+              "`0`",
+              "`{}`"
+            ],
+            [
+              "`1`",
+              "`2`",
+              "`-`",
+              "`-`",
+              "`2`",
+              "`{2}`"
+            ],
+            [
+              "`2`",
+              "`5`",
+              "`dp[1] = 2`",
+              "`dp[0] + 5 = 5`",
+              "**`5`**",
+              "`{5}`"
+            ],
+            [
+              "`3`",
+              "`4`",
+              "`dp[2] = 5`",
+              "`dp[1] + 4 = 6`",
+              "**`6`**",
+              "`{2, 4}`"
+            ],
+            [
+              "`4`",
+              "`6`",
+              "`dp[3] = 6`",
+              "`dp[2] + 6 = 11`",
+              "**`11`**",
+              "`{5, 6}`"
+            ],
+            [
+              "`5`",
+              "`7`",
+              "`dp[4] = 11`",
+              "`dp[3] + 7 = 13`",
+              "**`13`**",
+              "`{2, 4, 7}`"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i]; // Luu mang theo chi so 1..n\n\n    // dp[i]: tong lon nhat chon duoc tu a[1..i] khong co 2 phan tu ke nhau\n    vector<long long> dp(n + 1, 0);\n    dp[0] = 0;\n    if (n >= 1) dp[1] = a[1]; // Chu y kiem tra n >= 1 (neu ai co the am dung max(0LL, a[1]))\n\n    for (int i = 2; i <= n; i++) {\n        long long skip_i = dp[i - 1];        // Khong lay a[i]\n        long long take_i = dp[i - 2] + a[i]; // Lay a[i] -> bat buoc bo a[i - 1]\n        dp[i] = max(skip_i, take_i);\n    }\n\n    cout << dp[n] << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "4. Mở rộng quan trọng trong Nhóm 1 (Dùng nhiều mảng trạng thái tại bước `i` và đồng dư tiền tố)"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Khi có 2 trạng thái đối nghịch tại ngày `i` (bài `hs-nurse`):** Gọi `dp0[i]` là số lịch hợp lệ 1..i mà ngày `i` **nghỉ**, `dp1[i]` là số lịch mà ngày `i` kết thúc một **đợt làm việc dài `K_1 ... K_2`**. Khi đó `dp0[i] = dp1[i - 1]` (vì không nghỉ 2 ngày liên tiếp), còn `dp1[i] = sum(dp0[i - k])` với `k ∈ [K_1, K_2]` (vì trước một đợt làm việc bắt buộc là 1 ngày nghỉ — chú ý khởi tạo `dp0[0] = dp1[0] = 1` để cho phép bắt đầu ngày 1 bằng ngày nghỉ hoặc bằng đợt làm việc).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Khi bài toán hỏi *đoạn con liên tiếp* có tổng chẵn hoặc chia hết cho K (`hs-max-even-subseq`, `hs-max-subseq-div-k`):** Gọi `pref` là tổng tiền tố `a_1 + ... + a_i`. Một đoạn liên tiếp `[l..i]` có tổng `pref[i] - pref[l - 1]` chia hết cho K khi và chỉ khi `pref[i]` và `pref[l - 1]` có **cùng số dư khi chia cho K**. Để tổng `pref[i] - pref[l - 1]` lớn nhất, ta chỉ cần trừ đi `min_pref[r]` nhỏ nhất từng gặp có cùng số dư `r = ((pref[i] mod K) + K) mod K` (chú ý chuẩn hóa số dư dương vì trong C++ phép `%` với số âm cho kết quả âm!).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dp-knapsack",
+      "name": "Nhóm 2: DP Chọn/Không chọn, Ba lô (0/1 & Unbounded), Đổi tiền & Đếm tổng",
+      "when": [
+        "Có **ngân sách / sức chứa / tổng mục tiêu `W` hoặc `X`** (`W <= 10^4..10^5`).",
+        "Mỗi món đồ có chi phí `cost[i]` và giá trị `val[i]`: chỉ chọn tối đa 1 lần (**0/1 Knapsack**) hoặc chọn không giới hạn (**Unbounded Knapsack**, **Đổi tiền**, **Cắt thanh kim loại**).",
+        "Hoặc gieo `n` xúc xắc `m` mặt để tổng bằng `S` (`ck-otp-dice-sum`), hoặc thu hàng có giới hạn thời gian/chặng (`hs-warehouse`, `hs-drone-pickup`)."
+      ],
+      "idea": "Đặt `dp[w]` = kết quả tối ưu khi có trọng lượng/tổng tiền `w`. Khi nén từ bảng 2 chiều `dp[i][w]` về mảng 1 chiều `dp[w]`:\n- **Nếu mỗi món chọn tối đa 1 lần (0/1 Knapsack):** Cần lấy `dp[w - cost[i]]` ở hàng `i - 1` (chưa dùng món `i`) nên vòng lặp `w` bắt buộc chạy **GIẢM DẦN** từ `W` về `cost[i]`.\n- **Nếu mỗi món dùng VÔ HẠN lần (Unbounded Knapsack, Đổi tiền, Cắt thanh):** Cần lấy `dp[w - cost[i]]` ở chính hàng `i` (đã có thể chứa món `i`) nên vòng lặp `w` chạy **TĂNG DẦN** từ `cost[i]` lên `W`.\n- **Phân biệt Đếm không thứ tự vs Có thứ tự:** Đếm tổ hợp đồng xu duyệt món ngoài, tổng trong; đếm cấu hình xúc xắc có thứ tự (`ck-otp-dice-sum`) duyệt số lượt `i` ngoài, tổng `s` trong.",
+      "steps": [
+        "Bước 1: Xác định khởi tạo: `dp[0..W] = 0` cho bài max giá trị; `dp[0] = 0, dp[1..X] = INF` cho bài đổi tiền đúng tổng `X` ít xu nhất; `dp[0] = 1` cho bài đếm cách.",
+        "Bước 2: Kiểm tra đề cho chọn **1 lần** (`w` giảm dần) hay **nhiều lần** (`w` tăng dần).",
+        "Bước 3: Nếu đề yêu cầu truy vết danh sách món/đồng xu đã chọn (như trong bài giảng `lec8`), lưu thêm mảng `choice[s]` hoặc giữ bảng 2 chiều `dp[i][s]`.",
+        "Bước 4: Với bài đổi tiền, kiểm tra `dp[X] >= INF` để in `-1` khi vô nghiệm."
+      ],
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, W;\n    cin >> n >> W;\n    vector<int> cost(n + 1);\n    vector<long long> val(n + 1);\n    for (int i = 1; i <= n; i++) cin >> cost[i];\n    for (int i = 1; i <= n; i++) cin >> val[i];\n\n    // 1. Ba lo 0/1 (chon toi da 1 lan): duyet w GIAM DAN\n    vector<long long> dp01(W + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        for (int w = W; w >= cost[i]; w--) {\n            dp01[w] = max(dp01[w], dp01[w - cost[i]] + val[i]);\n        }\n    }\n\n    // 2. Ba lo khong gioi han (Unbounded - gk-supermarket-knapsack): duyet w TANG DAN\n    vector<long long> dpUnb(W + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        for (int w = cost[i]; w <= W; w++) {\n            dpUnb[w] = max(dpUnb[w], dpUnb[w - cost[i]] + val[i]);\n        }\n    }\n\n    cout << dpUnb[W] << '\\n';\n    return 0;\n}",
+      "trace": {
+        "title": "So sánh trực tiếp 0/1 (giảm dần) vs Unbounded (tăng dần) khi xét món 1: (cost=2, val=3), W=5",
+        "input": "Ban đầu dp = [0, 0, 0, 0, 0, 0]; xét món 1 (cost=2, val=3), sau đó món 2 (cost=3, val=5)",
+        "headers": [
+          "Loại & Lượt món",
+          "w=0",
+          "w=1",
+          "w=2",
+          "w=3",
+          "w=4",
+          "w=5"
+        ],
+        "rows": [
+          [
+            "Ban đầu",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0/1 — Sau món 1 (w=5..2)",
+            "0",
+            "0",
+            "3",
+            "3",
+            "3",
+            "3"
+          ],
+          [
+            "0/1 — Sau món 2 (w=5..3)",
+            "0",
+            "0",
+            "3",
+            "5",
+            "5",
+            "8"
+          ],
+          [
+            "Unbounded — Sau món 1 (w=2..5)",
+            "0",
+            "0",
+            "3",
+            "3",
+            "6",
+            "6"
+          ],
+          [
+            "Unbounded — Sau món 2 (w=3..5)",
+            "0",
+            "0",
+            "3",
+            "5",
+            "6",
+            "8"
+          ]
+        ],
+        "note": "Tại `w = 4` sau món 1: bản 0/1 cho `3` (chỉ lấy 1 lần món 1), còn bản Unbounded cho `6` (lấy 2 lần món 1 vì dùng `dp[2]` vừa cập nhật)."
+      },
+      "pitfalls": [
+        "Nhầm chiều vòng `w` giữa 0/1 Knapsack (giảm dần) và Unbounded (tăng dần).",
+        "Trong `hs-coin-exchange-dp`, quên khởi tạo `INF` cho `dp[1..X]` hoặc quên kiểm tra `dp[X] >= INF` để in `-1`.",
+        "Trong `ck-otp-dice-sum`, quên cộng `MOD` trước khi `% MOD` khi trừ cửa sổ trượt: `(win - dp[...] + MOD) % MOD`."
+      ],
+      "problems": [
+        "gk-supermarket-knapsack",
+        "hs-coin-exchange-dp",
+        "ck-rod-cutting",
+        "ck-otp-dice-sum",
+        "hs-warehouse",
+        "hs-drone-pickup",
+        "hs-multi-knapsack-large"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "1. Đặc trưng nhận diện"
+        },
+        {
+          "type": "prose",
+          "text": "Có n loại đối tượng (món hàng, mệnh giá đồng xu, đoạn cắt) với trọng lượng/giá/độ dài `w_i` và giá trị `v_i`, cùng một **ngân sách / sức chứa / tổng mục tiêu W** (`W ≤ 10^4 ... 10^5`). Đề yêu cầu:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Chọn tối đa 1 cái mỗi loại sao cho tổng trọng lượng ≤ W và tổng giá trị lớn nhất (**Ba lô 0/1**).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Chọn không giới hạn số lần mỗi loại để tổng giá trị lớn nhất (**Ba lô không giới hạn / Cắt thanh kim loại `ck-rod-cutting`**) hoặc tổng đúng bằng W với số đồng xu ít nhất (**Đổi tiền `hs-coin-exchange-dp`**).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Đếm số cách tạo ra tổng S.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "2. Chứng minh sự khác nhau giữa Ba lô 0/1 và Ba lô không giới hạn (bằng bảng DP)"
+        },
+        {
+          "type": "prose",
+          "text": "Xét bài toán gốc với mảng 2 chiều: gọi `dp[i][w]` là giá trị lớn nhất khi xét `i` món hàng đầu tiên (1..i) với giới hạn trọng lượng `w` (0 ≤ w ≤ W)."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Nếu **mỗi món chọn tối đa 1 lần (0/1 Knapsack):** Khi xét chọn món i, phần trọng lượng còn lại `w - cost[i]` chỉ được chọn từ các món `1 .. i - 1`: `dp[i][w] = max(dp[i - 1][w], dp[i - 1][w - cost[i]] + val[i])`",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Nếu **mỗi món chọn vô hạn lần (Unbounded Knapsack):** Khi lấy thêm 1 cái thuộc loại i, phần trọng lượng còn lại `w - cost[i]` vẫn có thể tiếp tục lấy thêm chính loại i: `dp[i][w] = max(dp[i - 1][w], dp[i][w - cost[i]] + val[i])`",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "Khi muốn tiết kiệm RAM (và viết code gọn hơn) bằng cách bỏ chỉ số `i`, chỉ dùng **một mảng 1 chiều `dp[0..W]`**:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Ở **Unbounded Knapsack**, ta muốn khi tính `dp[w]`, giá trị `dp[w - cost[i]]` nằm bên trái **đã được cập nhật ở lượt của món i hiện tại** (để có thể lấy món i nhiều lần). Do đó ta bắt buộc duyệt `w` **TĂNG DẦN** từ `cost[i]` lên `W`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Ở **0/1 Knapsack**, ta muốn khi tính `dp[w]`, giá trị `dp[w - cost[i]]` nằm bên trái **vẫn còn là giá trị cũ của hàng i - 1** (chưa từng chứa món i). Vì `w - cost[i] < w`, nếu ta duyệt `w` **GIẢM DẦN** từ `W` về `cost[i]`, các ô có chỉ số nhỏ hơn `w` chắc chắn chưa bị động tới ở lượt món i!",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Minh họa bằng bảng trên cùng dữ liệu:** `W = 5`, chỉ xét một món duy nhất `(cost = 2, val = 3)`, ban đầu `dp = [0, 0, 0, 0, 0, 0]`:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Nếu duyệt **tăng dần** `w = 2 -> 5` (Unbounded):",
+              "subitems": [
+                "`w = 2`: `dp[2] = max(0, dp[0] + 3) = 3`.",
+                "`w = 3`: `dp[3] = max(0, dp[1] + 3) = 3`.",
+                "`w = 4`: `dp[4] = max(0, dp[2] + 3) = 3 + 3 = 6` *(đã lấy món này **2 lần** vì dùng `dp[2]` mới cập nhật!)*.",
+                "`w = 5`: `dp[5] = max(0, dp[3] + 3) = 6`."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "Nếu duyệt **giảm dần** `w = 5 -> 2` (0/1 Knapsack):",
+              "subitems": [
+                "`w = 5`: `dp[5] = max(0, dp[3] + 3) = 3` (lúc này `dp[3]` vẫn là `0`).",
+                "`w = 4`: `dp[4] = max(0, dp[2] + 3) = 3` (lúc này `dp[2]` vẫn là `0` ⇒ chỉ lấy **1 lần**!).",
+                "`w = 3`: `dp[3] = max(0, dp[1] + 3) = 3`.",
+                "`w = 2`: `dp[2] = max(0, dp[0] + 3) = 3`."
+              ],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "3. Code C++17 mẫu cho Ba lô 0/1, Ba lô không giới hạn, Đổi tiền có Truy vết và Đếm xúc xắc"
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 2A — Ba lô 0/1 và Ba lô không giới hạn (so sánh trực tiếp):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, W;\n    cin >> n >> W;\n    vector<int> cost(n + 1);\n    vector<long long> val(n + 1);\n    for (int i = 1; i <= n; i++) cin >> cost[i];\n    for (int i = 1; i <= n; i++) cin >> val[i];\n\n    // 1. Truong hop 0/1 Knapsack (moi mon lay toi da 1 lan)\n    vector<long long> dp01(W + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        // Duyet w GIAM DAN tu W ve cost[i]\n        for (int w = W; w >= cost[i]; w--) {\n            dp01[w] = max(dp01[w], dp01[w - cost[i]] + val[i]);\n        }\n    }\n\n    // 2. Truong hop Unbounded Knapsack (moi mon lay khong gioi han, vd: gk-supermarket-knapsack)\n    vector<long long> dpUnb(W + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        // Duyet w TANG DAN tu cost[i] len W\n        for (int w = cost[i]; w <= W; w++) {\n            dpUnb[w] = max(dpUnb[w], dpUnb[w - cost[i]] + val[i]);\n        }\n    }\n\n    cout << dpUnb[W] << '\\n'; // In dp01[W] hoac dpUnb[W] tuy yeu cau de bai\n    return 0;\n}"
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 2B — Bài toán Đổi tiền ít đồng xu nhất kèm Truy vết (`hs-coin-exchange-dp` & `lec8`):** Ở bài đổi tiền đúng bằng số tiền X: `dp[s]` là số đồng xu ít nhất để tạo tổng **đúng bằng** s."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Cơ sở: `dp[0] = 0`, mọi `dp[1..X] = INF` (`1e9`). *(Lưu ý khác với bài Ba lô max giá trị: ở đây bắt buộc phải tạo **đúng** tổng s, không được thừa tiền, nên ban đầu các ô `1..X` chưa đạt được phải để `INF` chứ không được để `0`)*.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Nếu cần truy vết cụ thể những mệnh giá nào đã dùng (theo `lec8` slide 16–20), ta lưu mảng `choice[s]` ghi nhận mệnh giá cuối cùng đã làm `dp[s]` đạt giá trị tối ưu:",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, X;\n    cin >> n >> X;\n    vector<int> D(n + 1);\n    for (int i = 1; i <= n; i++) cin >> D[i];\n\n    const int INF = 1e9;\n    vector<int> dp(X + 1, INF);\n    vector<int> choice(X + 1, -1); // Luu menh gia dong xu cuoi cung de truy vet\n\n    dp[0] = 0; // Co so: doi 0 dong can 0 to\n\n    for (int i = 1; i <= n; i++) {\n        for (int s = D[i]; s <= X; s++) { // Moi menh gia dung nhieu lan -> duyet tang dan\n            if (dp[s - D[i]] + 1 < dp[s]) {\n                dp[s] = dp[s - D[i]] + 1;\n                choice[s] = D[i];\n            }\n        }\n    }\n\n    if (dp[X] >= INF) {\n        cout << -1 << '\\n';\n    } else {\n        cout << dp[X] << '\\n';\n        // Truy vet cac dong xu da chon (neu de bai yeu cau in chi tiet)\n        // int cur = X;\n        // while (cur > 0) { cout << choice[cur] << ' '; cur -= choice[cur]; }\n    }\n    return 0;\n}"
+        },
+        {
+          "type": "prose",
+          "text": "**Lưu ý phân biệt hai bài toán đếm tổng (Tổ hợp vs Có thứ tự):**"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Đếm số TỔ HỢP đồng xu tạo tổng X** (`{1, 2}` và `{2, 1}` là 1 cách): đặt vòng lặp đồng xu `i` ở **bên ngoài**, vòng lặp tổng `s` ở **bên trong** (`for i -> for s`). Nhờ xử lý xong hẳn mệnh giá `D[i]` mới chuyển sang `D[i+1]`, mọi cách tạo tổng đều chỉ sắp theo thứ tự chỉ số đồng xu không giảm ⇒ không lặp hoán vị.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Đếm số CẤU HÌNH CÓ THỨ TỰ tạo tổng X** (ví dụ `ck-otp-dice-sum`: gieo n xúc xắc m mặt sao cho `x_1 + ... + x_n = S`, cặp `(1, 2)` khác `(2, 1)`): phải giữ thêm chiều số lượt `i` (`dp[i][s]` = số cách gieo i xúc xắc được tổng `s`), khi đó `dp[i][s] = sum(dp[i-1][s - face])` với `face = 1..m` (duyệt `i = 1..n` bên ngoài, `s` bên trong).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
       ]
     },
     {
       "id": "dp-subseq",
-      "name": "Dạng 2: Dãy con tăng & QHĐ trên 2 xâu (LIS, LCS, LPS)",
+      "name": "Nhóm 3: DP Dãy con kết thúc tại i (LIS & Các biến thể phụ thuộc j < i)",
       "when": [
-        "Tìm **dãy con** (bỏ bớt phần tử, giữ thứ tự, **không cần liên tiếp**) tăng dài nhất (LIS), D-tăng, hoặc trên cặp tọa độ `(x, y)`.",
-        "Cho 2 dãy/2 xâu `A, B` và hỏi **dãy con chung dài nhất (LCS)**, **chuỗi ghép (Interleaving)**, hoặc **xâu con đối xứng dài nhất (LPS)**.",
-        "Chọn các **đoạn thẳng rời nhau** có trọng số để tổng độ dài lớn nhất."
+        "Tìm **dãy con** (bỏ bớt phần tử, giữ thứ tự, **không cần liên tiếp**) tăng dài nhất (LIS), tăng cách `D` (`ck-d-increasing-subseq`), chẵn lẻ tăng, đan dấu trị tuyệt đối tăng (`gk-lais`).",
+        "Hoặc chọn dãy điểm `(x, y)` 2 chiều không giảm có trọng số lớn nhất (`ck-treasure-2d-lis`), chọn tập đoạn thẳng rời nhau dài nhất."
       ],
-      "idea": "Nhóm bài này có 2 mô hình chính:\n- **LIS (1 dãy)**: `dp[i]` = độ dài dãy con tăng dài nhất kết thúc đúng tại `i`. Nếu `n <= 5000` thì duyệt mọi `j < i` có `a[j] < a[i]` (`O(n^2)`). Nếu `n <= 10^5` thì dùng mảng `tail[]` + `lower_bound` (`O(n log n)`).\n- **LCS / 2 xâu**: `dp[i][j]` = kết quả trên `i` phần tử đầu của `A` và `j` phần tử đầu của `B`. Nếu `A[i] == B[j]` thì `dp[i][j] = dp[i-1][j-1] + 1`, ngược lại lấy `max(dp[i-1][j], dp[i][j-1])`.",
+      "idea": "Khác Nhóm 1 ở chỗ tại vị trí `i`, phần tử đứng liền trước trong dãy con có thể là bất kỳ chỉ số `j < i` nào thỏa điều kiện bài toán.\n1. **Mô hình `O(n^2)` (dùng khi `n <= 5000` hoặc bài 2D sau khi sort):** Đặt `dp[i]` = độ dài (hoặc tổng trọng số) lớn nhất của dãy con hợp lệ **kết thúc bắt buộc tại `a[i]`**. Công thức: `dp[i] = max(dp[j] + w[i])` với mọi `j < i` thỏa điều kiện.\n2. **Mô hình `O(n log n)` (khi `n = 10^5`, theo bài giảng `lec9`):** Duy trì mảng `tail`, trong đó `tail[len]` là giá trị kết thúc nhỏ nhất của một dãy tăng độ dài `len + 1`. Dùng `lower_bound` (tăng ngặt `<`) hoặc `upper_bound` (không giảm `<=`). Nếu cần điều kiện phụ (`D`-tăng, đan dấu), dùng Fenwick Tree.",
       "steps": [
-        "Bước 1: Phân biệt rõ *đoạn con liên tiếp* (subarray) hay *dãy con không liên tiếp* (subsequence).",
-        "Bước 2: Nếu là LIS `n <= 10^4` (hoặc bài 2D cần sort theo `x` trước), viết 2 vòng `for` `O(n^2)`. Nếu `n = 10^5`, dùng `lower_bound` trên `tail`.",
-        "Bước 3: Nếu là LCS với `n, m <= 10000`, nhớ bảng `10000 x 10000` sẽ tràn RAM `256 MB` -> dùng **2 mảng 1 chiều** `prev` và `cur`."
+        "Bước 1: Phân biệt rõ *đoạn con liên tiếp* (Nhóm 1, `O(n)`) hay *dãy con không liên tiếp* (Nhóm 3).",
+        "Bước 2: Nếu là `ck-treasure-2d-lis`, **bắt buộc `sort` điểm tăng dần theo `(x, y)` trước** khi làm DP theo `y`.",
+        "Bước 3: Đọc giới hạn `n`: `n <= 5000` viết 2 vòng `for` `O(n^2)` và nhớ lấy đáp án là `*max_element(dp + 1, dp + n + 1)` chứ không phải `dp[n]`; `n = 10^5` dùng `tail[] + lower_bound` hoặc Fenwick Tree."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    // Mau 1: LIS O(n log n) dung mang tail[] + lower_bound\n    int n;\n    cin >> n;\n    vector<long long> tail; // tail[k] = gia tri ket thuc nho nhat cua day tang do dai k + 1\n\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        // Tim vi tri dau tien >= x (neu tang khong ngat thi doi thanh upper_bound)\n        auto it = lower_bound(tail.begin(), tail.end(), x);\n        if (it == tail.end()) {\n            tail.push_back(x); // x lon hon moi phan tu -> keo dai them 1\n        } else {\n            *it = x;           // Giam phan tu ket thuc de de noi tiep ve sau\n        }\n    }\n    cout << tail.size() << '\\n'; // Do dai tail chinh la do dai LIS\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    // Mau toi uu O(n log n) cho LIS chuan (hs-longest-inc-subseq)\n    // tail[k] = phan tu ket thuc nho nhat cua day con tang do dai k + 1\n    vector<long long> tail;\n    for (int i = 1; i <= n; i++) {\n        // Tang ngat (<): lower_bound; tang khong ngat (<=): upper_bound\n        auto it = lower_bound(tail.begin(), tail.end(), a[i]);\n        if (it == tail.end()) {\n            tail.push_back(a[i]); // Mo rong them 1 do dai\n        } else {\n            *it = a[i];           // Giam phan tu ket thuc de de noi tiep ve sau\n        }\n    }\n\n    cout << tail.size() << '\\n';\n    return 0;\n}",
       "trace": {
-        "title": "Chạy tay LIS O(n log n) với mảng tail[]",
+        "title": "Chạy tay LIS O(n log n) bằng mảng tail[]",
         "input": "n = 6, a = [5, 8, 2, 8, 10, 10]",
         "headers": [
-          "Bước",
-          "x = a[i]",
+          "Bước i",
+          "a[i]",
           "lower_bound tìm thấy",
           "Mảng tail[] sau bước",
           "Độ dài LIS hiện tại"
@@ -207,58 +688,150 @@
             "3"
           ]
         ],
-        "note": "Chú ý: `tail` lưu `[2, 8, 10]` không nhất thiết là dãy con thực tế, nhưng độ dài của nó luôn bằng đúng độ dài LIS (ở đây là `3`, ví dụ `[5, 8, 10]`)."
+        "note": "Mảng `tail` không nhất thiết là dãy con hợp lệ thực tế (vì số `2` đứng sau `8` trong mảng gốc), nhưng độ dài `tail.size()` luôn bằng đúng độ dài LIS (`3`, ứng với `[5, 8, 10]`)."
       },
       "pitfalls": [
+        "Lấy kết quả tại `dp[n]` thay vì `*max_element` khi cài LIS `O(n^2)`.",
         "Nhầm `lower_bound` (tăng ngặt `<`) với `upper_bound` (tăng không ngặt `<=`).",
-        "Trong `hs-lcs` (`n, m <= 10000`), khai báo `int dp[10005][10005]` tốn ~400 MB gây MLE! Phải dùng mảng lăn 2 hàng `prev` và `cur`.",
         "Trong `ck-treasure-2d-lis`, quên `sort` theo `(x, y)` trước khi chạy `dp[i]`."
       ],
       "problems": [
         "hs-longest-inc-subseq",
-        "ck-d-increasing-subseq",
-        "ck-treasure-2d-lis",
-        "hs-lcs",
-        "ck-longest-palindrome-subseq",
-        "ck-interleaving-strings",
-        "hs-max-weighted-disjoint-seg",
-        "hs-k-inversion",
         "gk-even-odd-inc-subseq",
+        "ck-d-increasing-subseq",
         "gk-lais",
-        "gk-longest-decreasing-alternating-subseq"
+        "gk-longest-decreasing-alternating-subseq",
+        "ck-treasure-2d-lis",
+        "hs-max-weighted-disjoint-seg",
+        "hs-k-inversion"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "1. Đặc trưng nhận diện"
+        },
+        {
+          "type": "prose",
+          "text": "Cho một dãy phần tử `a_1, ..., a_n` (hoặc các điểm `(x_i, y_i)` trong mặt phẳng 2D, các đoạn thẳng `[l_i, r_i]`). Yêu cầu tìm dãy con **không nhất thiết liên tiếp** dài nhất (hoặc tổng trọng số lớn nhất) sao cho mỗi phần tử chọn tiếp theo `a_i` thỏa mãn một quan hệ với phần tử đứng ngay trước nó `a_j` (j < i), ví dụ `a_j < a_i`, `a_j + D ≤ a_i`, `a_j` và `a_i` cùng tính chẵn lẻ, hay `a_j · a_i < 0` và `|a_j| < |a_i|`."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "2. Quy trình 6 bước cho mô hình LIS chuẩn `O(n^2)`"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Trạng thái:** `dp[i]` = độ dài (hoặc tổng trọng số) lớn nhất của dãy con hợp lệ **kết thúc bắt buộc tại phần tử `a[i]`**. *Vì sao bắt buộc phải ép kết thúc tại `a[i]` (khác với Nhóm 1)?* Bởi nếu chỉ nói \"dãy con tăng dài nhất trong `a[1..i]`\", ta không biết phần tử cuối cùng của dãy đó giá trị bằng bao nhiêu để so sánh với `a[i+1]`! Khi ép kết thúc tại `a[i]`, ta biết chắc chắn phần tử cuối cùng là `a[i]`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Công thức chuyển:** Mọi dãy con hợp lệ kết thúc tại `a[i]` hoặc chỉ có một mình `a[i]` (độ dài `1`), hoặc được ghép thêm `a[i]` vào sau một dãy con kết thúc tại vị trí j < i nào đó thỏa điều kiện liên kết `ok(j, i)`: `dp[i] = 1 + max(0, max_1 ≤ j < i, ok(j, i) dp[j])`",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Cơ sở:** Ban đầu mọi `dp[i] = 1` (vì bản thân một phần tử luôn tạo thành dãy con độ dài `1`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Thứ tự tính:** `i` tăng dần từ `1` đến `n`; vòng trong `j` chạy từ `1` đến `i - 1`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Kết quả & Truy vết:** Vì dãy tối ưu không nhất thiết kết thúc tại `a[n]`, đáp án là `max_1 ≤ i ≤ n dp[i]` (lưu vị trí `pos` đạt cực đại đó). Để truy vết dãy con theo `lec9` slide 26–27: xuất phát từ `i = pos`, lùi `j` từ `i - 1` về `1`, hễ gặp `j` thỏa `ok(j, i)` và `dp[i] == dp[j] + 1` thì nhảy về `j` và tiếp tục.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Độ phức tạp:** `O(n^2)` thời gian, `O(n)` bộ nhớ. Phù hợp khi n ≤ 5000 ... 10000.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "3. Cải tiến lên `O(n log n)` khi `n = 10^5 ... 10^6` (theo `lec9`)"
+        },
+        {
+          "type": "prose",
+          "text": "Khi `n = 10^5`, thuật toán `O(n^2)` thực hiện `10^10` phép so sánh sẽ bị TLE. Ta có hai cách giảm độ phức tạp xuống `O(n log n)`:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Cách 1 — Duy trì mảng `tail[]` + `lower_bound` (cho LIS thuần túy):** Duy trì mảng `tail` có kích thước hiện tại là L (tương ứng độ dài LIS lớn nhất đã gặp), trong đó `tail[len]` (tính theo chỉ số 0 của `vector`, tức dãy có độ dài `len + 1`) lưu **giá trị phần tử kết thúc nhỏ nhất có thể** trong số tất cả các dãy con tăng có độ dài `len + 1` đã xét tới thời điểm hiện tại. *Tính chất bất biến:* `tail` luôn là dãy **tăng ngặt**. Khi đọc số mới `x = a[i]`: *Chú ý:* Giá trị các phần tử nằm trong `tail` vào cuối chương trình **không nhất thiết** là một dãy con hợp lệ thực tế (vì các phần tử sau có thể ghi đè lên các vị trí đầu), nhưng **kích thước `tail.size()` luôn bằng đúng độ dài LIS**.",
+              "subitems": [
+                "Dùng `lower_bound(tail.begin(), tail.end(), x)` tìm vị trí đầu tiên có `tail[p] >= x` (nếu đề bài cho phép tăng không ngặt `a_j ≤ a_i` thì dùng `upper_bound` tìm vị trí đầu tiên `> x`).",
+                "Nếu không có phần tử nào ≥ x (`it == tail.end()`), nghĩa là x lớn hơn mọi phần tử cuối cùng của dãy dài nhất hiện tại ⇒ nối x vào cuối giúp tăng độ dài LIS lên 1 (`tail.push_back(x)`).",
+                "Ngược lại, thay `*it = x` vì với cùng độ dài đó, kết thúc bằng giá trị x nhỏ hơn (hoặc bằng) sẽ dễ nối tiếp các phần tử ở tương lai hơn."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Cách 2 — Dùng Fenwick Tree (BIT) / Segment Tree (`lec9` slide 13–24, giải các biến thể như `ck-d-increasing-subseq`, `gk-lais`):** Khi bài toán yêu cầu thêm ràng buộc về trọng số (Weighted LIS), khoảng cách D (`a[j] + D <= a[i]`), hay dấu đan xen (`gk-lais`), `tail[]` không áp dụng trực tiếp được nữa. Lúc này ta nén giá trị `a[i]` thành chỉ số `id(a[i])`, rồi dùng Fenwick Tree lưu giá trị lớn nhất của `dp` theo từng miền giá trị để truy vấn `max_v ≤ id-1 dp[v]` trong `O(log n)`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "4. Code C++17 mẫu (1-based)"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    // Mau 1: Chuan O(n^2) + Truy vet (dung khi n <= 5000 hoac de co dieu kien phu)\n    /*\n    vector<int> dp(n + 1, 1);\n    int bestLen = 1, pos = 1;\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j < i; j++) {\n            if (a[j] < a[i] && dp[j] + 1 > dp[i]) {\n                dp[i] = dp[j] + 1;\n            }\n        }\n        if (dp[i] > bestLen) { bestLen = dp[i]; pos = i; }\n    }\n    */\n\n    // Mau 2: Toi uu O(n log n) cho n <= 10^5 (hs-longest-inc-subseq)\n    vector<long long> tail; // tail[k] = phan tu ket thuc nho nhat cua day tang do dai k + 1\n    for (int i = 1; i <= n; i++) {\n        // Tang ngat (<): dung lower_bound; tang khong ngat (<=): doi thanh upper_bound\n        auto it = lower_bound(tail.begin(), tail.end(), a[i]);\n        if (it == tail.end()) {\n            tail.push_back(a[i]); // Mo rong duoc day dai hon\n        } else {\n            *it = a[i];           // Giam gia tri ket thuc de toi uu tuong lai\n        }\n    }\n\n    cout << tail.size() << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "prose",
+          "text": "**Chú ý cho biến thể `ck-treasure-2d-lis` (Weighted 2D LIS):** Khi mỗi phần tử là một cặp tọa độ `(x[i], y[i])` kèm lượng vàng `c[i]`, yêu cầu `x` không giảm và `y` không giảm: bước bắt buộc đầu tiên trước khi chạy DP là **sắp xếp (sort)** tất cả các điểm tăng dần theo `x`, nếu `x` bằng nhau thì tăng dần theo `y`. Nhờ vậy điều kiện `x[j] <= x[i]` tự động thỏa mãn với mọi j < i, bài toán 2 chiều biến thành bài toán LIS 1 chiều trên tọa độ `y[j] <= y[i]` với `dp[i] = max(dp[i], dp[j] + c[i])`!"
+        }
       ]
     },
     {
-      "id": "dp-knapsack",
-      "name": "Dạng 3: Ba lô, Đổi tiền & Đếm cách chia tổng (Knapsack & Coin)",
+      "id": "dp-strings",
+      "name": "Nhóm 4: DP trên Hai dãy / Hai xâu (LCS & Chuỗi ghép)",
       "when": [
-        "Có **ngân sách / sức chứa / tổng mục tiêu `W` hoặc `x`** nhỏ (`W <= 10^4 - 10^5`).",
-        "Mỗi món đồ có **giá/trọng lượng** và **giá trị**: mua tối đa 1 lần (0/1 Knapsack) hoặc **mua không giới hạn** (Unbounded Knapsack, Đổi tiền, Cắt thanh kim loại).",
-        "Gieo `n` xúc xắc `m` mặt để tổng bằng `x`."
+        "Đề cho hai dãy số hoặc hai xâu ký tự `A` (độ dài `n`) và `B` (độ dài `m`).",
+        "Yêu cầu tìm **dãy con chung dài nhất (LCS)**, hoặc kiểm tra một xâu `C` có phải là ghép xen kẽ giữ nguyên thứ tự từ `A` và `B` (`ck-interleaving-strings`)."
       ],
-      "idea": "Đặt `dp[w]` = kết quả tối ưu (giá trị lớn nhất, số đồng xu ít nhất, hoặc số cách) khi tổng trọng lượng/tiền là `w`.\n\n**Quy tắc cực kỳ quan trọng về chiều vòng `for` của `w`:**\n- Nếu **mỗi món được dùng NHIỀU LẦN** (Unbounded Knapsack, Đổi tiền, Cắt thanh): duyệt `w` **TĂNG DẦN** từ `cost[i]` lên `W`.\n- Nếu **mỗi món chỉ dùng TỐI ĐA 1 LẦN** (0/1 Knapsack): duyệt `w` **GIẢM DẦN** từ `W` về `cost[i]` để tránh lấy lại chính món `i` vừa cập nhật!",
+      "idea": "Đặt `dp[i][j]` là kết quả tốt nhất (hoặc giá trị `true/false`) khi xét `i` phần tử đầu `A[1..i]` và `j` phần tử đầu `B[1..j]`. Nếu `A[i] == B[j]` thì hai phần tử cuối khớp nhau nên nối từ `dp[i-1][j-1] + 1`; ngược lại bỏ `A[i]` hoặc bỏ `B[j]`: `max(dp[i-1][j], dp[i][j-1])`.\n\n**Mẹo chống tràn RAM (MLE):** Khi `n, m = 10000` (`hs-lcs`), bảng `10005 x 10005` tốn ~400 MB bộ nhớ sẽ bị MLE. Do hàng `i` chỉ đọc từ hàng `i - 1`, ta dùng **mảng lăn 2 hàng** `prev[0..m]` và `cur[0..m]` chỉ tốn dưới 100 KB!",
       "steps": [
-        "Bước 1: Khởi tạo `dp[0]` (bằng `0` nếu tối đa giá trị / tối thiểu số xu; bằng `1` nếu đếm số cách).",
-        "Bước 2: Các ô còn lại `dp[1..W]`: khởi tạo `0` (bài max giá trị), `+INF` (bài min số xu), hoặc `0` (bài đếm cách).",
-        "Bước 3: Xác định 1 lần hay vô hạn lần để chọn chiều vòng `w` (giảm dần vs tăng dần).",
-        "Bước 4: Đọc kỹ xem đáp án là `dp[W]` hay `*max_element(dp)` (nếu không bắt buộc dùng hết `W`)."
+        "Bước 1: Đọc hai dãy theo chỉ số `1-based` (nếu là `string`, thêm `' '` vào đầu: `A = \" \" + A`).",
+        "Bước 2: Hoán đổi nếu `n < m` để mảng lăn có kích thước nhỏ nhất.",
+        "Bước 3: Khởi tạo `prev` và `cur` toàn `0` (cơ sở khi một dãy rỗng).",
+        "Bước 4: Duyệt `i = 1..n`, `j = 1..m`, cập nhật `cur[j]` rồi `swap(prev, cur)` sau mỗi hàng."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    // Mau Unbounded Knapsack: mua khong gioi han moi mat hang\n    int n, W;\n    cin >> n >> W;\n    vector<int> cost(n), val(n);\n    for (int i = 0; i < n; i++) cin >> cost[i];\n    for (int i = 0; i < n; i++) cin >> val[i];\n\n    // 1. Trang thai: dp[w] = tong gia tri lon nhat voi so tien <= w\n    // 2. Co so: dp[0..W] = 0\n    vector<long long> dp(W + 1, 0);\n\n    // 3. Duyet tung mon hang, w TANG DAN vi duoc mua nhieu lan\n    for (int i = 0; i < n; i++) {\n        for (int w = cost[i]; w <= W; w++) {\n            // 4. Cong thuc: khong mua them hoac mua them 1 mon i tu trang thai (w - cost[i])\n            dp[w] = max(dp[w], dp[w - cost[i]] + val[i]);\n        }\n    }\n\n    // 5. Dap an tai dp[W]\n    cout << dp[W] << '\\n';\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, m;\n    cin >> n >> m;\n    vector<int> A(n + 1), B(m + 1);\n    for (int i = 1; i <= n; i++) cin >> A[i];\n    for (int j = 1; j <= m; j++) cin >> B[j];\n\n    if (n < m) { swap(A, B); swap(n, m); } // Giu chieu m nho hon de tiet kiem RAM\n\n    // Mang lan 2 hang: prev la dp[i-1][...], cur la dp[i][...]\n    vector<int> prev(m + 1, 0), cur(m + 1, 0);\n\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (A[i] == B[j]) {\n                cur[j] = prev[j - 1] + 1;         // Khop nhau -> cong 1 tu cheo tren-trai\n            } else {\n                cur[j] = max(prev[j], cur[j - 1]); // Bo A[i] hoac bo B[j]\n            }\n        }\n        swap(prev, cur); // Chuyen cur thanh hang truoc cho luot i + 1\n    }\n\n    cout << prev[m] << '\\n';\n    return 0;\n}",
       "trace": {
-        "title": "Chạy tay Unbounded Knapsack với W = 5",
-        "input": "n = 2, W = 5; món 0: (cost=2, val=3); món 1: (cost=3, val=5)",
+        "title": "Chạy tay bảng LCS 2 chiều",
+        "input": "A = 'abcb' (n = 4), B = 'bdcab' (m = 5)",
         "headers": [
-          "Món i",
-          "w=0",
-          "w=1",
-          "w=2",
-          "w=3",
-          "w=4",
-          "w=5"
+          "i \\ j",
+          "0 ('')",
+          "1 ('b')",
+          "2 ('d')",
+          "3 ('c')",
+          "4 ('a')",
+          "5 ('b')"
         ],
         "rows": [
           [
-            "Ban đầu",
+            "0 ('')",
             "0",
             "0",
             "0",
@@ -267,161 +840,369 @@
             "0"
           ],
           [
-            "Sau món 0 (2, 3)",
+            "1 ('a')",
             "0",
             "0",
-            "3",
-            "3",
-            "6",
-            "6"
+            "0",
+            "0",
+            "1",
+            "1"
           ],
           [
-            "Sau món 1 (3, 5)",
+            "2 ('b')",
             "0",
+            "1",
+            "1",
+            "1",
+            "1",
+            "2"
+          ],
+          [
+            "3 ('c')",
             "0",
-            "3",
-            "5",
-            "6",
-            "8"
+            "1",
+            "1",
+            "2",
+            "2",
+            "2"
+          ],
+          [
+            "4 ('b')",
+            "0",
+            "1",
+            "1",
+            "2",
+            "2",
+            "3"
           ]
         ],
-        "note": "Ở hàng món 0: `dp[4] = dp[2] + 3 = 6` (lấy 2 lần món 0). Ở hàng món 1: `dp[5] = max(6, dp[2] + 5) = 8` (1 món 0 + 1 món 1)."
+        "note": "Ô `dp[4][5] = 3` tương ứng dãy con chung `'bcb'`."
       },
       "pitfalls": [
-        "Nhầm chiều vòng `w` giữa 0/1 Knapsack (giảm dần) và Unbounded (tăng dần).",
-        "Trong bài Đổi tiền (`hs-coin-exchange-dp`), quên kiểm tra `dp[x] >= INF` để in `-1` khi không đổi được.",
-        "Trong bài `ck-otp-dice-sum`, quên cộng `MOD` trước khi `% MOD` khi trừ cửa sổ trượt: `(win - dp[...] + MOD) % MOD`."
+        "Khai báo mảng `int dp[10005][10005]` trong `hs-lcs` gây tràn bộ nhớ 256 MB (MLE).",
+        "Trong `ck-interleaving-strings`, quên kiểm tra điều kiện đầu `|A| + |B| == |C|`."
       ],
       "problems": [
-        "gk-supermarket-knapsack",
-        "hs-coin-exchange-dp",
-        "ck-rod-cutting",
-        "ck-otp-dice-sum",
-        "ck-equal-freq-binning",
-        "hs-multi-knapsack-large"
+        "hs-lcs",
+        "ck-interleaving-strings"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "1. Đặc trưng nhận diện"
+        },
+        {
+          "type": "prose",
+          "text": "Cho hai xâu ký tự hoặc hai dãy số A độ dài n và B độ dài m (`n, m ≤ 10^4`). Yêu cầu tìm dãy con chung dài nhất (LCS), kiểm tra xem xâu C có phải là ghép xen kẽ của A và B (`ck-interleaving-strings`), hoặc biến đổi xâu A thành B với ít thao tác nhất."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "2. Quy trình 6 bước cho bài toán LCS (`hs-lcs`)"
+        },
+        {
+          "type": "prose",
+          "text": "Để không bị nhầm chỉ số khi dùng `string` (vốn bắt đầu từ chỉ số `0` trong C++), ta thêm một ký tự rỗng vào đầu xâu (`A = \" \" + A; B = \" \" + B;`) để cả hai xâu có chỉ số chạy đúng `1..n` và `1..m`!"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Trạng thái:** `dp[i][j]` = độ dài dãy con chung dài nhất giữa tiền tố `A[1..i]` và tiền tố `B[1..j]` (0 ≤ i ≤ n, 0 ≤ j ≤ m).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Công thức chuyển:** Xét ký tự cuối `A[i]` và `B[j]`:",
+              "subitems": [
+                "Nếu `A[i] == B[j]`: ký tự chung này chắc chắn có thể ghép vào cuối dãy con chung tối ưu của `A[1..i-1]` và `B[1..j-1]`, nên `dp[i][j] = dp[i - 1][j - 1] + 1`.",
+                "Nếu `A[i] != B[j]`: không thể cùng lúc dùng cả `A[i]` và `B[j]` làm phần tử cuối chung, do đó ta bỏ `A[i]` hoặc bỏ `B[j]`: `dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])`."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Cơ sở:** Khi một trong hai xâu rỗng (`i == 0` hoặc `j == 0`), dãy con chung có độ dài `0` ⇒ `dp[0][j] = 0` và `dp[i][0] = 0`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Thứ tự tính:** `i` tăng dần từ `1` đến `n`, `j` tăng dần từ `1` đến `m`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Kết quả & Truy vết:** Kết quả là `dp[n][m]`. Khi n, m ≤ 2000 cần truy vết, lùi từ `(n, m)`: nếu `A[i] == B[j]` thì ghi nhận `A[i]` và lùi về `(i-1, j-1)`; ngược lại nhảy về ô có giá trị lớn hơn giữa `(i-1, j)` và `(i, j-1)`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Tối ưu bộ nhớ (cực kỳ quan trọng cho `hs-lcs`):** Trong `hs-lcs`, giới hạn là n, m ≤ 10 000. Nếu khai báo `int dp[10005][10005]` sẽ tốn `10^8 × 4 bytes ≈ 400 MB`, **vượt quá giới hạn 256 MB (MLE)**! Nhận thấy hàng `i` chỉ phụ thuộc vào hàng `i - 1`, ta chỉ cần giữ đúng 2 mảng 1 chiều `prev[0..m]` (hàng `i - 1`) và `cur[0..m]` (hàng `i`), tốn chưa tới `100 KB` bộ nhớ!",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "3. Bảng chạy tay LCS và Code C++17 mẫu"
+        },
+        {
+          "type": "prose",
+          "text": "Chạy với `A = \"abcb\"` (`n = 4`) và `B = \"bdcab\"` (`m = 5`):"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "`i \\ j`",
+            "`0` (`\"\"`)",
+            "`1` (`b`)",
+            "`2` (`d`)",
+            "`3` (`c`)",
+            "`4` (`a`)",
+            "`5` (`b`)"
+          ],
+          "rows": [
+            [
+              "**`0` (`\"\"`)**",
+              "`0`",
+              "`0`",
+              "`0`",
+              "`0`",
+              "`0`",
+              "`0`"
+            ],
+            [
+              "**`1` (`a`)**",
+              "`0`",
+              "`0`",
+              "`0`",
+              "`0`",
+              "**`1`**",
+              "`1`"
+            ],
+            [
+              "**`2` (`b`)**",
+              "`0`",
+              "**`1`**",
+              "`1`",
+              "`1`",
+              "`1`",
+              "**`2`**"
+            ],
+            [
+              "**`3` (`c`)**",
+              "`0`",
+              "`1`",
+              "`1`",
+              "**`2`**",
+              "`2`",
+              "`2`"
+            ],
+            [
+              "**`4` (`b`)**",
+              "`0`",
+              "`1`",
+              "`1`",
+              "`2`",
+              "`2`",
+              "**`3`**"
+            ]
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "Độ dài LCS là `3` (dãy `\"bcb\"`)."
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, m;\n    cin >> n >> m;\n    vector<int> A(n + 1), B(m + 1);\n    for (int i = 1; i <= n; i++) cin >> A[i];\n    for (int j = 1; j <= m; j++) cin >> B[j];\n\n    // Dam bao m la chieu nho hon de toi uu RAM hon nua\n    if (n < m) { swap(A, B); swap(n, m); }\n\n    // Mang lan 2 hang: prev tuong ung dp[i-1][...], cur tuong ung dp[i][...]\n    vector<int> prev(m + 1, 0), cur(m + 1, 0);\n\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (A[i] == B[j]) {\n                cur[j] = prev[j - 1] + 1;        // Hai phan tu khop nhau\n            } else {\n                cur[j] = max(prev[j], cur[j - 1]); // Bo A[i] hoac bo B[j]\n            }\n        }\n        swap(prev, cur); // Sau khi xong hang i, cur tro thanh prev cho hang i + 1\n    }\n\n    cout << prev[m] << '\\n';\n    return 0;\n}"
+        }
       ]
     },
     {
       "id": "dp-grid",
-      "name": "Dạng 4: Quy hoạch động trên lưới / bảng 2D & 3D",
+      "name": "Nhóm 5: DP trên Lưới 2 chiều một hướng đi (Grid DAG DP)",
       "when": [
-        "Cho bảng kích thước `n x m`, đi từ `(1,1)` đến `(n,m)` hoặc từ cột `1` sang cột `n`.",
-        "Chỉ được đi theo hướng **tiến** (phải, xuống, chéo xuống phải — không quay ngược lại nên không có chu trình).",
-        "Hoặc cắt khối hộp 3D (`ck-stone-castle-3d`), chọn ô không kề cạnh trên bảng mỏng (`m <= 10`, `hs-pick-non-adj-table`)."
+        "Cho bảng `n x m` (`n, m <= 1000`), đi từ `(1, 1)` tới `(n, m)` hoặc từ cột `1` sang cột `m`.",
+        "Chỉ được đi theo hướng **tiến** (xuống, phải, chéo xuống — không bao giờ quay ngược lại tạo chu trình)."
       ],
-      "idea": "Do không được quay ngược lại, mỗi ô `(i, j)` chỉ phụ thuộc vào 2–3 ô đứng trước nó ở hàng trên hoặc cột bên trái.\n1. **Trạng thái**: `dp[i][j]` = tổng tốt nhất khi kết thúc tại ô `(i, j)`.\n2. **Công thức**: `dp[i][j] = opt(các ô tiền nhiệm hợp lệ) + a[i][j]`.\n3. **Cẩn thận ô vật cản và số âm**: nếu không tới được ô nào đó, gán `+INF` (khi tìm min) hoặc `-INF` (khi tìm max), **tuyệt đối không dùng `-1`** vì đường đi hợp lệ có thể có tổng âm!",
+      "idea": "Do chỉ đi tiến một chiều, mọi ô tiền nhiệm đều đã được tính xong trước ô hiện tại.\n1. **Trạng thái:** `dp[i][j]` = chi phí nhỏ nhất (hoặc điểm lớn nhất / số cách) khi tới ô `(i, j)`.\n2. **Công thức:** `dp[i][j] = opt(các ô tiền nhiệm hợp lệ) + a[i][j]`.\n3. **Cảnh báo số âm:** Nếu ô không đi tới được (hoặc bị vật cản chặn hết đường), phải khởi tạo bảng bằng `INF = 4e18` (tìm min) hoặc `-INF` (tìm max), **tuyệt đối không dùng `-1`** vì đường đi hợp lệ có thể có tổng âm (`gk-treasure-grid`).",
       "steps": [
-        "Bước 1: Đọc lưới `a[1..n][1..m]` (dùng 1-based để đỡ kiểm tra biên quá nhiều, hoặc kiểm tra `i > 1`, `j > 1`).",
-        "Bước 2: Khởi tạo toàn bộ bảng `dp` bằng `+INF` (hoặc `-INF`), riêng ô xuất phát `dp[1][1] = a[1][1]` (nếu không phải vật cản).",
-        "Bước 3: Duyệt `i` từ `1..n`, `j` từ `1..m` (hoặc cột `c` từ `1..n` trước rồi hàng `r` nếu đi từ cột 1 sang cột `n`).",
-        "Bước 4: Kiểm tra điều kiện vật cản (`a[i][j] == 0`) và chỉ cộng `a[i][j]` nếu ít nhất một ô tiền nhiệm tới được (`prev < INF / 2`)."
+        "Bước 1: Nhập lưới `1-based` `a[1..n][1..m]`.",
+        "Bước 2: Khởi tạo toàn bảng `dp` kích thước `(n+1) x (m+1)` bằng `INF` (hoặc `-INF`), riêng `dp[1][1] = a[1][1]` nếu không phải vật cản.",
+        "Bước 3: Nếu đi từ `(1, 1)` tới `(n, m)` duyệt `i = 1..n`, `j = 1..m`. Nếu đi từ cột `1` sang cột `m` (`hs-max-score-table`, `gk-cylinder-ant`), bắt buộc duyệt **cột ở vòng ngoài, hàng ở vòng trong**.",
+        "Bước 4: Chỉ cộng `a[i][j]` khi `prevBest < INF / 2`."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long INF = (long long)4e18; // Dung INF lon thay vi -1 vi chi phi co the am\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, m;\n    cin >> n >> m;\n    vector<vector<long long>> a(n + 1, vector<long long>(m + 1));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            cin >> a[i][j];\n\n    // 1. Trang thai: dp[i][j] = chi phi nho nhat de di tu (1,1) toi (i,j)\n    vector<vector<long long>> dp(n + 1, vector<long long>(m + 1, INF));\n\n    // 2. Co so: o xuat phat (1,1) neu khong bi chan\n    if (a[1][1] != 0) dp[1][1] = a[1][1];\n\n    // 3. Thu tu: duyet tung hang i = 1..n, tung cot j = 1..m\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (i == 1 && j == 1) continue;\n            if (a[i][j] == 0) continue; // O vat can -> giu nguyen INF\n\n            // 4. Cong thuc: lay min tu 3 o phia truoc (tren, trai, cheo tren-trai)\n            long long best_prev = min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});\n            if (best_prev < INF / 2) {\n                dp[i][j] = best_prev + a[i][j];\n            }\n        }\n    }\n\n    // 5. Dap an tai (n, m)\n    cout << (dp[n][m] >= INF / 2 ? -1 : dp[n][m]) << '\\n';\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long INF = (long long)4e18; // Dung INF lon thay vi -1 vi chi phi co the am\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, m;\n    cin >> n >> m;\n    vector<vector<long long>> a(n + 1, vector<long long>(m + 1));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++) cin >> a[i][j];\n\n    vector<vector<long long>> dp(n + 1, vector<long long>(m + 1, INF));\n    if (a[1][1] != 0) dp[1][1] = a[1][1];\n\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (i == 1 && j == 1) continue;\n            if (a[i][j] == 0) continue; // Vat can giu nguyen INF\n\n            long long prevBest = min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});\n            if (prevBest < INF / 2) {\n                dp[i][j] = prevBest + a[i][j];\n            }\n        }\n    }\n\n    cout << (dp[n][m] >= INF / 2 ? -1 : dp[n][m]) << '\\n';\n    return 0;\n}",
       "trace": {
-        "title": "Chạy tay Grid DP tìm đường chi phí nhỏ nhất (0 là vật cản)",
+        "title": "Chạy tay Grid DP tìm chi phí nhỏ nhất (0 là vật cản)",
         "input": "Lưới 3x3: hàng1=[1, 2, 0], hàng2=[5, -9, 2], hàng3=[1, 4, 3]",
         "headers": [
-          "Ô (i,j)",
+          "Ô (i, j)",
           "a[i][j]",
           "Các ô trước (trên, trái, chéo)",
-          "best_prev",
+          "prevBest",
           "dp[i][j]"
         ],
         "rows": [
           [
-            "(1,1)",
+            "(1, 1)",
             "1",
             "Xuất phát",
             "-",
             "1"
           ],
           [
-            "(1,2)",
+            "(1, 2)",
             "2",
-            "trái=1",
+            "trái = 1",
             "1",
             "3"
           ],
           [
-            "(1,3)",
+            "(1, 3)",
             "0",
             "Vật cản",
             "-",
             "INF"
           ],
           [
-            "(2,1)",
+            "(2, 1)",
             "5",
-            "trên=1",
+            "trên = 1",
             "1",
             "6"
           ],
           [
-            "(2,2)",
+            "(2, 2)",
             "-9",
             "trên=3, trái=6, chéo=1",
             "1",
             "-8"
           ],
           [
-            "(2,3)",
+            "(2, 3)",
             "2",
             "trên=INF, trái=-8, chéo=3",
             "-8",
             "-6"
           ],
           [
-            "(3,2)",
+            "(3, 2)",
             "4",
             "trên=-8, trái=7, chéo=6",
             "-8",
             "-4"
           ],
           [
-            "(3,3)",
+            "(3, 3)",
             "3",
             "trên=-6, trái=-4, chéo=-8",
             "-8",
             "-5"
           ]
         ],
-        "note": "Chú ý ô `(3,3)` đi chéo từ `(2,2)` có `dp=-8` nên cho kết quả `-8 + 3 = -5` (âm, hợp lệ!)."
+        "note": "Kết quả tại `(3, 3)` là `-5` (âm hợp lệ); nếu dùng `-1` đánh dấu ô chưa đi tới sẽ sai hoàn toàn."
       },
       "pitfalls": [
-        "Dùng `-1` làm giá trị chưa tới được trong khi bài cho phép ô có giá trị âm (như `gk-treasure-grid`, `hs-max-score-table`).",
-        "Trong `hs-max-score-table` (đi từ cột `1` sang cột `n`), quên duyệt **cột ở vòng ngoài, hàng ở vòng trong**! Nếu duyệt hàng ngoài, cột trong sẽ dùng phải ô chưa tính.",
-        "Với robot đi cả **4 hướng** (`ck-matrix-max-reward`), KHÔNG dùng DP lưới được vì có chu trình -> phải quay về DFS/Quay lui ở Chương 3."
+        "Dùng `-1` thay cho `INF` trong bài có ô giá trị âm (`gk-treasure-grid`, `hs-max-score-table`).",
+        "Quên đặt vòng lặp cột ở bên ngoài trong `hs-max-score-table` và `gk-cylinder-ant`.",
+        "Nhầm bài robot đi cả 4 hướng (`ck-matrix-max-reward`) sang Grid DP (phải dùng Quay lui DFS).",
+        "Lưu ý bài `hs-largest-black-subrect` dùng kỹ thuật độ cao cột kết hợp Monotonic Stack."
       ],
       "problems": [
+        "gk-grid-paths-obstacles",
         "gk-treasure-grid",
         "hs-max-score-table",
-        "ck-stone-castle-3d",
-        "hs-pick-non-adj-table",
-        "hs-largest-black-subrect",
-        "hs-warehouse",
-        "hs-drone-pickup",
         "gk-cylinder-ant",
-        "gk-grid-paths-obstacles"
+        "hs-largest-black-subrect"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "1. Đặc trưng nhận diện"
+        },
+        {
+          "type": "prose",
+          "text": "Cho bảng lưới kích thước n × m (n, m ≤ 1000). Yêu cầu đếm số đường đi hoặc tìm đường đi tổng chi phí nhỏ nhất / tổng điểm lớn nhất khi di chuyển theo hướng **tiến một chiều** (từ trên xuống dưới và từ trái sang phải, hoặc từ cột 1 sang cột n). Tuyệt đối không được đi lùi nên không tạo chu trình."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "2. Quy trình 6 bước và 3 lưu ý tránh mất điểm"
+        },
+        {
+          "type": "prose",
+          "text": "Xét bài toán **Tìm đường đến kho báu (`gk-treasure-grid`, Giữa kỳ 2023.1)**: đi từ `(1, 1)` đến `(n, m)`, tại `(i, j)` có chi phí `a[i][j]` (có thể **âm**, riêng `0` là vật cản), mỗi bước chỉ được đi sang phải `(i, j + 1)`, xuống dưới `(i + 1, j)` hoặc chéo xuống phải `(i + 1, j + 1)`."
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Trạng thái:** `dp[i][j]` = tổng chi phí nhỏ nhất của một đường đi hợp lệ từ `(1, 1)` tới ô `(i, j)`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Công thức chuyển:** Để bước tới ô `(i, j)` không phải vật cản (`a[i][j] != 0`), bước ngay trước đó chỉ có thể ở một trong 3 ô: trên `(i - 1, j)`, trái `(i, j - 1)`, hoặc chéo trên-trái `(i - 1, j - 1)`. Đặt `prevBest = min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]})`. Nếu `prevBest < INF / 2` (tức ít nhất một trong 3 ô trước đi tới được) thì: `dp[i][j] = prevBest + a[i][j]`",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Trạng thái cơ sở:** Khởi tạo toàn bộ bảng `dp` kích thước `(n + 1) x (m + 1)` bằng `INF = 4e18` (hàng `0` và cột `0` giữ nguyên `INF` làm viền chắn tự nhiên). Riêng `if (a[1][1] != 0) dp[1][1] = a[1][1];`. *Cái bẫy số 1:* Tuyệt đối **không dùng `-1`** để đánh dấu ô chưa tới được khi bài toán cho phép giá trị `a[i][j]` âm! Vì một đường đi hợp lệ hoàn toàn có thể có tổng âm (ví dụ `-31`), nếu kiểm tra `!= -1` sẽ nhầm lẫn chết người.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Thứ tự tính:** Duyệt `i` từ `1..n` bên ngoài, `j` từ `1..m` bên trong. *Cái bẫy số 2:* Với bài toán **đi từ cột 1 sang cột `m`** (`hs-max-score-table`, `gk-cylinder-ant`: từ `(r, c)` đi sang `(r-1, c+1), (r, c+1), (r+1, c+1)`), ô cột `c` phụ thuộc vào các ô ở **cả hàng trên lẫn hàng dưới** của cột `c - 1`! Do đó **bắt buộc phải đặt vòng lặp cột `c` ở ngoài (`2..m`) và vòng lặp hàng `r` ở trong (`1..n`)**.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Kết quả:** Kiểm tra nếu `dp[n][m] >= INF / 2` thì in `-1` (bị chặn hết đường), ngược lại in `dp[n][m]`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Độ phức tạp:** Thời gian `O(n · m)`, Bộ nhớ `O(n · m)` (hoặc `O(m)` nếu chỉ giữ 2 hàng/cột).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long INF = (long long)4e18; // Gia tri vo cung du lon cho kieu long long\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, m;\n    cin >> n >> m;\n    vector<vector<long long>> a(n + 1, vector<long long>(m + 1));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            cin >> a[i][j];\n\n    // Khoi tao bang dp bang INF (bao gom ca hang 0 va cot 0 lam vien an toan)\n    vector<vector<long long>> dp(n + 1, vector<long long>(m + 1, INF));\n\n    if (a[1][1] != 0) dp[1][1] = a[1][1]; // Co so tai o xuat phat\n\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (i == 1 && j == 1) continue; // Bo qua o xuat phat da gan co so\n            if (a[i][j] == 0) continue;     // O vat can giu nguyen INF\n\n            long long prevBest = min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});\n            if (prevBest < INF / 2) {       // Chi cong neu co duong di hop le toi duoc o truoc\n                dp[i][j] = prevBest + a[i][j];\n            }\n        }\n    }\n\n    if (dp[n][m] >= INF / 2) cout << -1 << '\\n';\n    else cout << dp[n][m] << '\\n';\n    return 0;\n}"
+        }
       ]
     },
     {
       "id": "dp-state",
-      "name": "Dạng 5: QHĐ theo trạng thái (Mua bán chứng khoán tối đa K lần)",
+      "name": "Nhóm 6: DP Máy trạng thái, DP Trên đoạn & Mở rộng Cuối kỳ (Stock K, LPS, Bitmask)",
       "when": [
-        "Bài toán diễn ra theo từng ngày `i = 1..n`.",
-        "Tại mỗi ngày bạn ở một trong số ít **trạng thái rời rạc** (ví dụ: *đang cầm cổ phiếu* vs *đang cầm tiền mặt*), kèm bộ đếm số lần giao dịch `t <= k`."
+        "(Máy trạng thái) Đầu tư chứng khoán tối đa `K` lần giao dịch (`ck-stock-k-transactions`).",
+        "(DP Trên đoạn - Chủ yếu Cuối kỳ) Xâu con đối xứng dài nhất (`ck-longest-palindrome-subseq`), cắt khối đá 3D (`ck-stone-castle-3d`), chia đoạn cân bằng (`ck-equal-freq-binning`).",
+        "(Mở rộng Cuối kỳ - Không thi Giữa kỳ) Chọn ô không kề trên bảng mỏng (`hs-pick-non-adj-table`), Bitmask TSP (`lec10`)."
       ],
-      "idea": "Thay vì chỉ dùng 1 mảng `dp[i]`, ta tách thành 2 mảng theo trạng thái kết thúc ngày hiện tại sau tối đa `t` giao dịch:\n- `hold[t]`: tiền tối đa khi **đang giữ 1 cổ phiếu** (có thể giữ từ hôm qua, hoặc hôm nay mới mua từ `cash[t - 1] - price`).\n- `cash[t]`: tiền tối đa khi **không giữ cổ phiếu** (có thể giữ tiền từ hôm qua, hoặc hôm nay bán ra `hold[t] + price`).\n\nMẹo giảm `O(n * k)` thành `O(n)`: nếu `2 * k >= n` thì số lần giao dịch không bị giới hạn nữa -> cứ thấy `p[i] > p[i-1]` là cộng lãi luôn!",
+      "idea": "Nhóm tổng hợp các mô hình DP phát triển (rất hay gặp ở Câu 4–5 Cuối kỳ):\n1. **DP Máy trạng thái (`ck-stock-k-transactions`):** Giữ hai mảng `hold[t]` (đang cầm cổ phiếu, khởi tạo `-4e18`) và `cash[t]` (đang cầm tiền mặt, khởi tạo `0`). Mẹo tối ưu: nếu `2 * k >= n`, giao dịch thoải mái bằng cách cộng mọi chênh lệch dương.\n2. **DP Trên đoạn (`dp[l][r]`):** Trạng thái mô tả kết quả tối ưu trên đoạn `[l..r]`. Luôn duyệt theo **độ dài đoạn `len` tăng dần** từ `2..n` để mọi đoạn con ngắn hơn (`[l+1..r-1]`, `[l+1..r]`, `[l..r-1]`) đều đã tính xong.\n3. **Bitmask DP (chỉ Cuối kỳ):** Dùng `mask` `m` bit để biểu diễn tập con các hàng/đỉnh đã chọn hoặc đã thăm.",
       "steps": [
-        "Bước 1: Xử lý ngay trường hợp đặc biệt `k <= 0` hoặc `n <= 1` (in `0`), và `2 * k >= n` (cộng mọi đoạn tăng).",
-        "Bước 2: Khởi tạo `cash[0..k] = 0`, `hold[0..k] = -4e18` (âm vô cực vì chưa mua được cổ phiếu nào).",
-        "Bước 3: Duyệt từng ngày `price`: cập nhật `hold[t]` và `cash[t]` cho `t = 1..k`.",
-        "Bước 4: Đáp án là `cash[k]`."
+        "Bước 1 (Stock K): Kiểm tra ngay `k <= 0 || n <= 1` và nhánh `2 * k >= n` để đạt `O(n)`.",
+        "Bước 2 (Stock K): Khởi tạo `hold[] = -4e18`, cập nhật `hold[t]` rồi `cash[t]` qua từng ngày.",
+        "Bước 3 (DP Đoạn `ck-longest-palindrome-subseq`): Đặt `dp[i][i] = 1`, duyệt `len = 2..n`: nếu `s[l] == s[r]` thì `dp[l+1][r-1] + 2`, ngược lại `max(dp[l+1][r], dp[l][r-1])`."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, k;\n    cin >> n >> k;\n    vector<long long> p(n);\n    for (int i = 0; i < n; i++) cin >> p[i];\n\n    if (k <= 0 || n <= 1) { cout << 0 << '\\n'; return 0; }\n\n    // Meo vang: 1 giao dich can it nhat 2 ngay -> neu 2*k >= n thi mua ban thoai mai\n    if (2 * k >= n) {\n        long long ans = 0;\n        for (int i = 1; i < n; i++)\n            if (p[i] > p[i - 1]) ans += p[i] - p[i - 1];\n        cout << ans << '\\n';\n        return 0;\n    }\n\n    // 1. Trang thai: cash[t] = tien mat toi da sau toi da t giao dich;\n    //                hold[t] = tien toi da khi dang giu co phieu o giao dich thu t\n    vector<long long> cash(k + 1, 0), hold(k + 1, -(long long)4e18);\n\n    for (long long price : p) {\n        for (int t = 1; t <= k; t++) {\n            hold[t] = max(hold[t], cash[t - 1] - price); // Giu nguyen hoac mua vao\n            cash[t] = max(cash[t], hold[t] + price);     // Giu tien hoac ban ra\n        }\n    }\n    cout << cash[k] << '\\n';\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    // Mau 1: DP tren doan (ck-longest-palindrome-subseq - Cuoi ky 2022.2 & 2025.1)\n    string s;\n    cin >> s;\n    int n = (int)s.size();\n    s = \" \" + s; // Chuyen sang chi so 1..n\n\n    // dp[l][r]: do dai xau con doi xung dai nhat trong doan s[l..r]\n    vector<vector<int>> dp(n + 2, vector<int>(n + 2, 0));\n    for (int i = 1; i <= n; i++) dp[i][i] = 1;\n\n    // Bat buoc duyet do dai doan len tang dan tu 2 den n\n    for (int len = 2; len <= n; len++) {\n        for (int l = 1; l + len - 1 <= n; l++) {\n            int r = l + len - 1;\n            if (s[l] == s[r]) {\n                dp[l][r] = dp[l + 1][r - 1] + 2;\n            } else {\n                dp[l][r] = max(dp[l + 1][r], dp[l][r - 1]);\n            }\n        }\n    }\n    cout << dp[1][n] << '\\n';\n    return 0;\n}",
       "trace": {
-        "title": "Chạy tay Stock K với k = 2 giao dịch",
-        "input": "p = [10, 22, 5, 75, 65, 80], k = 2",
+        "title": "Chạy tay Stock K với k = 2 giao dịch (p = [10, 22, 5, 75, 65, 80])",
+        "input": "n = 6, k = 2, p = [10, 22, 5, 75, 65, 80]",
         "headers": [
           "Ngày (giá)",
           "hold[1]",
@@ -431,56 +1212,1017 @@
         ],
         "rows": [
           [
-            "Ngày 0 (10)",
+            "Ngày 1 (10)",
             "-10",
             "0",
             "-10",
             "0"
           ],
           [
-            "Ngày 1 (22)",
+            "Ngày 2 (22)",
             "-10",
             "12",
             "-10",
             "12"
           ],
           [
-            "Ngày 2 (5)",
+            "Ngày 3 (5)",
             "-5",
             "12",
-            "7 (=12-5)",
+            "7 (= 12 - 5)",
             "12"
           ],
           [
-            "Ngày 3 (75)",
+            "Ngày 4 (75)",
             "-5",
             "70",
             "7",
-            "82 (=7+75)"
+            "82 (= 7 + 75)"
           ],
           [
-            "Ngày 4 (65)",
+            "Ngày 5 (65)",
             "-5",
             "70",
             "7",
             "82"
           ],
           [
-            "Ngày 5 (80)",
+            "Ngày 6 (80)",
             "-5",
             "75",
             "7",
-            "87 (=7+80)"
+            "87 (= 7 + 80)"
           ]
         ],
-        "note": "Kết quả `cash[2] = 87`: mua 10 bán 22 (+12), rồi mua 5 bán 80 (+75) -> tổng lãi `87`."
+        "note": "Kết quả `cash[2] = 87`: mua `10` bán `22` (`+12`), rồi mua `5` bán `80` (`+75`)."
       },
       "pitfalls": [
-        "Quên nhánh tối ưu `2 * k >= n`, dẫn đến chạy `10^5 * 1000` vòng lặp có thể sát/vượt Time Limit.",
-        "Khởi tạo `hold[] = 0` thay vì `-INF` sẽ làm sai hoàn toàn khi ngày đầu bán khống."
+        "Quên nhánh tối ưu `2 * k >= n` trong `ck-stock-k-transactions`, hoặc khởi tạo `hold[] = 0` thay vì `-4e18`.",
+        "Trong DP trên đoạn `dp[l][r]`, duyệt `l` tăng dần từ `1..n` khiến khi tính `dp[l][r]` thì `dp[l + 1][r]` chưa được tính!"
       ],
       "problems": [
-        "ck-stock-k-transactions"
+        "ck-longest-palindrome-subseq",
+        "ck-stock-k-transactions",
+        "ck-equal-freq-binning",
+        "ck-stone-castle-3d",
+        "hs-pick-non-adj-table"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "6A. DP Máy trạng thái (State Machine DP) — `ck-stock-k-transactions` (Cuối kỳ 2024.1)"
+        },
+        {
+          "type": "prose",
+          "text": "*Bài toán:* Cho giá cổ phiếu trong n ngày `p_1, ..., p_n` (`n ≤ 10^5`) và số lần giao dịch tối đa k (0 ≤ k ≤ 1000). Không được giữ nhiều cổ phiếu cùng lúc. Tìm lợi nhuận tối đa."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Trạng thái:** Tại mỗi ngày, ta tách thành hai trạng thái rõ rệt sau tối đa t lần mua-bán (1 ≤ t ≤ k):",
+              "subitems": [
+                "`hold[t]`: số tiền lớn nhất khi kết thúc ngày đang **nắm giữ 1 cổ phiếu** thuộc lần giao dịch thứ t.",
+                "`cash[t]`: số tiền lớn nhất khi kết thúc ngày **không giữ cổ phiếu** sau tối đa t giao dịch."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Công thức chuyển (khi duyệt qua giá `p[i]` của ngày `i`):**",
+              "subitems": [
+                "Để có trạng thái `hold[t]`: hoặc giữ tiếp cổ phiếu từ hôm qua (`hold[t]`), hoặc hôm nay bỏ tiền ra mua mới từ trạng thái tiền mặt sau t - 1 giao dịch (`cash[t - 1] - p[i]`).",
+                "Để có trạng thái `cash[t]`: hoặc giữ nguyên tiền từ hôm qua (`cash[t]`), hoặc hôm nay bán cổ phiếu đang giữ (`hold[t] + p[i]`)."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Cơ sở:** `cash[0..k] = 0`, `hold[0..k] = -4e18` (âm vô cực vì ban đầu chưa sở hữu cổ phiếu nào; nếu khởi tạo bằng `0` sẽ cho phép \"bán khống\" lấy tiền lãi ở ngày đầu tiên).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Tối ưu đặc biệt:** Một giao dịch mua–bán cần ít nhất 2 ngày. Nếu 2k ≥ n, giới hạn k giao dịch không còn tác dụng; khi đó chỉ cần cộng mọi khoảng tăng `p[i] - p[i - 1] > 0` trong `O(n)`, giúp tránh chạy `10^5 × 1000` vòng lặp.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, k;\n    cin >> n >> k;\n    vector<long long> p(n + 1);\n    for (int i = 1; i <= n; i++) cin >> p[i];\n\n    if (k <= 0 || n <= 1) { cout << 0 << '\\n'; return 0; }\n    if (2 * k >= n) {\n        long long ans = 0;\n        for (int i = 2; i <= n; i++)\n            if (p[i] > p[i - 1]) ans += p[i] - p[i - 1];\n        cout << ans << '\\n';\n        return 0;\n    }\n\n    const long long NEG_INF = -(long long)4e18;\n    vector<long long> cash(k + 1, 0), hold(k + 1, NEG_INF);\n\n    for (int i = 1; i <= n; i++) {\n        for (int t = 1; t <= k; t++) {\n            hold[t] = max(hold[t], cash[t - 1] - p[i]); // Giu hoac mua vao\n            cash[t] = max(cash[t], hold[t] + p[i]);     // Giu tien hoac ban ra\n        }\n    }\n\n    cout << cash[k] << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "6B. DP trên đoạn `dp[l][r]` (Interval DP) — `ck-longest-palindrome-subseq` (Cuối kỳ 2022.2 & 2025.1)"
+        },
+        {
+          "type": "prose",
+          "text": "*Bài toán:* Cho xâu S độ dài n ≤ 1000. Tìm độ dài xâu con đối xứng (không cần liên tiếp) dài nhất của S."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Trạng thái:** `dp[l][r]` = độ dài xâu con đối xứng dài nhất nằm hoàn toàn trong đoạn chỉ số `[l..r]` của S (1 ≤ l ≤ r ≤ n).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Công thức chuyển:** Xét hai đầu mút `S[l]` và `S[r]` (l < r): `dp[l][r] = dp[l + 1][r - 1] + 2` *(Khi đoạn chỉ có 2 ký tự `r = l + 1`, `dp[l+1][r-1] = dp[l+1][l] = 0`, công thức vẫn đúng bằng `0 + 2 = 2` nếu khởi tạo mảng toàn `0`!)* `dp[l][r] = max(dp[l + 1][r], dp[l][r - 1])`",
+              "subitems": [
+                "Nếu `S[l] == S[r]`: hai ký tự ở hai đầu khớp nhau, ta gộp chúng bọc bên ngoài xâu đối xứng dài nhất bên trong đoạn `[l+1..r-1]`:",
+                "Nếu `S[l] != S[r]`: không thể dùng đồng thời cả hai đầu mút, nên bỏ đầu trái hoặc bỏ đầu phải:"
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Cơ sở:** `dp[i][i] = 1` với mọi `i = 1..n`; các ô có l > r bằng `0`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Thứ tự tính (bắt buộc chú ý):** Do `dp[l][r]` phụ thuộc vào hàng dưới (`l + 1`) và cột trái (`r - 1`), không thể duyệt `l` tăng dần từ `1..n`! Có 2 thứ tự đúng:",
+              "subitems": [
+                "Cách 1: Duyệt `l` **giảm dần** từ `n` về `1`, `r` **tăng dần** từ `l + 1` đến `n`.",
+                "Cách 2 (chuẩn tổng quát cho mọi bài DP trên đoạn): Duyệt theo **độ dài đoạn `len` tăng dần** từ `2` đến `n`, sau đó duyệt đầu trái `l` từ `1` đến `n - len + 1` và đặt `r = l + len - 1`."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Kết quả:** `dp[1][n]`. Độ phức tạp: `O(n^2)` thời gian và bộ nhớ.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    string s;\n    cin >> s;\n    int n = (int)s.size();\n    s = \" \" + s; // Chuyen xau thanh chi so 1..n\n\n    vector<vector<int>> dp(n + 2, vector<int>(n + 2, 0));\n    for (int i = 1; i <= n; i++) dp[i][i] = 1; // Doan do dai 1 luon doi xung\n\n    // Duyet theo do dai doan len tang dan tu 2 den n\n    for (int len = 2; len <= n; len++) {\n        for (int l = 1; l + len - 1 <= n; l++) {\n            int r = l + len - 1;\n            if (s[l] == s[r]) {\n                dp[l][r] = dp[l + 1][r - 1] + 2;\n            } else {\n                dp[l][r] = max(dp[l + 1][r], dp[l][r - 1]);\n            }\n        }\n    }\n\n    cout << dp[1][n] << '\\n';\n    return 0;\n}"
+        }
+      ]
+    }
+  ],
+  "pre_sections": [
+    {
+      "id": "dp-overview",
+      "title": "A. Tổng quan & Phân tầng 6 nhóm Quy hoạch động",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "**Quy hoạch động (Dynamic Programming — gọi tắt là DP hoặc QHĐ)** là phương pháp giải các bài toán tối ưu (tìm giá trị lớn nhất, nhỏ nhất) hoặc bài toán đếm số cách bằng cách chia bài toán ban đầu thành các **bài toán con có kích thước nhỏ hơn**, giải từng bài toán con đó **đúng một lần duy nhất**, rồi lưu kết quả vào bộ nhớ (mảng hoặc bảng) để dùng lại khi giải các bài toán lớn hơn."
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Điều kiện áp dụng và vị trí trong lập trình thi đấu TTUD"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Nếu Quay lui thích hợp khi n ≤ 20 (vì thử mọi tổ hợp không lưu kết quả trung gian), thì Quy hoạch động phát huy sức mạnh khi **n từ vài chục đến `10^6`** (n ≤ 1000, n ≤ 5000 cho DP 2 chiều, `n ≤ 10^5 ... 10^6` cho DP 1 chiều).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Trong đề thi **Thuật toán ứng dụng (TTUD)**, Quy hoạch động **chắc chắn xuất hiện ở Câu 4** (2,0 điểm) trong cả đề Giữa kỳ và đề Cuối kỳ, và thường xuất hiện dưới dạng nâng cao (DP trên đoạn, Bitmask DP, DP trên cây) ở **Câu 5 Cuối kỳ**.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Phân tầng mức độ ưu tiên 6 nhóm DP + Mở rộng Cuối kỳ"
+        },
+        {
+          "type": "prose",
+          "text": "Sai lầm phổ biến nhất khi học Quy hoạch động (Dynamic Programming — DP) là học thuộc lòng công thức theo tên bài tập (\"bài cầu thang\", \"bài cái túi\", \"bài chứng khoán\"). Khi đề thi đổi bối cảnh (ví dụ từ \"leo cầu thang\" thành \"trực y tá\" hoặc \"lát gạch Domino\", từ \"cái túi\" thành \"cắt thanh kim loại\"), người học thuộc tên bài sẽ không nhận ra cấu trúc quen thuộc."
+        },
+        {
+          "type": "prose",
+          "text": "Trong tài liệu này, mọi bài Quy hoạch động được phân loại dựa trên **hai yếu tố bản chất**:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Ý nghĩa của trạng thái `dp[...]`** (đang mô tả một tiền tố, một tập con đồ vật với ngân sách, một dãy con kết thúc tại phần tử i, hai tiền tố của hai dãy, một tọa độ trên lưới, một đoạn `[l..r]`, hay một tập hợp bitmask/cây).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Cấu trúc đồ thị phụ thuộc giữa các trạng thái** (mỗi trạng thái phụ thuộc vào những trạng thái nào trước đó và thứ tự tính toán nào đảm bảo không dùng dữ liệu chưa tính).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "Theo nguyên tắc đó, toàn bộ các bài Quy hoạch động trong chương trình TTUD được chia thành **6 nhóm cốt lõi** và **1 nhóm mở rộng cho Cuối kỳ**:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Nhóm",
+            "Bản chất trạng thái DP",
+            "Mức độ ưu tiên",
+            "Phạm vi thi"
+          ],
+          "rows": [
+            [
+              "**Nhóm 1: DP Tuyến tính 1 chiều (Tiền tố & Trạng thái tại bước `i`)**",
+              "`dp[i]` (hoặc `dp[i][state]`) mô tả đáp án trên tiền tố 1..i với tập bước chuyển cố định lân cận i-1, i-2, ...",
+              "**[BẮT BUỘC]**",
+              "Giữa kỳ & Cuối kỳ"
+            ],
+            [
+              "**Nhóm 2: DP Chọn / Không chọn, Ba lô (Knapsack) & Đổi tiền**",
+              "`dp[i][w]` (thu gọn `dp[w]`): xét i đối tượng đầu với tổng trọng lượng/ngân sách/tổng mục tiêu w",
+              "**[BẮT BUỘC]**",
+              "Giữa kỳ & Cuối kỳ"
+            ],
+            [
+              "**Nhóm 3: DP Dãy con phụ thuộc tiền nhiệm (LIS & Biến thể)**",
+              "`dp[i]` là dãy con tốt nhất **kết thúc bắt buộc tại i**, tìm tiền nhiệm j < i thỏa điều kiện trên dãy",
+              "**[BẮT BUỘC]**",
+              "Giữa kỳ & Cuối kỳ"
+            ],
+            [
+              "**Nhóm 4: DP trên Hai dãy / Hai xâu (`dp[i][j]`)**",
+              "`dp[i][j]` mô tả đáp án trên i phần tử đầu của A và j phần tử đầu của B",
+              "**[NÊN NẮM]**",
+              "Chủ yếu Cuối kỳ"
+            ],
+            [
+              "**Nhóm 5: DP trên Lưới 2 chiều một hướng đi (Grid DAG DP)**",
+              "`dp[i][j]` là tổng/số cách tốt nhất khi đi tới ô `(i, j)` theo các hướng tiến không tạo chu trình",
+              "**[BẮT BUỘC]**",
+              "Giữa kỳ & Cuối kỳ"
+            ],
+            [
+              "**Nhóm 6: DP Máy trạng thái & DP Trên đoạn / Chia đoạn**",
+              "(6A) Nhiều trạng thái rời rạc mỗi ngày (`cash/hold`); (6B) `dp[l][r]` trên đoạn con liên tiếp `[l..r]` hoặc chia K đoạn",
+              "**[NÊN NẮM / NÂNG CAO]**",
+              "Trọng tâm Cuối kỳ"
+            ],
+            [
+              "**Nhóm 7 (Mở rộng Cuối kỳ): Bitmask DP & Tree DP**",
+              "`dp[mask][u]` với n ≤ 20 hoặc `dp[u]` tính từ cây con qua DFS",
+              "**[NÂNG CAO — CHỈ CUỐI KỲ]**",
+              "**Tuyệt đối không thi Giữa kỳ**"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "info",
+          "text": "**Lưu ý phân biệt khi gặp các biến thể kết hợp:**\n- Các bài `hs-warehouse` và `hs-drone-pickup` thực chất là sự kết hợp giữa **Nhóm 3** (bước chuyển j < i trong khoảng `[i-D, i-1]` hoặc `[i+1, i+a_i]`) và **Nhóm 2** (thêm chiều ngân sách thời gian T hoặc số chặng K).\n- Bài `ck-longest-palindrome-subseq` (Xâu con đối xứng dài nhất) thuộc **Nhóm 6B (DP trên đoạn `dp[l][r]`)** (hoặc quy về Nhóm 4 bằng cách lấy LCS của S và xâu đảo ngược `S^(rev)`).\n- Bài `ck-stock-k-transactions` thuộc **Nhóm 6A (DP Máy trạng thái)** chứ không phải Ba lô (`dp-knapsack`).\n- Bài `ck-stone-castle-3d` thuộc **Nhóm 6B (DP trên kích thước/đoạn đa chiều)** chứ không phải DP đường đi trên lưới (`dp-grid`).\n- Bài `hs-largest-black-subrect` (tìm hình chữ nhật toàn 1 lớn nhất) dùng mảng độ cao cột + Ngăn xếp đơn điệu (Monotonic Stack), không phải DP lưới chuẩn."
+        }
+      ]
+    },
+    {
+      "id": "dp-foundations",
+      "title": "B. Cơ sở lý thuyết: Hai tính chất DP · Top-Down vs Bottom-Up · Quy trình 6 bước",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "1. Hai tính chất bắt buộc để áp dụng Quy hoạch động"
+        },
+        {
+          "type": "prose",
+          "text": "Không phải bài toán nào cũng giải được bằng Quy hoạch động. Một bài toán giải được bằng DP khi có đồng thời hai tính chất sau:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Bài toán con gối nhau (Overlapping Subproblems):** Khi ta giải bài toán bằng đệ quy thông thường, cùng một bài toán con bị gọi lặp đi lặp lại rất nhiều lần. *Ví dụ:* Xét công thức tính số Fibonacci `F(n) = F(n - 1) + F(n - 2)` với `F(1) = F(2) = 1`. Nếu viết đệ quy thuần túy không lưu kết quả, để tính `F(5)` ta phải tính `F(4)` và `F(3)`; trong `F(4)` lại gọi lại `F(3)` và `F(2)`... Số lần gọi hàm tăng theo cấp số mũ `O(1.618^n)`. Nhưng thực tế chỉ có n giá trị phân biệt `F(1), F(2), ..., F(n)`. Nếu lưu kết quả của mỗi `F(k)` ngay lần tính đầu tiên, mỗi giá trị chỉ tính đúng 1 lần và tổng thời gian giảm từ `O(1.618^n)` xuống `O(n)`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Cấu trúc con tối ưu (Optimal Substructure):** Lời giải tối ưu của bài toán lớn được xây dựng trực tiếp từ lời giải tối ưu của các bài toán con nhỏ hơn, **không phụ thuộc vào việc ta đã đi theo con đường cụ thể nào để đạt được bài toán con đó** (tính chất không phụ thuộc quá khứ — tính chất Markov). *Ví dụ phản chứng:* Trong bài toán robot đi cả 4 hướng trên lưới không được lặp ô (`ck-matrix-max-reward`), tổng điểm tốt nhất tới ô `(i, j)` phụ thuộc vào *tập tất cả các ô đã đi qua trước đó* (vì không được đi lại ô cũ). Do không thể tóm gọn lịch sử đó chỉ bằng tọa độ `(i, j)`, bài toán đi 4 hướng không có cấu trúc con tối ưu trên bảng `(i, j)` và không giải được bằng DP lưới. Ngược lại, nếu chỉ được đi tiến (phải, xuống, chéo xuống), mọi ô đã qua đều nằm phía trên-trái nên không bao giờ quay lại; khi đó chỉ cần biết tọa độ `(i, j)` là đủ để tiếp tục ⇒ có cấu trúc con tối ưu ⇒ giải được bằng DP lưới.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "2. Hai cách triển khai: Top-Down (Đệ quy có nhớ) và Bottom-Up (Lập bảng)"
+        },
+        {
+          "type": "prose",
+          "text": "Bài giảng `lec8` của môn học trình bày hai hướng triển khai tương đương nhau về mặt toán học:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Hướng Top-Down (Đệ quy có nhớ — Memoized Recursion):**",
+              "subitems": [
+                "Xuất phát từ bài toán lớn nhất cần tìm (ví dụ `solve(n)`). Nếu trạng thái đã được tính và lưu trong mảng nhớ `mem[]` (khác `-1`) thì trả về ngay; ngược lại thì gọi đệ quy tính các bài toán con nhỏ hơn rồi lưu vào `mem[]`.",
+                "*Ưu điểm:* Tự nhiên, bám sát tư duy đệ quy, chỉ tính những trạng thái thực sự cần thiết.",
+                "*Nhược điểm:* Chậm hơn một chút do chi phí gọi hàm đệ quy, có thể bị tràn ngăn xếp (Stack Overflow) khi `n = 10^5 ... 10^6`, và khó tối ưu bộ nhớ bằng mảng lăn."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Hướng Bottom-Up (Lập bảng — Tabulation):**",
+              "subitems": [
+                "Điền sẵn các trạng thái cơ sở nhỏ nhất (`dp[0]`, `dp[1]`), rồi dùng vòng lặp `for` tính tuần tự các trạng thái lớn dần cho tới đích `dp[n]`.",
+                "*Ưu điểm:* Tốc độ nhanh hơn, không bao giờ tràn ngăn xếp đệ quy khi `n = 10^6`, và dễ dàng nén bộ nhớ từ 2 chiều xuống 1 chiều.",
+                "**Lời khuyên thực chiến:** Khi gặp một bài DP mới khó nghĩ vòng lặp, bạn có thể viết nháp công thức dưới dạng hàm đệ quy Top-Down `f(i, ...)` để kiểm tra logic; sau khi thấy đúng, chuyển nó thành vòng lặp Bottom-Up để nộp bài an toàn về thời gian và bộ nhớ."
+              ],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Minh họa Top-Down (Đệ quy có nhớ) — Fibonacci",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long memo[100];\n\nlong long fibTopDown(int n) {\n    if (n <= 1) return 1;\n    if (memo[n] != -1) return memo[n]; // Da tinh -> tra ve ngay\n    return memo[n] = fibTopDown(n - 1) + fibTopDown(n - 2);\n}\n\nint main() {\n    int n = 10;\n    fill(memo, memo + n + 1, -1);\n    cout << fibTopDown(n) << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Minh họa Bottom-Up (Lập bảng DP) — Fibonacci",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 10;\n    vector<long long> dp(n + 1, 0);\n    dp[0] = dp[1] = 1;                  // Trang thai co so\n    for (int i = 2; i <= n; ++i) {      // Tinh tu nho den lon\n        dp[i] = dp[i - 1] + dp[i - 2];\n    }\n    cout << dp[n] << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "C. QUY TRÌNH TƯ DUY 6 BƯỚC CHO MỌI BÀI QUY HOẠCH ĐỘNG"
+        },
+        {
+          "type": "prose",
+          "text": "Mỗi khi giải một bài Quy hoạch động, tuyệt đối không viết code trước khi viết rõ ra giấy 6 bước sau:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Bước 1 — Xác định trạng thái DP:** Viết thành một câu tiếng Việt rõ ràng mảng `dp[i]` (hoặc `dp[i][j]`) đại diện cho đại lượng gì, ứng với bài toán con trên phạm vi chỉ số nào. Phải kiểm tra xem trạng thái đã đủ thông tin để chuyển tiếp mà không phụ thuộc đường đi trước đó hay chưa.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 2 — Xác định công thức chuyển trạng thái (Truy hồi):** Xét quyết định ở bước cuối cùng của trạng thái đang tính (ví dụ tại phần tử `a[i]`, chọn hay không chọn; tại ô `(i, j)`, vừa bước tới từ ô nào). Liệt kê **đầy đủ và không trùng lặp** mọi trường hợp tiền nhiệm, sau đó gộp bằng `max`, `min` (bài tối ưu) hoặc cộng tổng `+` (bài đếm cách).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 3 — Xác định trạng thái cơ sở (Base Cases):** Những trạng thái nhỏ nhất nào không thể áp dụng công thức truy hồi (hoặc biết ngay kết quả bằng định nghĩa), ví dụ `dp[0]`, `dp[1]`, hàng đầu, cột đầu? Khởi tạo các trạng thái không thể đạt tới bằng `INF` (khi tìm Min), `-INF` (khi tìm Max), hoặc `0` (khi đếm cách).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 4 — Xác định thứ tự tính toán:** Muốn tính `dp[i]` từ `dp[i-1]` thì vòng lặp `i` phải chạy tăng dần; muốn tính `dp[w]` từ `dp[w - cost]` ở hàng trước (khi nén mảng 2D thành 1D ở 0/1 Knapsack) thì `w` phải chạy giảm dần. Nguyên tắc duy nhất: **tất cả các trạng thái đứng ở vế phải công thức phải đã được tính xong trước khi tính vế trái**.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 5 — Xác định vị trí kết quả và Truy vết (nếu cần):** Kết quả cuối cùng nằm ở `dp[n]`, `dp[n][W]`, hay `max(dp[1..n])` (như bài LIS)? Nếu đề yêu cầu in ra phương án chọn (ví dụ in các đồng xu hoặc dãy con), đi ngược từ trạng thái đích về trạng thái cơ sở bằng cách kiểm tra xem trạng thái đích đã nhận giá trị từ nhánh chuyển nào.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 6 — Phân tích độ phức tạp và tối ưu bộ nhớ:** Tính `Tổng thời gian = (Số trạng thái) × (Chi phí chuyển mỗi trạng thái)` để so với giới hạn `10^7 ... 10^8` phép tính; kiểm tra dung lượng mảng `dp` so với giới hạn RAM (thường 256 MB, tức tối đa khoảng `6 × 10^7` phần tử `int` hoặc `3 × 10^7` phần tử `long long`).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dp-pairs",
+      "title": "C. Phân biệt 5 cặp dạng DP dễ nhầm & Khung nhận diện 60 giây",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "2. Bản đồ phân biệt 5 cặp dạng có công thức gần giống nhau"
+        },
+        {
+          "type": "prose",
+          "text": "Phần lớn lỗi sai trong phòng thi không đến từ việc quên cú pháp C++, mà đến từ việc **áp dụng nhầm công thức của dạng này sang dạng kia**. Bảng dưới đây phân tách rạch ròi 5 cặp dễ gây nhầm lẫn nhất:"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Cặp 1: Ba lô 0/1 (0/1 Knapsack) và Ba lô không giới hạn (Unbounded Knapsack)"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tiêu chí so sánh",
+            "Ba lô 0/1 (Mỗi món chọn tối đa 1 lần)",
+            "Ba lô không giới hạn (Mỗi món chọn tùy ý)"
+          ],
+          "rows": [
+            [
+              "**Công thức 2 chiều chuẩn**",
+              "`dp[i][w] = max(dp[i-1][w], dp[i-1][w - cost[i]] + val[i])` (lấy hàng `i-1`)",
+              "`dp[i][w] = max(dp[i-1][w], dp[i][w - cost[i]] + val[i])` (lấy chính hàng `i`)"
+            ],
+            [
+              "**Chiều vòng lặp `w` khi nén về 1D**",
+              "**GIẢM DẦN:** `for (int w = W; w >= cost[i]; w--)`",
+              "**TĂNG DẦN:** `for (int w = cost[i]; w <= W; w++)`"
+            ],
+            [
+              "**Lý do bản chất**",
+              "Khi tính `dp[w]` từ `dp[w - cost[i]]`, ta cần giá trị của `dp[w - cost[i]]` ở **hàng `i - 1`** (chưa từng dùng món `i`). Duyệt `w` giảm dần đảm bảo ô bên trái `w - cost[i]` chưa bị ghi đè ở lượt `i`.",
+              "Khi tính `dp[w]`, nếu có thể chọn thêm một bản sao nữa của món `i`, ta cần giá trị `dp[w - cost[i]]` ở **ngay hàng `i`** (đã có thể chứa món `i`). Duyệt `w` tăng dần đảm bảo ô bên trái đã được cập nhật cho món `i`."
+            ],
+            [
+              "**Ví dụ trong kho**",
+              "Bài 0/1 Knapsack chuẩn",
+              "`gk-supermarket-knapsack`, `hs-coin-exchange-dp`, `ck-rod-cutting`"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Cặp 2: Bài toán Đếm số cách và Bài toán Tìm giá trị tối ưu"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tiêu chí so sánh",
+            "Tìm giá trị tối ưu (Min / Max)",
+            "Đếm số cách (Counting)"
+          ],
+          "rows": [
+            [
+              "**Trạng thái cơ sở**",
+              "`dp[0] = 0`; các ô chưa đạt gán `+INF` (tìm Min) hoặc `-INF` (tìm Max), hoặc `0` (nếu không bắt buộc dùng hết `W`)",
+              "`dp[0] = 1` (có đúng 1 cách tạo tổng `0` là không chọn gì); các ô khác gán `0`"
+            ],
+            [
+              "**Phép gộp chuyển trạng thái**",
+              "`dp[s] = min(dp[s], ...)` hoặc `max(dp[s], ...)` (phép toán lũy đẳng: xét trùng một trạng thái hai lần không làm sai giá trị max/min)",
+              "`dp[s] = (dp[s] + ...) % MOD` (phép cộng tích lũy: xét trùng một cấu hình hai lần sẽ đếm thừa!)"
+            ],
+            [
+              "**Cẩn trọng khi đếm**",
+              "Cần lưu ý tràn số `int` → dùng `long long` hoặc chia dư `% MOD`; tránh đếm lặp cùng một cấu hình theo hai thứ tự khác nhau.",
+              "Phân biệt rõ **đếm tổ hợp** (duyệt món ở vòng ngoài, tổng ở vòng trong) với **đếm hoán vị/chuỗi có thứ tự** (duyệt tổng/bước ở vòng ngoài, lựa chọn ở vòng trong)."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Cặp 3: Đoạn con liên tiếp (Subarray) và Dãy con không nhất thiết liên tiếp (Subsequence)"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tiêu chí so sánh",
+            "Đoạn con liên tiếp (Subarray)",
+            "Dãy con không liên tiếp (Subsequence)"
+          ],
+          "rows": [
+            [
+              "**Định nghĩa**",
+              "Các phần tử phải đứng sát nhau không được bỏ cách quãng (`a_l, a_l+1, ..., a_r`)",
+              "Được phép xóa bớt phần tử ở giữa, miễn giữ đúng thứ tự trước sau (`a_i_1, a_i_2, ..., a_i_k`)"
+            ],
+            [
+              "**Công cụ đặc trưng**",
+              "Mảng cộng dồn, Hai con trỏ, Cửa sổ trượt, hoặc DP 1D giữ `dp[i]` kết thúc tại i chỉ nối với i - 1 (`dp[i] = max(a[i], dp[i-1] + a[i])`) hoặc lưu `min_pref[r]`",
+              "DP chọn/không chọn (`dp[i-1]` vs `dp[i-2] + a[i]`), hoặc LIS tìm mọi j < i (`dp[i] = max(dp[j] + 1)`), hoặc DP 2 chiều LCS"
+            ],
+            [
+              "**Ví dụ dễ nhầm**",
+              "`gk-longest-alternating-parity-subarray` (liên tiếp: chỉ so `a[i]` với `a[i-1]`, chạy `O(n)`)",
+              "`gk-longest-decreasing-alternating-subseq` (không liên tiếp: phải so với mọi j < i hoặc dùng BIT `O(n log n)`)"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Cặp 4: Quy hoạch động 1 chiều và Quy hoạch động 2 chiều"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tiêu chí so sánh",
+            "Quy hoạch động 1 chiều (`dp[i]` hoặc `dp[w]`)",
+            "Quy hoạch động 2 chiều (`dp[i][j]`)"
+          ],
+          "rows": [
+            [
+              "**Khi nào chỉ cần 1 chiều**",
+              "(a) Bài toán chỉ có 1 đại lượng thay đổi (vị trí `i`, hoặc tổng `w` khi đã nén hàng trước); (b) Mọi thông tin quá khứ cần dùng đều gói gọn trong một chỉ số.",
+              "(a) Có 2 đối tượng song song (hai xâu A, B, tọa độ lưới `(i, j)`); (b) Một vị trí `i` kèm thêm một ràng buộc tài nguyên phụ (như `dp[i][t]` ở Warehouse, `dp[i][k]` ở Drone); (c) DP trên đoạn `[l..r]`."
+            ],
+            [
+              "**Giới hạn dữ liệu gợi ý**",
+              "`n ≤ 10^5 ... 10^6` (nếu bước chuyển `O(1)` hoặc `O(log n)`)",
+              "n, m ≤ 1000 ... 5000 (vì bảng n × m chạy `O(n · m)` và tốn RAM `O(n · m)`). Nếu `n, m = 10000` (`hs-lcs`) bắt buộc nén xuống 2 mảng 1D `prev` và `cur`."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Cặp 5: Quay lui lưới 2D và Quy hoạch động lưới 2D"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tiêu chí so sánh",
+            "Quy hoạch động trên lưới 2D",
+            "Quay lui DFS trên lưới 2D"
+          ],
+          "rows": [
+            [
+              "**Hướng di chuyển**",
+              "**Chỉ đi tiến** (sang phải, xuống dưới, chéo xuống phải) — không bao giờ quay lại ô cũ (DAG)",
+              "**Đi cả 4 hướng** (lên, xuống, trái, phải) hoặc 8 bước quân mã — có thể vòng lại nên phải nhớ tập ô đã đi"
+            ],
+            [
+              "**Kích thước tối đa**",
+              "M, N ≤ 1000 (`gk-treasure-grid`, `gk-grid-paths-obstacles`)",
+              "M, N ≤ 5 ... 15 (`ck-matrix-max-reward`, `hs-knight-move-score`)"
+            ],
+            [
+              "**Độ phức tạp**",
+              "`O(M · N)`",
+              "Cấp số mũ `O(4^(M · N))` (có cắt nhánh)"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "3. Khung nhận diện nhanh Quy hoạch động trong 60 giây"
+        },
+        {
+          "type": "prose",
+          "text": "Khi đọc một đề bài mới có n lớn hơn ngưỡng Quay lui (n > 25) hoặc có yêu cầu tối ưu/đếm cách trên cấu trúc tuần tự:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Nhìn giới hạn để ước lượng số chiều trạng thái:**",
+              "subitems": [
+                "n ≤ 20 nhưng là bài tối ưu đường đi/chọn tập có thứ tự hoặc lưới nhỏ: cân nhắc Nhánh cận hoặc Bitmask DP (`O(n^2 2^n)`).",
+                "n ≤ 500: cho phép `O(n^3)` (DP trên đoạn `dp[l][r]` có điểm chia k, hoặc cắt khối 3D).",
+                "n ≤ 5000 hoặc `(n, W)` với `n · W ≤ 10^7`: cho phép DP 2 chiều `O(n^2)` hoặc `O(n · W)` (LCS, LIS `O(n^2)`, Ba lô, Lưới 1000 × 1000).",
+                "`n ≤ 10^5 ... 10^6`: chỉ cho phép DP 1 chiều `O(n)` hoặc LIS/BIT/Deque `O(n log n)`."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Đặt câu hỏi \"Nếu bài toán dừng ở bước `i`, ta cần biết thêm thông tin gì?\"**",
+              "subitems": [
+                "Nếu chỉ cần biết vị trí `i`: dùng `dp[i]` (Nhóm 1, Nhóm 3).",
+                "Nếu cần biết vị trí `i` VÀ còn dư bao nhiêu ngân sách/trọng lượng/số lượt: thêm chiều thứ hai thành `dp[i][w]` hoặc `dp[i][k]` (Nhóm 2, Nhóm 6A).",
+                "Nếu đang xét đồng thời hai dãy `A[1..i]` và `B[1..j]`: dùng `dp[i][j]` (Nhóm 4).",
+                "Nếu đang xét đoạn con liên tiếp từ l đến r: dùng `dp[l][r]` (Nhóm 6B)."
+              ],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "post_sections": [
+    {
+      "id": "dp-final-ext",
+      "title": "Mở rộng Cuối kỳ (Ngoài phạm vi Giữa kỳ): Bitmask DP & Tree DP",
+      "blocks": [
+        {
+          "type": "callout",
+          "tone": "warn",
+          "text": "**Cảnh báo phạm vi:** Hai kỹ thuật dưới đây (`Bitmask DP` và `Tree DP`) **không thi ở Giữa kỳ**. Bạn chỉ cần học chúng trong **Pha B** sau khi đã thi xong Giữa kỳ."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "7A. Quy hoạch động Trạng thái Nén bit (Bitmask DP — `lec10` TSP & Câu 5 Cuối kỳ)"
+        },
+        {
+          "type": "prose",
+          "text": "Khi số lượng phần tử nhỏ (n ≤ 16 ... 20) nhưng phải nhớ **tập hợp các phần tử đã chọn/đã đi qua**, ta mã hóa tập con đó thành một số nguyên không âm `mask` gồm n bit nhị phân: bit thứ `i` bằng `1` nếu phần tử `i` thuộc tập hợp, bằng `0` nếu ngược lại."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Ba phép toán bit cơ bản (đánh số phần tử từ `0` đến `n - 1` cho khớp phép dịch bit `1 << i`, hoặc giữ đỉnh `1` làm gốc và dùng `n - 1` bit cho các đỉnh `2..n`):",
+              "subitems": [
+                "Kiểm tra `i` có trong `mask`: `(mask >> i) & 1`",
+                "Thêm `i` vào `mask`: `mask | (1 << i)`",
+                "Xóa `i` khỏi `mask`: `mask ^ (1 << i)`"
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Bài toán TSP (`lec10` / `hs-tsp` với n ≤ 20):** Đặt `dp[mask][u]` = chi phí đường đi ngắn nhất xuất phát từ đỉnh gốc `1`, đi qua đúng tập các đỉnh trong `mask` và đang dừng ở đỉnh cuối cùng `u`. Công thức chuyển sang đỉnh `v` chưa có trong `mask`: `dp[mask | (1 << v)][v] = min(dp[mask | (1 << v)][v], dp[mask][u] + c[u][v])` Độ phức tạp là `O(n^2 · 2^(n-1))` — ổn định hơn Nhánh cận rất nhiều khi ma trận chi phí không có cạnh nhỏ phân biệt rõ. Tương tự cho `ck-max-simple-path` (CK 2025.1) và `hs-pick-non-adj-table` (bảng mỏng m ≤ 10, n ≤ 1000).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "7B. Quy hoạch động trên Cây (Tree DP — `lec13` & Chương 5 Cuối kỳ)"
+        },
+        {
+          "type": "prose",
+          "text": "Cây là đồ thị vô hướng liên thông có n đỉnh và n - 1 cạnh (không có chu trình). Khi chọn một đỉnh gốc (thường là đỉnh `1`) và duyệt DFS truyền thêm đỉnh cha `p` (để không quay ngược lên cha), mỗi cây con gốc `u` tách biệt hoàn toàn với các nhánh khác. Do đó bài toán trên cây có tính chất con tối ưu hoàn hảo theo chiều từ lá lên gốc."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "*Ví dụ `hs-max-independent-set-tree` (tập đỉnh độc lập lớn nhất trên cây):* Tại mỗi đỉnh `u`, lưu `dp0[u]` (tổng lớn nhất ở cây con `u` nếu **không chọn** `u`) và `dp1[u]` (nếu **chọn** `u`). Sau khi gọi `dfs(v, u)` xong cho mọi con `v`: Độ phức tạp: `O(n)`.",
+              "subitems": [
+                "Nếu chọn `u` thì không được chọn con `v`: `dp1[u] += dp0[v]`.",
+                "Nếu không chọn `u` thì mỗi con `v` có thể chọn hoặc không: `dp0[u] += max(dp0[v], dp1[v])`."
+              ],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Xem lời giải & Code C++17 Bitmask DP (`ck-max-simple-path`)",
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                {
+                  "text": "**Phân tích:** Dùng `mask` từ `0` đến `(1 << n) - 1` (đánh số đỉnh nội bộ `0..n-1` để khớp bit `0..n-1`, khi in ra cộng `1`). `dp[mask][u]` = tổng trọng số lớn nhất đi qua tập đỉnh `mask` và kết thúc ở `u`. `trace[mask][u]` lưu đỉnh ngay trước `u`.",
+                  "subitems": [],
+                  "subcodes": []
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "lang": "cpp",
+              "title": "Code C++17 mẫu (1-based)",
+              "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m;\n    cin >> n >> m;\n    vector<vector<pair<int, long long>>> adj(n);\n    for (int i = 1; i <= m; i++) {\n        int u, v; long long w;\n        cin >> u >> v >> w;\n        u--; v--;\n        adj[u].push_back({v, w});\n        adj[v].push_back({u, w});\n    }\n\n    int full = 1 << n;\n    vector<vector<long long>> dp(full, vector<long long>(n, -1));\n    vector<vector<int>> trace(full, vector<int>(n, -1));\n    for (int u = 0; u < n; u++) dp[1 << u][u] = 0;\n\n    long long bestW = -1;\n    int bestMask = 1, bestU = 0;\n\n    for (int mask = 1; mask < full; mask++) {\n        for (int u = 0; u < n; u++) {\n            if (dp[mask][u] < 0) continue;\n            if (dp[mask][u] > bestW) {\n                bestW = dp[mask][u];\n                bestMask = mask;\n                bestU = u;\n            }\n            for (auto [v, w] : adj[u]) {\n                if ((mask >> v) & 1) continue;\n                int nmask = mask | (1 << v);\n                if (dp[mask][u] + w > dp[nmask][v]) {\n                    dp[nmask][v] = dp[mask][u] + w;\n                    trace[nmask][v] = u;\n                }\n            }\n        }\n    }\n\n    vector<int> path;\n    int curMask = bestMask, curU = bestU;\n    while (curU != -1) {\n        path.push_back(curU + 1);\n        int prevU = trace[curMask][curU];\n        curMask ^= (1 << curU);\n        curU = prevU;\n    }\n    reverse(path.begin(), path.end());\n    cout << path.size() << '\\n';\n    for (int i = 0; i < (int)path.size(); i++) {\n        if (i > 0) cout << ' ';\n        cout << path[i];\n    }\n    cout << '\\n';\n    return 0;\n}"
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Xem lời giải & Code C++17 Tree DP (`hs-max-independent-set-tree`)",
+          "blocks": [
+            {
+              "type": "code",
+              "lang": "cpp",
+              "title": "Code C++17 mẫu (1-based)",
+              "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n;\nvector<long long> w, dp0, dp1;\nvector<vector<int>> adj;\n\nvoid dfs(int u, int p) {\n    dp0[u] = 0;\n    dp1[u] = w[u];\n    for (int v : adj[u]) {\n        if (v == p) continue;\n        dfs(v, u);\n        dp0[u] += max(dp0[v], dp1[v]);\n        dp1[u] += dp0[v];\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cin >> n;\n    w.resize(n + 1);\n    dp0.resize(n + 1);\n    dp1.resize(n + 1);\n    adj.resize(n + 1);\n    for (int i = 1; i <= n; i++) cin >> w[i];\n    for (int i = 1; i < n; i++) {\n        int u, v; cin >> u >> v;\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    dfs(1, 0);\n    cout << max(dp0[1], dp1[1]) << '\\n';\n    return 0;\n}"
+            }
+          ]
+        },
+        {
+          "type": "problems",
+          "title": "Bài luyện mở rộng Cuối kỳ (Bitmask DP & Tree DP)",
+          "ids": [
+            "hs-tsp",
+            "ck-max-simple-path",
+            "hs-pick-non-adj-table",
+            "hs-max-independent-set-tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dp-exam-summary",
+      "title": "E. Sáu lỗi hay mất điểm oan nhất khi cài đặt DP",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "1. Sáu lỗi hay mất điểm oan nhất khi cài đặt Quy hoạch động"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Tràn số kiểu `int`:** Quên dùng `long long` cho tổng mảng, số cách leo cầu thang (`n = 70`), giá trị Knapsack, hoặc chi phí lưới `1000 x 1000`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Nhầm chiều vòng lặp `w` trong Knapsack:** Dùng vòng `w` tăng dần cho bài 0/1 (dẫn tới lấy trùng một món nhiều lần) hoặc dùng vòng giảm dần cho bài Unbounded.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Dùng `-1` làm dấu hiệu không tới được khi bài toán có số âm:** Gây nhầm với đáp án hợp lệ âm (`gk-treasure-grid`); phải luôn dùng `INF = 4e18` hoặc `-INF = -4e18`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Truy cập ngoài biên hoặc thiếu kiểm tra `n` nhỏ:** Khởi tạo `dp[2] = ...` mà quên kiểm tra `if (n >= 2)`, hoặc quên mở mảng `n + 1` khi dùng chỉ số `1-based`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Tràn bộ nhớ (MLE) ở bảng 2D kích thước 10 000 × 10 000:** Phải chuyển sang mảng lăn 2 hàng (`prev`, `cur`) như ở bài `hs-lcs`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Phép chia dư số âm trong C++ (`x % K`):** Khi `x < 0`, `x % K` cho số âm, gây truy cập chỉ số âm trong mảng `min_pref[r]`. Luôn viết `((x % K) + K) % K` hoặc `(a - b + MOD) % MOD` khi trừ hai số đã lấy modulo.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dp-supplemental",
+      "title": "Bài tập bổ sung kinh điển (Tách riêng Đề · Gợi ý · Code C++17)",
+      "blocks": [
+        {
+          "type": "details",
+          "summary": "Bài tập bổ sung [DP-2.1 — Cơ bản] [Bổ sung] Ba lô 0/1 kinh điển (0/1 Knapsack) (Kèm gợi ý & lời giải tách riêng)",
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                {
+                  "text": "**Dạng thuật toán:** Quy hoạch động Nhóm 2 (Ba lô 0/1 — mỗi món chọn tối đa 1 lần).",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Kiến thức cần sử dụng:** Mảng `dp[0..W]`, vòng lặp `w` **giảm dần** từ `W` về `cost[i]`.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Đề bài:** Có n món đồ, món thứ i có trọng lượng `w_i` và giá trị `v_i`. Một chiếc ba lô có sức chứa tối đa W. Mỗi món chỉ được lấy tối đa 1 cái. Hãy chọn các món có tổng trọng lượng không vượt quá W sao cho tổng giá trị thu được là lớn nhất.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Giới hạn:** 1 ≤ n ≤ 100, 1 ≤ W ≤ 10 000, `1 ≤ w_i ≤ W`, `1 ≤ v_i ≤ 10^9`.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Ví dụ:**",
+                  "subitems": [
+                    "*Input:*",
+                    "*Output:* `7` *(Chọn món 1 và món 2: trọng lượng `2 + 3 = 5`, giá trị `3 + 4 = 7`)*."
+                  ],
+                  "subcodes": [
+                    {
+                      "lang": "text",
+                      "code": "3 5\n2 3 4\n3 4 5"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Gợi ý từng bước (chỉ mở khi bí)",
+              "blocks": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    {
+                      "text": "**DP-2.1 (Ba lô 0/1):** Dùng `dp[0..W] = 0`. Với mỗi món `i`, chạy `w` **giảm dần** từ `W` về `cost[i]`: `dp[w] = max(dp[w], dp[w - cost[i]] + val[i])`.",
+                      "subitems": [],
+                      "subcodes": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Lời giải chi tiết & Code C++17 (1-based)",
+              "blocks": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    {
+                      "text": "**Phân tích:** Duyệt `w` giảm dần từ `W` về `cost[i]` để mỗi món lấy tối đa 1 lần.",
+                      "subitems": [],
+                      "subcodes": []
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "lang": "cpp",
+                  "title": "Code C++17 mẫu (1-based)",
+                  "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, W;\n    cin >> n >> W;\n    vector<int> w(n + 1);\n    vector<long long> v(n + 1);\n    for (int i = 1; i <= n; i++) cin >> w[i];\n    for (int i = 1; i <= n; i++) cin >> v[i];\n\n    vector<long long> dp(W + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        for (int cap = W; cap >= w[i]; cap--) {\n            dp[cap] = max(dp[cap], dp[cap - w[i]] + v[i]);\n        }\n    }\n    cout << dp[W] << '\\n';\n    return 0;\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Bài tập bổ sung [DP-4.1 — Cơ bản] [Bổ sung] Dãy con chung dài nhất bản cơ sở + Truy vết xâu (Kèm gợi ý & lời giải tách riêng)",
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                {
+                  "text": "**Dạng thuật toán:** Quy hoạch động Nhóm 4 (LCS 2D kèm truy vết).",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Kiến thức cần sử dụng:** `s = \" \" + s`, bảng `dp[i][j]`, truy vết ngược từ `(n, m)`.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Đề bài:** Cho hai xâu ký tự A và B chỉ gồm các chữ cái thường. Hãy tìm độ dài dãy con chung dài nhất và in ra một dãy con chung dài nhất bất kỳ.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Giới hạn:** `1 ≤ |A|, |B| ≤ 1000`.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Ví dụ:**",
+                  "subitems": [
+                    "*Input:*",
+                    "*Output:*"
+                  ],
+                  "subcodes": [
+                    {
+                      "lang": "text",
+                      "code": "abcb\nbdcab"
+                    },
+                    {
+                      "lang": "text",
+                      "code": "3\nbcb"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Gợi ý từng bước (chỉ mở khi bí)",
+              "blocks": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    {
+                      "text": "**DP-4.1 (LCS cơ bản + Truy vết):** Tạo bảng `dp[n+1][m+1]`. Để truy vết từ `(n, m)`: nếu `A[i] == B[j]` thì lấy `A[i]` và lùi `(i-1, j-1)`, ngược lại lùi sang ô có `dp` lớn hơn giữa `(i-1, j)` và `(i, j-1)`, cuối cùng đảo ngược xâu kết quả.",
+                      "subitems": [],
+                      "subcodes": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Lời giải chi tiết & Code C++17 (1-based)",
+              "blocks": [
+                {
+                  "type": "code",
+                  "lang": "cpp",
+                  "title": "Code C++17 mẫu (1-based)",
+                  "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string A, B;\n    cin >> A >> B;\n    int n = (int)A.size(), m = (int)B.size();\n    A = \" \" + A;\n    B = \" \" + B;\n\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (A[i] == B[j]) dp[i][j] = dp[i - 1][j - 1] + 1;\n            else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n        }\n    }\n\n    cout << dp[n][m] << '\\n';\n    string lcs = \"\";\n    int i = n, j = m;\n    while (i > 0 && j > 0) {\n        if (A[i] == B[j]) {\n            lcs.push_back(A[i]);\n            i--; j--;\n        } else if (dp[i - 1][j] >= dp[i][j - 1]) {\n            i--;\n        } else {\n            j--;\n        }\n    }\n    reverse(lcs.begin(), lcs.end());\n    cout << lcs << '\\n';\n    return 0;\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Bài tập bổ sung [DP-6.1 — Cơ bản] [Bổ sung] Gộp dãy sỏi chi phí nhỏ nhất (Interval DP chuẩn) (Kèm gợi ý & lời giải tách riêng)",
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                {
+                  "text": "**Dạng thuật toán:** Quy hoạch động Nhóm 6B (DP trên đoạn `dp[l][r]`).",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Kiến thức cần sử dụng:** Mảng cộng dồn `pref[r] - pref[l - 1]`, duyệt theo độ dài đoạn `len` tăng dần, thử điểm chia `k` trong `[l..r-1]`.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Đề bài:** Có n đống sỏi xếp thành hàng ngang, đống thứ i có `a_i` viên sỏi. Mỗi bước chỉ được gộp **hai đống sỏi đứng kề nhau** thành một đống mới với chi phí bằng tổng số sỏi của hai đống đó. Tìm tổng chi phí nhỏ nhất để gộp tất cả thành 1 đống duy nhất.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Giới hạn:** 1 ≤ n ≤ 300, `1 ≤ a_i ≤ 10^4`.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Ví dụ:**",
+                  "subitems": [
+                    "*Input:*",
+                    "*Output:* `19` *(Gộp `(1,2) -> 3` tốn 3; gộp `(3,3) -> 6` tốn 6; gộp `(6,4) -> 10` tốn 10; tổng `3 + 6 + 10 = 19`)*."
+                  ],
+                  "subcodes": [
+                    {
+                      "lang": "text",
+                      "code": "4\n1 2 3 4"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Gợi ý từng bước (chỉ mở khi bí)",
+              "blocks": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    {
+                      "text": "**DP-6.1 (Gộp sỏi):** Tính tổng đoạn `sum(l, r) = pref[r] - pref[l - 1]`. Duyệt `len = 2..n`, `l = 1..n-len+1`, thử mọi điểm tách `k = l..r-1`: `dp[l][r] = min(dp[l][k] + dp[k+1][r] + sum(l, r))`.",
+                      "subitems": [],
+                      "subcodes": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Lời giải chi tiết & Code C++17 (1-based)",
+              "blocks": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    {
+                      "text": "**Phân tích:** `dp[l][r]` = chi phí nhỏ nhất để gộp đoạn từ đống `l` đến đống `r` thành 1 đống. Để tính nhanh tổng số sỏi đoạn `[l..r]`, dùng mảng cộng dồn `pref`. Độ phức tạp `O(n^3)`.",
+                      "subitems": [],
+                      "subcodes": []
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "lang": "cpp",
+                  "title": "Code C++17 mẫu (1-based)",
+                  "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    vector<long long> a(n + 1), pref(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        cin >> a[i];\n        pref[i] = pref[i - 1] + a[i];\n    }\n\n    const long long INF = (long long)4e18;\n    vector<vector<long long>> dp(n + 1, vector<long long>(n + 1, 0));\n\n    for (int len = 2; len <= n; len++) {\n        for (int l = 1; l + len - 1 <= n; l++) {\n            int r = l + len - 1;\n            dp[l][r] = INF;\n            long long sumLR = pref[r] - pref[l - 1];\n            for (int k = l; k < r; k++) {\n                dp[l][r] = min(dp[l][r], dp[l][k] + dp[k + 1][r] + sumLR);\n            }\n        }\n    }\n    cout << dp[1][n] << '\\n';\n    return 0;\n}"
+                }
+              ]
+            }
+          ]
+        }
       ]
     }
   ]

@@ -9,7 +9,7 @@
   "theory_chapter": "chap4b",
   "difficulty": "Cơ bản",
   "elo": 1150,
-  "midterm_slot": 4,
+  "midterm_slot": 1,
   "subtags": [
     "dp-1d",
     "array-basic"

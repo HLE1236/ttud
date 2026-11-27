@@ -37,5 +37,6 @@
     "backtrack",
     "branch-bound"
   ],
-  "midterm_slot": null
+  "midterm_slot": 3,
+  "allow_midterm": true
 }

@@ -9,7 +9,7 @@
   "theory_chapter": "chap3",
   "difficulty": "Nâng cao",
   "elo": 1900,
-  "midterm_slot": 5,
+  "midterm_slot": 4,
   "subtags": [
     "branch-bound",
     "vrp",

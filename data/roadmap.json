@@ -135,153 +135,167 @@
     },
     {
       "day": 6,
-      "date": "Chặng 6 · Quay lui Vét cạn & Tổ hợp (Elo 950 – 1500)",
+      "date": "Chặng 6 · [Ưu tiên trước 29/11] Đệ quy, Sinh nhị phân, Tập con, Tổ hợp & Hoán vị",
       "track": "midterm",
       "phase": "backtracking",
-      "title": "Chặng 6: Quay lui Sinh nhị phân, Tập con, Tổ hợp K phần tử & Lưới",
-      "goal": "Nắm chắc khung đệ quy `Try(i)` 2 nhánh (Chọn / Không chọn) khi `n <= 20`, biết viết lệnh hoàn tác trạng thái sau đệ quy và cắt nhánh khi số phần tử còn lại không đủ bù cho đủ `k`.",
+      "title": "Chặng 6: Quay lui cơ bản (Dạng 1, 2, 3) — Khung Try(1) 1-based, Tổ hợp C(n, k) & Hoán vị",
+      "goal": "[Nước rút Giữa kỳ] Hiểu cơ chế Call Stack và hoàn tác biến toàn cục; viết thành thạo khung `Try(1)` cho Nhị phân/Tập con (`O(2^n)`), Tổ hợp `C(n, k)` (`j = x[step-1]+1 .. n-K+step`), và Hoán vị/Gán chữ số (`used[]`).",
       "theory_chapters": [
         "chap3"
       ],
       "problems": [
         "hs-binary-seq-gen",
+        "hs-binary-no-11",
         "gk-subset-sum-ab",
         "gk-k-comb-sum-m",
-        "gk-insert-plus-minus",
-        "ck-matrix-max-reward"
+        "hs-permutation-gen",
+        "gk-digits-hust-soict"
       ],
       "extra_hustack": [
-        "hs-binary-no-11",
-        "hs-permutation-gen",
-        "hs-sum-int-partition",
         "hs-binary-contains-111",
         "hs-binary-no-substr",
-        "hs-sudoku-count",
-        "hs-knight-move-score",
-        "hs-timetable-ict-count",
-        "hs-count-spanning-trees-k",
-        "hs-material-cut",
-        "hs-queen-large-multi"
+        "hs-sum-int-partition",
+        "gk-ctdlttud",
+        "gk-insert-plus-minus"
       ]
     },
     {
       "day": 7,
-      "date": "Chặng 7 · Nhánh và Cận Phân công & Chia nhóm (Elo 1250 – 1850)",
+      "date": "Chặng 7 · [Trước 29/11 + Mở rộng] Lưới 4 hướng, Phân hoạch & Phân công (BCA, BACP)",
       "track": "midterm",
       "phase": "backtracking",
-      "title": "Chặng 7: Nhánh và Cận — Chia nhóm cân bằng & Phân công giảng dạy (BCA, BACP)",
-      "goal": "Hiểu cách cắt nhánh ngay khi `load[v] + w[k] >= best`, sắp xếp phần tử giảm dần để sớm tìm được kỷ lục `best` nhỏ, và phá đối xứng khi các nhóm đang rỗng.",
+      "title": "Chặng 7: Quay lui Lưới 2D & Nhánh cận Phân công cân bằng (Dạng 4 & 5)",
+      "goal": "[Nước rút: ck-matrix-max-reward, gk-partition-2-groups, gk-bca-credit] Phân biệt Lưới đi 4 hướng dùng Quay lui với lưới đi tiến dùng DP; nắm 3 kỹ thuật tăng tốc Nhánh cận (cắt `load[v] + w[k] >= best`, sắp xếp giảm dần, phá đối xứng nhóm rỗng). Các bài BACP/Schedule/Cut Material luyện sâu ở Pha B.",
       "theory_chapters": [
         "chap3"
       ],
       "problems": [
+        "gk-grid-paths-bounded-sum",
+        "ck-matrix-max-reward",
         "gk-partition-2-groups",
-        "gk-partition-3-groups",
-        "gk-task-assignment",
         "gk-bca-credit",
-        "hs-bacp"
+        "gk-task-assignment"
       ],
       "extra_hustack": [
-        "hs-timetable-min-max-load",
+        "gk-partition-3-groups",
+        "hs-bacp",
         "hs-bca-credit-lb",
-        "hs-balanced-set-partition"
+        "gk-schedule",
+        "hs-material-cut",
+        "hs-sudoku-count",
+        "hs-knight-move-score",
+        "hs-timetable-ict-count",
+        "hs-timetable-min-max-load",
+        "hs-count-spanning-trees-k",
+        "hs-balanced-set-partition",
+        "hs-queen-large-multi"
       ]
     },
     {
       "day": 8,
-      "date": "Chặng 8 · Nhánh và Cận Hành trình (Elo 1500 – 1950)",
+      "date": "Chặng 8 · [Câu 3 & Câu 4 Nâng cao] Nhánh và Cận Hành trình (TSP, CBUS, CVRP)",
       "track": "midterm",
       "phase": "backtracking",
-      "title": "Chặng 8: Nhánh và Cận Lộ trình — Người du lịch (TSP), Xe buýt (CBUS) & Xe tải (CVRP)",
-      "goal": "Thuần thục công thức ước lượng cận dưới `chi_phí_hiện_tại + (số_chặng_còn_lại) * cmin < f_best` và cách kiểm tra điều kiện đón khách (`v <= n`) / trả khách (`v > n`) trong đề thi Giữa kỳ.",
+      "title": "Chặng 8: Nhánh và Cận Lộ trình (Dạng 6) — TSP, Xe buýt CBUS & Đội xe CVRP",
+      "goal": "[Chiến thuật Đề 4 bài: xuất hiện ở Câu 3 hoặc Câu 4 phân loại] Nắm chắc khung CBUS & công thức cận dưới `f + (2n + 1 - k) * cmin < best`, điều kiện đón khách (`v <= n`, `load < cap`) và trả khách (`v > n`, `vis[v - n]`). Biến thể `gk-cbus-stops`, `gk-cbus-min-distance` và `hs-cvrp` 2 tầng `TRY_Y + TRY_X` giúp săn trọn 9–10 điểm.",
       "theory_chapters": [
         "chap3"
       ],
       "problems": [
+        "gk-manhattan-cycles",
         "hs-tsp",
         "hs-cbus",
-        "gk-cbus-stops",
-        "hs-cvrp"
+        "gk-cbus-stops"
       ],
       "extra_hustack": [
+        "gk-cbus-min-distance",
+        "hs-cvrp",
+        "gk-cvrp-conflict",
+        "gk-postman-minmax-vrp",
         "hs-tsp-large"
       ]
     },
     {
       "day": 9,
-      "date": "Chặng 9 · Quy hoạch động Tuyến tính 1D (Elo 900 – 1650)",
+      "date": "Chặng 9 · [Ưu tiên trước 29/11] Quy hoạch động Tuyến tính 1 chiều (Nhóm 1)",
       "track": "midterm",
       "phase": "dp",
-      "title": "Chặng 9: QHĐ 1 chiều — Leo cầu thang, Không chọn phần tử kề nhau & Chia hết",
-      "goal": "Thực hành 5 bước xây dựng bảng `dp[i]` từ con số 0: định nghĩa ý nghĩa `dp[i]`, tìm công thức nối từ `dp[i-1], dp[i-2]`, gán giá trị cơ sở `dp[0], dp[1]` và chọn kiểu `long long`.",
+      "title": "Chặng 9: Nhập môn DP (Top-Down -> Bottom-Up) & DP 1 chiều (Cầu thang, Không kề, Đồng dư)",
+      "goal": "[Nước rút Giữa kỳ] Thuần thục quy trình 6 bước lập bảng DP; chuyển đổi từ Đệ quy có nhớ sang vòng lặp Bottom-Up; giải đúng các bài tuyến tính 1D (`gk-climbing-stairs`, `gk-no-2-adjacent`, `gk-no-3-adjacent`, `hs-nurse`) và chuẩn hóa số dư âm cho đoạn con chia hết K.",
       "theory_chapters": [
         "chap4b"
       ],
       "problems": [
-        "gk-stock-increasing",
         "gk-climbing-stairs",
         "gk-no-2-adjacent",
         "gk-no-3-adjacent",
-        "hs-nurse"
+        "hs-nurse",
+        "hs-max-even-subseq"
       ],
       "extra_hustack": [
-        "hs-c-k-n",
+        "gk-stock-increasing",
+        "gk-longest-alternating-parity-subarray",
         "hs-domino",
-        "hs-max-even-subseq",
+        "hs-c-k-n",
         "hs-max-subseq-div-k",
         "hs-gold-mining"
       ]
     },
     {
       "day": 10,
-      "date": "Chặng 10 · Quy hoạch động Ba lô & Đổi tiền (Elo 1150 – 1900)",
+      "date": "Chặng 10 · [Ưu tiên trước 29/11] Ba lô (0/1 vs Unbounded), Đổi tiền & Đếm tổng (Nhóm 2)",
       "track": "midterm",
       "phase": "dp",
-      "title": "Chặng 10: QHĐ Ba lô (Knapsack), Đổi tiền, Xúc xắc & Mua bán chứng khoán",
-      "goal": "Hiểu bản chất tại sao chọn vô hạn lần thì duyệt trọng lượng `w` tăng dần (`cost -> W`), còn mỗi món chỉ chọn 1 lần thì phải duyệt `w` giảm dần (`W -> cost`).",
+      "title": "Chặng 10: DP Ba lô 0/1 vs Không giới hạn, Đổi tiền có Truy vết & Đếm cấu hình OTP",
+      "goal": "[Nước rút: `gk-supermarket-knapsack`, `hs-coin-exchange-dp`] Hiểu bản chất vì sao Ba lô 0/1 phải duyệt `w` GIẢM DẦN (`W -> cost`), còn Unbounded/Đổi tiền duyệt `w` TĂNG DẦN (`cost -> W`); phân biệt đếm tổ hợp vs đếm có thứ tự (`ck-otp-dice-sum`). Warehouse & Drone luyện thêm ở Pha B.",
       "theory_chapters": [
         "chap4b"
       ],
       "problems": [
-        "ck-rod-cutting",
         "gk-supermarket-knapsack",
         "hs-coin-exchange-dp",
+        "ck-rod-cutting",
         "ck-otp-dice-sum",
-        "ck-stock-k-transactions"
+        "hs-warehouse"
       ],
       "extra_hustack": [
-        "hs-warehouse",
         "hs-drone-pickup",
-        "ck-equal-freq-binning",
         "hs-multi-knapsack-large"
       ]
     },
     {
       "day": 11,
-      "date": "Chặng 11 · Quy hoạch động Dãy con, Xâu & Lưới 2D/3D (Elo 1150 – 1800)",
+      "date": "Chặng 11 · [Trước 29/11 + Cuối kỳ] LIS, Hai xâu (LCS), Lưới 2D & DP Đoạn/Trạng thái",
       "track": "midterm",
       "phase": "dp",
-      "title": "Chặng 11: QHĐ Dãy con tăng (LIS), Xâu chung (LCS/LPS) & Đường đi trên Bảng 2D/3D",
-      "goal": "Nắm vững LIS `O(n^2)` và `O(n log n)`, bảng 2 chiều `dp[i][j]` trên 2 xâu và lưới 2D có vật cản/số âm. Hoàn tất toàn bộ kiến thức thi Giữa kỳ.",
+      "title": "Chặng 11: DP Dãy con (LIS), Hai xâu (LCS), Lưới 2D & DP Đoạn/Trạng thái (Nhóm 3–6)",
+      "goal": "[Nước rút: LIS `O(n log n)`, `gk-grid-paths-obstacles`, `gk-treasure-grid`] Cẩn thận khởi tạo `INF = 4e18` khi lưới có số âm và duyệt cột ở vòng ngoài khi đi từ cột 1 sang cột N. [Pha B Cuối kỳ]: LCS 2 hàng `prev/cur`, `ck-longest-palindrome-subseq`, `ck-stock-k-transactions`.",
       "theory_chapters": [
         "chap4b"
       ],
       "problems": [
         "hs-longest-inc-subseq",
-        "ck-d-increasing-subseq",
-        "ck-longest-palindrome-subseq",
+        "gk-even-odd-inc-subseq",
+        "gk-grid-paths-obstacles",
         "gk-treasure-grid",
-        "ck-treasure-2d-lis"
+        "gk-cylinder-ant"
       ],
       "extra_hustack": [
+        "hs-max-score-table",
+        "ck-d-increasing-subseq",
+        "gk-lais",
+        "gk-longest-decreasing-alternating-subseq",
+        "ck-treasure-2d-lis",
+        "hs-max-weighted-disjoint-seg",
         "hs-lcs",
         "ck-interleaving-strings",
-        "hs-max-weighted-disjoint-seg",
-        "hs-k-inversion",
-        "hs-max-score-table",
-        "hs-largest-black-subrect",
+        "ck-longest-palindrome-subseq",
+        "ck-stock-k-transactions",
+        "ck-equal-freq-binning",
         "ck-stone-castle-3d",
-        "hs-pick-non-adj-table"
+        "hs-pick-non-adj-table",
+        "hs-k-inversion",
+        "hs-largest-black-subrect"
       ]
     },
     {

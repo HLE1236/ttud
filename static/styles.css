@@ -246,6 +246,13 @@ kbd {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.14s, color 0.14s;
+}
+.countdown-badge:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .icon-btn {
@@ -541,8 +548,10 @@ kbd {
   font-weight: 600;
 }
 
-.theory-content { padding: 28px 34px; }
-.theory-doc-inner { max-width: 74ch; }
+.theory-content { padding: 28px 34px; min-width: 0; }
+.theory-doc-inner { max-width: 86ch; }
+.theory-table-wrap { overflow-x: auto; margin: 14px 0; }
+.theory-table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 13px; }
 .theory-content h2 {
   margin: 0 0 8px;
   font-size: 20px;
@@ -852,6 +861,71 @@ kbd {
 .trace-table td code { background: transparent; white-space: pre; }
 .path-chap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
 .path-chap-card { padding: 14px; }
+
+/* ===== Giao trinh chi tiet & Handbook on thi ===== */
+.deep-section-card {
+  border-top: 2px solid var(--border);
+  margin-top: 22px;
+  padding-top: 14px;
+  scroll-margin-top: 12px;
+}
+.deep-section-card h3 { margin: 0 0 10px; color: var(--primary); font-size: 17px; }
+.deep-blocks-wrap {
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+.rich-h { margin: 14px 0 6px; letter-spacing: -0.01em; }
+.rich-h-2 { font-size: 17px; color: var(--primary); border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; margin-top: 22px; }
+.rich-h-3 { font-size: 15px; color: var(--text); }
+.rich-h-4 { font-size: 13.8px; color: var(--primary); }
+.rich-p { margin: 0 0 10px; line-height: 1.62; }
+.rich-list { margin: 6px 0 12px; padding-left: 22px; line-height: 1.6; }
+.rich-list ul { margin: 6px 0 4px; padding-left: 20px; }
+.formula-box {
+  margin: 10px 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--primary);
+  background: var(--bg);
+  font-size: 13.5px;
+  overflow-x: auto;
+}
+.subcode-box { margin-top: 8px; max-height: 240px; }
+.block-code-wrap { margin: 12px 0; }
+.handbook-subtabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.handbook-tab-body {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.session-card {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  background: var(--bg-surface);
+}
+.session-title { margin: 0 0 10px; font-size: 15.5px; color: var(--primary); }
+.prob-inline-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.prob-inline-btn code {
+  color: var(--primary);
+  border: 1px solid var(--primary-soft);
+}
+.prob-inline-btn:hover code {
+  background: var(--primary-soft);
+  text-decoration: underline;
+}
 
 /* ===== C++ Syntax Autocomplete Popup ===== */
 .btn-toggle-on {
@@ -1695,3 +1769,94 @@ kbd {
   flex-direction: column;
   gap: 6px;
 }
+
+/* ===== 4-Problem Midterm Upgrade: Slot Badges, Slot Drill & Cheatsheet [VT] ===== */
+.badge-slot {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.exam-slot-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.slot-drill-btn {
+  width: 100%;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.vt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 16px;
+  padding: 10px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.vt-toc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.vt-page-heading {
+  margin: 22px 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--primary);
+  background: var(--primary-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.vt-sec-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  background: var(--bg);
+  scroll-margin-top: 84px;
+}
+
+.vt-sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.vt-line-marker {
+  display: inline-block;
+  width: 100%;
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-left: 3px solid var(--amber);
+  padding-left: 6px;
+  font-weight: 600;
+}
+
+.vt-line-variant {
+  display: inline-block;
+  width: 100%;
+  background: var(--green-soft);
+  border-left: 2px solid var(--green);
+  padding-left: 6px;
+}
+

@@ -9,7 +9,7 @@
   "theory_chapter": "chap3",
   "difficulty": "Nâng cao",
   "elo": 1650,
-  "midterm_slot": 5,
+  "midterm_slot": 3,
   "subtags": [
     "branch-bound",
     "bin-packing",

@@ -1,5 +1,5 @@
 {
-  "pattern": "dp-knapsack",
+  "pattern": "dp-state",
   "recognize": "Chia `n <= 120` phần tử đã sort thành đúng `K <= 20` đoạn liên tiếp sao cho `max_sum - min_sum` nhỏ nhất.\n- **Kết hợp Nhị phân + DP + Hai con trỏ**: cố định cận dưới `L`, chặt nhị phân cận trên `R` nhỏ nhất sao cho chia được thành `K` đoạn đều có tổng trong `[L, R]`.",
   "idea": "Sort theo `v[i]`, dựng mảng cộng dồn `pref` của `f[i]`.\nViết hàm `feasible(L, R)` dùng DP `can[i]` (tiền tố `1..i` chia được thành `k` đoạn tổng thuộc `[L, R]`): nhờ cộng dồn trên `can` và 2 con trỏ `[l_ptr, r_ptr]` cho `L <= pref[i] - pref[j] <= R`, kiểm tra xong trong `O(n * K)`.\nSau đó duyệt các ứng viên `L` (giảm dần để cắt sớm) và tìm kiếm nhị phân `R`.",
   "pseudocode": "sort theo v[i], tính pref[0..n]\nhàm feasible(L, R):\n    can[0] = 1; lặp k = 1..K: dùng psum của can + 2 con trỏ kiểm tra có j sao cho L <= pref[i]-pref[j] <= R và can[j]==1\n    trả can[n] == 1\ngom mọi tổng đoạn <= total/K làm ứng viên L (sort giảm dần)\nvới mỗi L: cắt nếu cận dưới >= best; chặt nhị phân tìm R nhỏ nhất thỏa feasible(L, R)",

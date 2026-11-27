@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "comb-partition",
   "recognize": "Sinh tất cả các cách phân tích `N <= 20` thành tổng các số không giảm theo thứ tự từ điển.",
   "idea": "Truyền giá trị nhỏ nhất được phép chọn `minVal` vào hàm quay lui `Try(rem, minVal)` để tránh trùng lặp hoán vị (ví dụ chỉ sinh `1 1 2`, không sinh `1 2 1`).",
   "pseudocode": "Try(rem, minVal):\n  if rem == 0: in cur; return\n  for v = minVal .. rem:\n    cur.push_back(v)\n    Try(rem - v, v)\n    cur.pop_back()",

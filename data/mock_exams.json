@@ -1,222 +1,261 @@
 {
   "exam_rules": {
     "duration_seconds": 7200,
-    "problem_count": 5,
+    "problem_count": 4,
     "max_score": 10.0,
-    "points_per_problem": 2.0,
-    "midterm_note": "Đề Giữa kỳ chỉ giới hạn từ Chương 1 đến hết Quy hoạch động (Chương 4B), tuyệt đối không có Đồ thị (Graph).",
-    "final_note": "Đề Cuối kỳ bao phủ toàn bộ học phần (bao gồm thêm Đồ thị, Cây khung, Đường đi ngắn nhất, Luồng/Cặp ghép, Bitmask DP và Truy vấn Log lớn).",
+    "points_per_problem": 2.5,
+    "midterm_note": "Đề Giữa kỳ gồm đúng 4 bài trong 120 phút (mặc định 2.50 điểm/bài, giới hạn từ Chương 1 đến hết Quy hoạch động Chương 4B, tuyệt đối không có Đồ thị Chương 5).",
+    "final_note": "Đề Cuối kỳ gồm 5 bài trong 120 phút (2.00 điểm/bài), bao phủ toàn bộ học phần gồm thêm Đồ thị, Cây khung, Đường đi ngắn nhất, Luồng/Cặp ghép và Bitmask DP.",
     "slots": [
       {
         "slot": 1,
-        "label": "Câu 1 · Dễ — Mảng cơ bản (2.0đ)",
+        "label": "Câu 1 · Khởi động Mảng / Map đếm tần suất (2.5đ)",
         "elo_range": "800 – 950",
-        "target_minutes": 10,
-        "desc": "Bài dễ khởi động: tìm max/min, tính tổng, đếm điều kiện cơ bản trong 1 vòng lặp."
+        "target_minutes": 15,
+        "desc": "Bài lấy điểm chắc chắn đầu giờ: duyệt mảng 1 vòng, thống kê ngưỡng, đoạn tăng dài nhất hoặc đếm cặp bằng Map."
       },
       {
         "slot": 2,
-        "label": "Câu 2 · 2 Con trỏ / Sliding Window / Prefix Sum (2.0đ)",
-        "elo_range": "950 – 1300",
-        "target_minutes": 20,
-        "desc": "Hai con trỏ, Cửa sổ trượt (Sliding Window), Mảng cộng dồn 1D/2D (Prefix Sum)."
+        "label": "Câu 2 · 2 Con trỏ / Prefix Sum / STL Động (2.5đ)",
+        "elo_range": "950 – 1250",
+        "target_minutes": 25,
+        "desc": "Cửa sổ trượt độ dài K, Mảng cộng dồn 1D/2D, Hai con trỏ hoặc mô phỏng cấu trúc STL (Max-Heap, Stack, Queue, Set)."
       },
       {
         "slot": 3,
-        "label": "Câu 3 · Quay lui (Backtracking) (2.0đ)",
-        "elo_range": "1100 – 1500",
-        "target_minutes": 25,
-        "desc": "Quay lui sinh tập con, tổ hợp K phần tử, điền dấu hoặc tìm đường trên lưới nhỏ."
+        "label": "Câu 3 · Quay lui & Nhánh cận (2.5đ)",
+        "elo_range": "1100 – 1650",
+        "target_minutes": 35,
+        "desc": "Quay lui sinh tập con/tổ hợp, gán chữ số, loang lưới 4 hướng (Matrix) hoặc Nhánh cận phân công / lộ trình (BCA, CBUS)."
       },
       {
         "slot": 4,
-        "label": "Câu 4 · Quy hoạch động (Dynamic Programming) (2.0đ)",
-        "elo_range": "1150 – 1600",
+        "label": "Câu 4 · Quy hoạch động & Tối ưu phân loại (2.5đ)",
+        "elo_range": "1150 – 1850",
+        "target_minutes": 45,
+        "desc": "Quy hoạch động 1 chiều, Ba lô 0/1 & Unbounded, Dãy con LIS biến thể, Lưới 2D; hoặc biến thể Tham lam / Chia để trị / CVRP."
+      }
+    ],
+    "final_slots": [
+      {
+        "slot": 1,
+        "label": "Câu 1 · Dễ — Mảng / Xử lý cơ bản (2.0đ)",
+        "elo_range": "850 – 1200",
+        "target_minutes": 12,
+        "desc": "Bài khởi động lấy nhanh 2.0 điểm đầu giờ bằng duyệt mảng, tính bậc thang hoặc BFS cơ bản."
+      },
+      {
+        "slot": 2,
+        "label": "Câu 2 · Cộng dồn / 2 Con trỏ / Đồ thị cơ bản (2.0đ)",
+        "elo_range": "1100 – 1350",
+        "target_minutes": 20,
+        "desc": "Prefix Sum 1D/2D, Dijkstra chuẩn hoặc Cây khung nhỏ nhất Kruskal trên đồ thị."
+      },
+      {
+        "slot": 3,
+        "label": "Câu 3 · Quay lui / Nhánh cận / DFS Đồ thị (2.0đ)",
+        "elo_range": "1200 – 1500",
+        "target_minutes": 25,
+        "desc": "Quay lui tổ hợp, Nhánh cận phân công hoặc DFS/Tarjan xử lý truy vấn giao dịch."
+      },
+      {
+        "slot": 4,
+        "label": "Câu 4 · Quy hoạch động Trạng thái / Dãy con (2.0đ)",
+        "elo_range": "1350 – 1700",
         "target_minutes": 30,
-        "desc": "Quy hoạch động 1 chiều, Ba lô / Đổi tiền, Dãy con tăng LIS, Đan dấu hoặc Lưới 2D."
+        "desc": "QHĐ xâu đối xứng LPS, D-tăng, 2D LIS, Đổi tiền/Xúc xắc OTP hoặc Cổ phiếu K giao dịch."
       },
       {
         "slot": 5,
-        "label": "Câu 5 · NP-hard / Nhánh cận (Siêu khó · 2.0đ)",
-        "elo_range": "1550 – 2000",
-        "target_minutes": 35,
-        "desc": "Giữa kỳ: Bài toán NP-hard & Nhánh cận (BCA, CBUS, CVRP, TSP, Phân hoạch cân bằng). Cuối kỳ: Đồ thị nâng cao, Bitmask DP, Steiner Tree."
+        "label": "Câu 5 · Đồ thị Nâng cao & Bitmask DP (2.0đ)",
+        "elo_range": "1650 – 2000",
+        "target_minutes": 33,
+        "desc": "Phân loại điểm 9–10 Cuối kỳ: Cặp ghép 2 phía, Luồng Dinic, Held-Karp Bitmask DP, Cây Steiner."
       }
     ]
   },
   "presets": [
     {
-      "id": "gk-de-01",
-      "title": "Đề Giữa kỳ Chuẩn #1 — Chuẩn cấu trúc đề 2024.1",
+      "id": "gk-real-2025-1",
+      "title": "Đề Giữa kỳ Thật 2025.1 (Kíp 1) — Nguyên bản 4 bài (2.5đ × 4)",
       "track": "midterm",
-      "problems": [
-        "gk-count-positive",
-        "gk-k-subseq-weight",
-        "gk-subset-sum-ab",
-        "gk-grid-paths-obstacles",
-        "gk-bca-credit"
-      ],
-      "teacher_intro": "Đề bám sát cấu trúc đề thi Giữa kỳ 2024.1: câu 1 đếm số lần nhận tiền, câu 2 cửa sổ trượt đếm dãy con k phần tử tổng bằng m, câu 3 quay lui đếm tập con tổng trong [A, B], câu 4 quy hoạch động đếm đường đi trên lưới có chướng ngại vật, và câu 5 chốt bằng bài Nhánh cận phân công giảng dạy BCA.",
-      "avg_elo": 1140
-    },
-    {
-      "id": "gk-de-02",
-      "title": "Đề Giữa kỳ Chuẩn #2 — Chuẩn cấu trúc đề 2022.1 & 2023.2",
-      "track": "midterm",
-      "problems": [
-        "gk-stock-increasing",
-        "gk-even-subarrays",
-        "gk-k-comb-sum-m",
-        "gk-no-2-adjacent",
-        "gk-cbus-stops"
-      ],
-      "teacher_intro": "Câu 1 tìm chuỗi ngày chứng khoán tăng liên tiếp dài nhất, câu 2 dùng mảng cộng dồn đếm đoạn tổng chẵn (chú ý mốc S[0] = 0), câu 3 quay lui tổ hợp K phần tử tổng bằng m, câu 4 quy hoạch động chọn phần tử không kề nhau, và câu 5 là bài xe buýt CBUS giới hạn số điểm dừng.",
-      "avg_elo": 1220
-    },
-    {
-      "id": "gk-de-03",
-      "title": "Đề Giữa kỳ Chuẩn #3 — Chuẩn cấu trúc đề 2024.2",
-      "track": "midterm",
-      "problems": [
-        "gk-max-positive-subarray",
-        "hs-k-subseq-even",
-        "gk-digits-hust-soict",
-        "gk-treasure-grid",
-        "hs-cbus"
-      ],
-      "teacher_intro": "Tập trung vào kỹ năng duyệt mảng và Quy hoạch động trên lưới: câu 1 tìm đoạn toàn dương có tổng lớn nhất, câu 2 cửa sổ trượt đếm dãy con k phần tử tổng chẵn, câu 3 quay lui điền chữ số HUST + SOICT = N, câu 4 quy hoạch động tìm đường đến kho báu trên lưới 2D, và câu 5 nhánh cận tuyến xe buýt CBUS chuẩn.",
-      "avg_elo": 1200
-    },
-    {
-      "id": "gk-de-04",
-      "title": "Đề Giữa kỳ Chuẩn #4 — Chuẩn cấu trúc đề 2025.1",
-      "track": "midterm",
+      "is_real_exam": true,
+      "weights": [2.5, 2.5, 2.5, 2.5],
       "problems": [
         "gk-count-group",
         "gk-resource-allocation",
-        "hs-binary-contains-111",
-        "gk-supermarket-knapsack",
-        "gk-partition-3-groups"
+        "ck-matrix-max-reward",
+        "gk-supermarket-knapsack"
       ],
-      "teacher_intro": "Đề mô phỏng kỳ thi Giữa kỳ 2025.1: câu 1 đếm nhóm sinh viên theo điểm, câu 2 trượt cửa sổ tìm đoạn k số 0 liên tiếp, câu 3 quay lui sinh xâu nhị phân chứa '111', câu 4 ba lô mua sắm không giới hạn (Unbounded Knapsack), và câu 5 chia 3 nhóm cân bằng bằng nhánh cận.",
-      "avg_elo": 1170
+      "teacher_intro": "Nguyên bản 100% đề thi Giữa kỳ 2025.1 (Kíp 1 - 4 bài × 2.5đ): Bài 1 Count group đếm nhóm sinh viên có điểm t; Bài 2 Resource allocation trượt cửa sổ đếm đoạn k số 0 liên tiếp; Bài 3 Matrix quay lui + nhánh cận tìm đường đơn 4 hướng phần thưởng lớn nhất; Bài 4 Super market quy hoạch động Ba lô mua nhiều lần (Unbounded Knapsack).",
+      "avg_elo": 1100
     },
     {
-      "id": "gk-de-05",
-      "title": "Đề Giữa kỳ Chuẩn #5 — Tổng hợp HUSTack & Chặt nhị phân",
+      "id": "gk-real-2023-2",
+      "title": "Đề Giữa kỳ Thật 2023.2 (Kíp 2) — Nguyên bản 4 bài (Thang 3–3–3–1)",
       "track": "midterm",
+      "is_real_exam": true,
+      "weights": [3.0, 3.0, 3.0, 1.0],
       "problems": [
-        "hs-sort-int",
-        "hs-longest-bounded-maxseq",
-        "hs-knight-move-score",
-        "hs-drone-pickup",
-        "hs-bacp"
+        "gk-longest-alternating-parity-subarray",
+        "gk-cbus-min-distance",
+        "gk-longest-decreasing-alternating-subseq",
+        "gk-postman-minmax-vrp"
       ],
-      "teacher_intro": "Đề rèn kỹ năng giải bài HUSTack: câu 1 sắp xếp mảng 10^6 phần tử nhanh, câu 2 dùng 2 con trỏ tìm đoạn dài nhất tổng <= Q, câu 3 quay lui mã đi tuần thu điểm lớn nhất, câu 4 quy hoạch động hành trình Drone thu hàng tối đa K chặng, và câu 5 nhánh cận xếp chương trình đào tạo BACP.",
-      "avg_elo": 1290
+      "teacher_intro": "Nguyên bản đề Giữa kỳ 2023.2 (Kíp 2) với thang điểm đặc biệt 3.0 – 3.0 – 3.0 – 1.0: Bài 1 (3đ) đoạn con liên tiếp chẵn lẻ xen kẽ dài nhất; Bài 2 (3đ) nhánh cận xe buýt CBUS ràng buộc quãng đường ngồi >= D; Bài 3 (3đ) QHĐ dãy con giảm ngặt chẵn lẻ xen kẽ; Bài 4 (1đ) tối ưu lộ trình K bưu tá Min-Max K-VRP.",
+      "avg_elo": 1600
     },
     {
-      "id": "gk-de-06",
-      "title": "Đề Giữa kỳ Chuẩn #6 — Thử thách Điểm 10 (Nặng Nhánh cận & DP)",
+      "id": "gk-real-2023-1",
+      "title": "Đề Giữa kỳ Thật 2023.1 (Nhóm 1) — Cặp bằng nhau, Sữa, Kho báu & CVRP",
       "track": "midterm",
+      "is_real_exam": true,
+      "weights": [2.5, 2.5, 2.5, 2.5],
       "problems": [
-        "gk-run",
-        "hs-triple-index-max",
-        "hs-material-cut",
-        "hs-gold-mining",
-        "hs-cvrp"
-      ],
-      "teacher_intro": "Đề nâng cao dành cho mục tiêu 9–10 điểm Giữa kỳ: câu 1 cắt dãy thành ít đoạn tăng nhất (RUN), câu 2 tối đa hóa biểu thức bộ ba chỉ số bằng mảng cộng dồn, câu 3 quay lui cắt tấm chữ nhật 2D, câu 4 quy hoạch động khai thác vàng ràng buộc [L1, L2], và câu 5 định tuyến đội xe tải giao hàng CVRP.",
-      "avg_elo": 1440
-    },
-    {
-      "id": "gk-de-2020-2021",
-      "title": "Đề Giữa kỳ 2020–2021 — Kinh điển HUST (RUN, DIGITS, LAIS, SCHEDULE)",
-      "track": "midterm",
-      "problems": [
-        "gk-run",
-        "gk-even-subarrays",
-        "gk-digits-hust-soict",
-        "gk-lais",
-        "gk-schedule"
-      ],
-      "teacher_intro": "Tuyển chọn các bài kinh điển các kỳ 2020.1 – 2021.2: câu 1 đếm số đoạn tăng ngặt (RUN), câu 2 mảng cộng dồn đếm đoạn tổng chẵn, câu 3 quay lui điền chữ số HUST + SOICT = N, câu 4 quy hoạch động dãy con đan dấu trị tuyệt đối tăng ngặt (LAIS), và câu 5 nhánh cận lập lịch môn học ít ngày nhất (Schedule).",
-      "avg_elo": 1270
-    },
-    {
-      "id": "gk-de-2022-2",
-      "title": "Đề Giữa kỳ 2022.2 — PM2.5, Lưu lượng mạng & Phân hoạch 3 nhóm",
-      "track": "midterm",
-      "problems": [
-        "gk-air-quality-pm25",
-        "gk-network-traffic-overload",
-        "gk-grid-paths-bounded-sum",
-        "hs-nurse",
-        "gk-partition-3-groups"
-      ],
-      "teacher_intro": "Bám sát đề Giữa kỳ 2022.2: câu 1 thống kê chất lượng không khí PM2.5, câu 2 mảng cộng dồn phân tích lưu lượng mạng quá tải, câu 3 quay lui tìm đường đi trên lưới với tổng giới hạn, câu 4 quy hoạch động lập lịch trực y tá (Nurse), và câu 5 nhánh cận chia n phần tử thành 3 nhóm cân bằng nhất.",
-      "avg_elo": 1210
-    },
-    {
-      "id": "gk-de-2023-1",
-      "title": "Đề Giữa kỳ 2023.1 — Khuyến mại sữa, Kho báu & CVRP Xung đột",
-      "track": "midterm",
-      "problems": [
-        "gk-count-gt-c",
-        "gk-range-sum-queries",
+        "gk-equal-pairs",
         "gk-subset-sum-ab",
         "gk-treasure-grid",
         "gk-cvrp-conflict"
       ],
-      "teacher_intro": "Tái hiện đề Giữa kỳ 2023.1: câu 1 đếm phần tử vượt ngưỡng C, câu 2 truy vấn tổng đoạn 1D bằng Prefix Sum, câu 3 quay lui đếm tập con tổng trong [A, B], câu 4 quy hoạch động tìm đường đến kho báu trên lưới, và câu 5 bài toán giao vận có ràng buộc xung đột (CVRP with Conflicts).",
-      "avg_elo": 1190
+      "teacher_intro": "Nguyên bản 4 bài đề Giữa kỳ 2023.1 (Nhóm 1): Bài 1 đếm số cặp phần tử bằng nhau bằng Map O(n); Bài 2 Khuyến mại sữa (quay lui đếm tập con tổng đạt mốc năm thành lập); Bài 3 Kho báu (QHĐ lưới 2D đi tiến có ô quái vật và số âm); Bài 4 Giao vận Pepsi có cặp khách hàng xung đột (CVRP with Conflicts).",
+      "avg_elo": 1290
     },
     {
-      "id": "gk-de-2023-2",
-      "title": "Đề Giữa kỳ 2023.2 — Chứng khoán, Giảm đan dấu & K-VRP Bưu tá",
+      "id": "gk-real-2022-2",
+      "title": "Đề Giữa kỳ Thật 2022.2 — PM2.5, Lưu lượng mạng, Lưới <= E & Nhảy bước",
       "track": "midterm",
+      "is_real_exam": true,
+      "weights": [2.5, 2.5, 2.5, 2.5],
+      "problems": [
+        "gk-air-quality-pm25",
+        "gk-network-traffic-overload",
+        "gk-grid-paths-bounded-sum",
+        "gk-jump-game"
+      ],
+      "teacher_intro": "Nguyên bản 4 bài đề Giữa kỳ 2022.2 trên HUSTack: Bài 1 thống kê ngày không khí PM2.5 Tốt/Nguy hiểm; Bài 2 mảng cộng dồn xử lý 2*10^6 truy vấn lưu lượng mạng quá tải; Bài 3 quay lui liệt kê đường đi trong lưới tổng <= E theo thứ tự từ điển; Bài 4 Con đường huyền bí (Tham lam nhảy ít bước nhất O(n)).",
+      "avg_elo": 1090
+    },
+    {
+      "id": "gk-real-2022-1-k1",
+      "title": "Đề Giữa kỳ Thật 2022.1 (Kíp 1) — Khuôn vàng 4 bài kinh điển",
+      "track": "midterm",
+      "is_real_exam": true,
+      "weights": [2.5, 2.5, 2.5, 2.5],
+      "problems": [
+        "gk-k-subseq-weight",
+        "gk-insert-delete-max",
+        "gk-subset-sum-ab",
+        "gk-no-2-adjacent"
+      ],
+      "teacher_intro": "Nguyên bản đề Giữa kỳ 2022.1 (Kíp 1): Bài 1 cửa sổ trượt đếm k-subsequence tổng bằng m; Bài 2 mô phỏng lệnh insert và delete-max bằng priority_queue; Bài 3 quay lui đếm tập con tổng trong [A, B]; Bài 4 quy hoạch động chọn tập con tổng lớn nhất không có 2 phần tử kề nhau.",
+      "avg_elo": 1075
+    },
+    {
+      "id": "gk-real-2022-1-k2",
+      "title": "Đề Giữa kỳ Thật 2022.1 (Kíp 2) — K-Subseq [A,B], Heap, Tổ hợp & No-3-Adj",
+      "track": "midterm",
+      "is_real_exam": true,
+      "weights": [2.5, 2.5, 2.5, 2.5],
+      "problems": [
+        "gk-k-subseq-bounded",
+        "gk-insert-delete-max",
+        "gk-k-comb-sum-m",
+        "gk-no-3-adjacent"
+      ],
+      "teacher_intro": "Nguyên bản đề Giữa kỳ 2022.1 (Kíp 2): Bài 1 cửa sổ trượt đếm k-subsequence tổng thuộc [A, B]; Bài 2 mô phỏng Max-Heap (insert / delete-max); Bài 3 quay lui đếm tổ hợp K phần tử có tổng bằng m; Bài 4 quy hoạch động 1 chiều không chọn 3 phần tử liên tiếp.",
+      "avg_elo": 1110
+    },
+    {
+      "id": "gk-real-2021-2",
+      "title": "Đề Giữa kỳ Thật 2021.2 — Chứng khoán, Dãy chẵn, Ô chữ & Điền dấu +/-",
+      "track": "midterm",
+      "is_real_exam": true,
+      "weights": [2.5, 2.5, 2.5, 2.5],
       "problems": [
         "gk-stock-increasing",
-        "hs-sim-prefix-sum-2d",
-        "gk-partition-2-groups",
-        "gk-longest-decreasing-alternating-subseq",
-        "gk-postman-minmax-vrp"
+        "gk-even-subarrays",
+        "gk-binary-crossword",
+        "gk-insert-plus-minus"
       ],
-      "teacher_intro": "Tái hiện đề Giữa kỳ 2023.2 (Kíp 2): câu 1 chuỗi ngày chứng khoán tăng dài nhất, câu 2 mảng cộng dồn 2 chiều (2D Prefix Sum), câu 3 quay lui chia n túi tiền thành 2 nhóm cân bằng, câu 4 quy hoạch động dãy con giảm ngặt chẵn lẻ xen kẽ dài nhất, và câu 5 nhánh cận thu gom bưu kiện với K bưu tá (Min-Max K-VRP).",
-      "avg_elo": 1340
+      "teacher_intro": "Nguyên bản 4 bài đề Giữa kỳ 2021.2: Bài 1 tìm chuỗi ngày chứng khoán tăng liên tiếp dài nhất; Bài 2 mảng cộng dồn đếm dãy con liên tiếp tổng chẵn (nhớ mốc chẵn S[0]=0); Bài 3 đếm từ thuộc từ điển trong bảng ô chữ nhị phân N x N; Bài 4 quay lui/DP điền dấu + hoặc - đạt tổng b.",
+      "avg_elo": 1150
     },
     {
-      "id": "gk-de-2024-1",
-      "title": "Đề Giữa kỳ 2024.1 — Chu trình Manhattan, Kiến hình trụ & BCA LB",
+      "id": "gk-real-2020-1",
+      "title": "Đề Giữa kỳ Thật 2020.1 — RUN, Khủng long DINO, DIGITS & SEQMX",
       "track": "midterm",
+      "is_real_exam": true,
+      "weights": [2.5, 2.5, 2.5, 2.5],
+      "problems": [
+        "gk-run",
+        "gk-dino",
+        "gk-digits-hust-soict",
+        "gk-seqmx"
+      ],
+      "teacher_intro": "Nguyên bản 4 bài đề Giữa kỳ 2020.1: Bài 1 cắt dãy thành ít đoạn tăng nhất (RUN); Bài 2 mô phỏng chuồng Stack & hành lang Queue cho khủng long (DINO); Bài 3 quay lui điền chữ số HUST + SOICT = N; Bài 4 chặt nhị phân tìm đoạn dài >= k có trung bình cộng lớn nhất (SEQMX).",
+      "avg_elo": 1090
+    },
+    {
+      "id": "gk-pred-2026-01",
+      "title": "Đề Dự đoán GK 2026.1 #1 — Chuẩn khuôn 2025.1 (BCA & Kiến ống trụ)",
+      "track": "midterm",
+      "weights": [2.5, 2.5, 2.5, 2.5],
       "problems": [
         "gk-exam-passed",
         "gk-revenue-geq-d",
-        "gk-manhattan-cycles",
-        "gk-cylinder-ant",
-        "hs-bca-credit-lb"
+        "gk-bca-credit",
+        "gk-cylinder-ant"
       ],
-      "teacher_intro": "Tổng hợp các biến thể đề Giữa kỳ 2024.1: câu 1 đếm thí sinh đạt điểm (>= D), câu 2 hai con trỏ đếm đoạn ngày doanh thu >= D, câu 3 quay lui đếm chu trình Manhattan độ dài <= L, câu 4 quy hoạch động kiến ăn thức ăn trên ống hình trụ, và câu 5 phân công giảng dạy BCA có cận dưới số môn.",
-      "avg_elo": 1220
+      "teacher_intro": "Đề dự đoán sát khuôn 4 bài 2025.1 kết hợp tinh hoa 2024.1: Câu 1 đếm thí sinh qua môn (>= D); Câu 2 hai con trỏ đếm đoạn ngày doanh thu >= D; Câu 3 nhánh cận phân công giảng dạy cân bằng tín chỉ (BCA); Câu 4 QHĐ kiến bò trên ống hình trụ (chú ý duyệt cột ở vòng ngoài).",
+      "avg_elo": 1150
     },
     {
-      "id": "gk-de-2024-2",
-      "title": "Đề Giữa kỳ 2024.2 — K-Subseq, Dãy chẵn lẻ tăng & CBUS Đường tối thiểu",
+      "id": "gk-pred-2026-02",
+      "title": "Đề Dự đoán GK 2026.1 #2 — Biến thể Cheatsheet [VT] (CBUS & LIS Chẵn lẻ)",
       "track": "midterm",
+      "weights": [2.5, 2.5, 2.5, 2.5],
       "problems": [
-        "gk-exam-highest",
-        "gk-k-subseq-geq",
-        "gk-ctdlttud",
-        "gk-even-odd-inc-subseq",
-        "gk-cbus-min-distance"
+        "gk-count-positive",
+        "hs-longest-bounded-maxseq",
+        "hs-cbus",
+        "gk-even-odd-inc-subseq"
       ],
-      "teacher_intro": "Bộ đề luyện tổng hợp 2024: câu 1 tìm điểm cao nhất kỳ thi, câu 2 cửa sổ trượt đếm dãy con k phần tử tổng >= D, câu 3 quay lui điền chữ số CTDLGT + TTUD = N, câu 4 quy hoạch động dãy con chẵn lẻ tăng dài nhất, và câu 5 nhánh cận CBUS ràng buộc quãng đường ngồi xe tối thiểu D.",
+      "teacher_intro": "Đề luyện tốc độ 4 khung cốt lõi trong Cheatsheet [VT]: Câu 1 đếm giao dịch nhận tiền (> 0); Câu 2 hai con trỏ tìm đoạn dài nhất tổng <= Q; Câu 3 nhánh cận xe buýt đón-trả khách CBUS chuẩn (cận dưới (2n+1-k)*cmin); Câu 4 QHĐ dãy con cùng tính chẵn lẻ không giảm dài nhất.",
       "avg_elo": 1210
+    },
+    {
+      "id": "gk-pred-2026-03",
+      "title": "Đề Dự đoán GK 2026.1 #3 — Tổ hợp Thực hành HUSTack (Cut 2D & Gold Mining)",
+      "track": "midterm",
+      "weights": [2.5, 2.5, 2.5, 2.5],
+      "problems": [
+        "gk-max-positive-subarray",
+        "hs-analyze-order-raised",
+        "hs-material-cut",
+        "hs-gold-mining"
+      ],
+      "teacher_intro": "Đề nâng cao lấy từ các bài đinh Thực hành HUSTack: Câu 1 đoạn toàn dương tổng lớn nhất; Câu 2 đổi HH:MM:SS ra giây + Prefix Sum thống kê đơn hàng; Câu 3 quay lui cắt tấm vật liệu chữ nhật 2D có xoay hình; Câu 4 QHĐ trượt cửa sổ Deque O(n) khai thác vàng khoảng cách [L1, L2].",
+      "avg_elo": 1310
+    },
+    {
+      "id": "gk-pred-2026-04",
+      "title": "Đề Dự đoán GK 2026.1 #4 — Săn Điểm 10 (Tham lam Heap, CBUS-Stops & Warehouse)",
+      "track": "midterm",
+      "weights": [2.5, 2.5, 2.5, 2.5],
+      "problems": [
+        "gk-count-gt-c",
+        "gk-robot-merge",
+        "gk-cbus-stops",
+        "hs-warehouse"
+      ],
+      "teacher_intro": "Đề thử thách mục tiêu 9.5 – 10.0 điểm: Câu 1 đếm vượt ngưỡng C; Câu 2 tham lam Min-Heap ghép kiện hàng Robot (GK 2024.2); Câu 3 biến thể CBUS giới hạn số điểm dừng tối đa của từng khách; Câu 4 QHĐ 2 chiều thu gom hàng Warehouse (nhảy <= D, tổng thời gian <= T).",
+      "avg_elo": 1290
     },
     {
       "id": "ck-de-01",
       "title": "Đề Cuối kỳ Chuẩn #1 — Chuẩn cấu trúc đề 2025.1",
       "track": "final",
+      "weights": [2.0, 2.0, 2.0, 2.0, 2.0],
       "avg_elo": 1270,
       "teacher_intro": "Sát đề thi Cuối kỳ 2025.1: 2 câu đầu lấy trọn 4 điểm nhanh bằng duyệt mảng và mảng cộng dồn 1D; câu 3 tìm tập phủ đỉnh nhỏ nhất trên đồ thị `n` nhỏ; câu 4 quy hoạch động xâu con đối xứng dài nhất (LPS); câu 5 tìm đường đi đơn trọng số lớn nhất bằng Bitmask DP.",
       "problems": [
@@ -231,6 +270,7 @@
       "id": "ck-de-02",
       "title": "Đề Cuối kỳ Chuẩn #2 — Chuẩn cấu trúc đề 2024.2 (Dijkstra & Xúc xắc)",
       "track": "final",
+      "weights": [2.0, 2.0, 2.0, 2.0, 2.0],
       "avg_elo": 1280,
       "teacher_intro": "Bám sát đề Cuối kỳ 2024.2: câu 1 tính tiền điện theo khung giờ, câu 2 mảng cộng dồn 2 chiều theo ngày và khách hàng, câu 3 quay lui chia 2 nhóm cân bằng, câu 4 quy hoạch động đếm tổng xúc xắc OTP, câu 5 đường đi ngắn nhất Dijkstra kèm khung giờ (Pareto Dijkstra).",
       "problems": [
@@ -245,8 +285,9 @@
       "id": "ck-de-03",
       "title": "Đề Cuối kỳ Chuẩn #3 — Chuẩn cấu trúc đề 2024.1 (Kíp 1 & Kíp 2)",
       "track": "final",
+      "weights": [2.0, 2.0, 2.0, 2.0, 2.0],
       "avg_elo": 1350,
-      "teacher_intro": "Đề kết hợp Đồ thị, Nhánh cận và QHĐ trạng thái: câu 1 đếm số lần nhận tiền, câu 2 đường đi ngắn nhất Dijkstra giao hàng, câu 3 nhánh cận phân công việc (hoặc Robot trên ma trận), câu 4 đầu tư chứng khoán tối đa `K` lần giao dịch, câu 5 TSP có ràng buộc thứ tự ưu tiên.",
+      "teacher_intro": "Đề kết hợp Đồ thị, Nhánh cận và QHĐ trạng thái: câu 1 đếm số lần nhận tiền, câu 2 đường đi ngắn nhất Dijkstra giao hàng, câu 3 nhánh cận Robot trên ma trận, câu 4 đầu tư chứng khoán tối đa `K` lần giao dịch, câu 5 TSP có ràng buộc thứ tự ưu tiên.",
       "problems": [
         "gk-count-positive",
         "ck-delivery-dijkstra",
@@ -259,6 +300,7 @@
       "id": "ck-de-04",
       "title": "Đề Cuối kỳ Chuẩn #4 — Chuẩn cấu trúc đề 2023.1 & 2023.2 (MST & 2D LIS)",
       "track": "final",
+      "weights": [2.0, 2.0, 2.0, 2.0, 2.0],
       "avg_elo": 1390,
       "teacher_intro": "Câu 1 đếm bộ ba tổng bằng `Q` bằng 2 con trỏ, câu 2 cây khung nhỏ nhất Kruskal trên đô thị có sẵn đường hầm (`ck-urban-mst`), câu 3 quay lui đếm cây khung trọng số `<= K`, câu 4 truy tìm kho báu 2D (sắp xếp tọa độ + LIS có trọng số), câu 5 quy hoạch động cắt khối đá 3D.",
       "problems": [
@@ -273,6 +315,7 @@
       "id": "ck-de-05",
       "title": "Đề Cuối kỳ Chuẩn #5 — Đặc sản Truy vấn Log lớn & Cây Steiner (2021.2 – 2022.1)",
       "track": "final",
+      "weights": [2.0, 2.0, 2.0, 2.0, 2.0],
       "avg_elo": 1520,
       "teacher_intro": "Đề tổng hợp các bài phân loại cao của năm 2021.2 và 2022.1: câu 1 thống kê đơn hàng thương mại điện tử, câu 2 cây khung biên giới Kruskal dừng sớm, câu 3 phân tích giao dịch ngân hàng (có DFS tìm chu trình độ dài `k`), câu 4 cắt thanh kim loại (Rod Cutting), câu 5 Cây Steiner nối tập đỉnh quan trọng `R`.",
       "problems": [
@@ -287,6 +330,7 @@
       "id": "ck-de-06",
       "title": "Đề Cuối kỳ Chuẩn #6 — Đồ thị toàn diện (Tarjan, Cặp ghép & Phân hoạch Cây)",
       "track": "final",
+      "weights": [2.0, 2.0, 2.0, 2.0, 2.0],
       "avg_elo": 1560,
       "teacher_intro": "Đề luyện sâu về Đồ thị & QHĐ Cuối kỳ: câu 1 kiểm tra đồ thị 2 phía bằng BFS, câu 2 tìm Khớp và Cầu bằng Tarjan, câu 3 quay lui xếp thời khóa biểu ICT, câu 4 dãy con D-tăng dài nhất, câu 5 phân tích dữ liệu công dân (BFS tổ tiên + Cặp ghép cực đại tìm tập không quan hệ cha-con).",
       "problems": [

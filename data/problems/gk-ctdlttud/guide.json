@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "perm-crypt",
   "recognize": "Bài toán điền chữ số đôi một khác nhau cho 6 chữ cái (`C, T, D, L, G, U`). Số cấu hình tối đa là `P(10, 6) = 151200`, nên dùng quay lui thử mọi chỉnh hợp.",
   "idea": "Dùng hàm quay lui `backtrack(idx)` gán lần lượt chữ số cho 6 chữ cái với mảng đánh dấu `used[10]` (riêng `C` và `T` thử từ `1..9`). Khi đủ 6 chữ cái, tính `CTDLGT + TTUD`, nếu bằng `N` thì tăng `ans`.",
   "pseudocode": "backtrack(idx):\n  Nếu idx == 6:\n    Tính ctdlgt và ttud từ d[0..5]\n    Nếu ctdlgt + ttud == N: ans++\n    return\n  start = (idx == 0 hoặc idx == 1) ? 1 : 0\n  Với val = start .. 9:\n    Nếu !used[val]:\n      used[val] = true; d[idx] = val\n      backtrack(idx + 1)\n      used[val] = false",

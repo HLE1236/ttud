@@ -50,7 +50,7 @@
         <span class="stat-mini-label">Hoàn thành</span>
         <strong id="top-ac-progress">0/0</strong>
       </div>
-      <div class="countdown-badge" id="countdown-badge">Mốc 29/11</div>
+      <button class="countdown-badge" id="countdown-badge" type="button" title="Bấm để cập nhật ngày thi Giữa kỳ đếm ngược">Mốc 29/11 ✎</button>
       <button class="icon-btn" id="theme-toggle" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng hoặc Tối"></button>
     </div>
   </header>
@@ -62,9 +62,9 @@
         <div class="surface hero-card">
           <div class="hero-head">
             <div class="hero-title-wrap">
-              <div class="eyebrow">Học theo bản chất từ Số 0 · Mỗi chặng làm chủ 1 dạng bài</div>
-              <h1>Lộ trình Học Thuật toán Ứng dụng (Giữa kỳ &amp; Cuối kỳ)</h1>
-              <p class="muted prose-lead">Thay vì nhồi nhiều dạng bài khác nhau vào cùng một buổi, lộ trình chia thành <strong>14 Chặng theo bản chất tư duy</strong>: <strong>Chặng 1–5</strong> Nền tảng STL, Cộng dồn, 2 Con trỏ, Tham lam &amp; Chia để trị; <strong>Chặng 6–8</strong> Quay lui &amp; Nhánh cận; <strong>Chặng 9–11</strong> Quy hoạch động (kết thúc phạm vi Giữa kỳ); <strong>Chặng 12–14</strong> Đồ thị Cuối kỳ.</p>
+              <div class="eyebrow">Cập nhật Cấu trúc Giữa kỳ 4 Bài (2.5đ × 4 · 120 phút) · Học theo bản chất từ Số 0</div>
+              <h1>Lộ trình Học Thuật toán Ứng dụng (Giữa kỳ 4 Bài &amp; Cuối kỳ 5 Bài)</h1>
+              <p class="muted prose-lead">Bám sát cấu trúc <strong>Đề Giữa kỳ 4 bài (10 điểm / 120 phút)</strong>: <strong>Chặng 1–4</strong> ăn chắc <strong>5.0 điểm</strong> ở <strong>Câu 1 &amp; Câu 2</strong> (Mảng, Map, Cộng dồn, 2 Con trỏ, STL); <strong>Chặng 6–8</strong> làm chủ <strong>Câu 3 (2.5đ)</strong> Quay lui &amp; Nhánh cận; <strong>Chặng 9–11 &amp; Chặng 5</strong> chinh phục <strong>Câu 4 (2.5đ)</strong> Quy hoạch động, Tham lam &amp; Chia để trị; <strong>Chặng 12–14</strong> Đồ thị Cuối kỳ.</p>
             </div>
             <div class="track-pills" id="roadmap-mode-switch" role="group" aria-label="Chế độ lộ trình" style="margin-bottom:8px;">
               <button class="filter-pill active" data-rmode="practice8">Luyện bài 8 ngày</button>
@@ -94,6 +94,8 @@
             <button class="theory-nav-item" data-chapter="path">Lộ trình học theo chương</button>
             <button class="theory-nav-item active" data-chapter="mindset">Phương pháp 4 bước</button>
             <button class="theory-nav-item" data-chapter="cheatsheet">Sổ tay nhận dạng dạng bài</button>
+            <button class="theory-nav-item" data-chapter="vt_cheatsheet">Cheatsheet Mốc Biến thể [VT]</button>
+            <button class="theory-nav-item" data-chapter="handbook">Ôn thi Quay lui &amp; DP (Tổng hợp)</button>
           </div>
           <div class="theory-sidebar-divider">Bài giảng học phần (Slide HUST)</div>
           <div class="theory-nav-list" id="theory-chapters-nav"></div>
@@ -109,8 +111,15 @@
           <input type="search" id="search-input" class="input-search" aria-label="Tìm kiếm bài toán" placeholder="Tìm theo tên bài, mã định danh hoặc nguồn đề (vd: 2024, Dijkstra, HUSTack)..." />
           <select id="filter-track" class="select-input" aria-label="Lọc theo kỳ thi">
             <option value="all">Tất cả học phần (GK + CK)</option>
-            <option value="midterm">Giữa kỳ (GK)</option>
+            <option value="midterm">Giữa kỳ (GK · 135 bài)</option>
             <option value="final">Cuối kỳ (CK)</option>
+          </select>
+          <select id="filter-slot" class="select-input" aria-label="Lọc theo vị trí câu Giữa kỳ">
+            <option value="all">Vị trí câu GK (Tất cả)</option>
+            <option value="1">GK Câu 1 · Mảng / Đếm cơ bản</option>
+            <option value="2">GK Câu 2 · 2 Con trỏ / Prefix / STL</option>
+            <option value="3">GK Câu 3 · Quay lui &amp; Nhánh cận</option>
+            <option value="4">GK Câu 4 · Quy hoạch động &amp; Tối ưu</option>
           </select>
           <select id="filter-topic" class="select-input" aria-label="Lọc theo chuyên đề">
             <option value="all">Tất cả chuyên đề</option>

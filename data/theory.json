@@ -280,56 +280,65 @@
     {
       "id": "chap3",
       "number": 3,
-      "title": "Chương 3: Quay lui (Backtracking) & Nhánh và Cận (Branch & Bound)",
+      "title": "Chương 3: Đệ quy, Quay lui (Backtracking) & Nhánh và Cận (Branch & Bound)",
       "source_lectures": [
         "lec4-chap3-recursion-branch-and-bound-cbus-binpacking-2D.pdf",
         "lec5-chap3-recursion-branch-and-bound-cvrp.pdf"
       ],
       "track": "midterm",
-      "summary": "Dùng hàm đệ quy Try(k) để duyệt qua mọi cách chọn khi n nhỏ (n <= 20..30), kết hợp hoàn tác trạng thái và cắt nhánh sớm bằng cận dưới để giải bài toán phân công (BCA, BACP), chia nhóm và tìm lộ trình (TSP, CBUS).",
-      "beginner_intuition": "Quay lui giống như đi trong mê cung có nhiều ngã rẽ: tại ngã rẽ thứ `k`, ta thử đi vào từng nhánh hợp lệ, đánh dấu lại rồi đi tiếp sang ngã rẽ `k + 1`. Khi đi tới ngõ cụt hoặc tới đích, ta lùi lại ngã rẽ `k`, **xóa dấu vết vừa đi** rồi thử nhánh tiếp theo. Nhánh và cận đơn giản là: nếu nhìn từ xa đã thấy nhánh này dù đi kiểu gì cũng tốn chi phí lớn hơn kỷ lục tốt nhất hiện có (`best`), ta không bước vào nhánh đó nữa.",
+      "summary": "Xây dựng tư duy đệ quy từ Ngăn xếp lời gọi hàm (Call Stack) và hoàn tác biến trạng thái, hệ thống hóa thành 6 dạng Quay lui và Nhánh cận dùng chung khung Try(1) theo chỉ số 1-based cho các bài n <= 20..30.",
+      "beginner_intuition": "Mọi bài Quay lui đều mô hình hóa lời giải bằng dãy biến quyết định x[1..m] trên một cây tìm kiếm theo chiều sâu (DFS). Tham số truyền theo giá trị (như k, curSum) là biến cục bộ riêng của từng tầng đệ quy, còn biến toàn cục (như used[], vis[][], load[]) dùng chung nên bắt buộc phải khôi phục lại giá trị cũ ngay sau lời gọi Try(k + 1). Nhánh và Cận bổ sung hàm ước lượng cận dưới (hoặc cận trên): nếu nhánh đang xét chắc chắn không thể cải thiện kỷ lục best hiện tại, ta cắt bỏ toàn bộ cây con đó ngay lập tức.",
       "how_to_think": [
-        "Hỏi rõ tại bước `k`, mình đang quyết định cái gì? (Chọn hay không chọn phần tử `k`? Giao môn `k` cho giảng viên nào? Điểm dừng thứ `k` của xe buýt là điểm nào?).",
-        "Viết điều kiện kiểm tra hợp lệ `check(v, k)` trước khi chọn `v`.",
-        "Hễ có dòng cập nhật trạng thái trước `Try(k + 1)` thì bắt buộc phải có dòng hoàn tác ngược lại ngay sau `Try(k + 1)`.",
-        "Với bài tìm Min chi phí hành trình (TSP, CBUS): tìm cạnh nhỏ nhất `cmin`, chỉ gọi `Try(k + 1)` khi `chi_phí_hiện_tại + (số_cạnh_còn_lại) * cmin < best`.",
-        "Với bài tìm Min của tải lớn nhất (BCA, Chia nhóm): chỉ thử gán vào nhóm/giảng viên `v` khi `load[v] + w[k] < best`."
+        "Bước 1 — Xác định rõ tại bước k (bắt đầu từ Try(1)) ta đang quyết định biến x[k] nào và khi nào đủ cấu hình (k > m hoặc k == m).",
+        "Bước 2 — Chọn đúng miền ứng viên cho 1 trong 6 dạng: {0, 1} (Nhị phân/Tập con), [x[k-1]+1 .. n-K+k] (Tổ hợp), 1..n kèm used[] (Hoán vị), 4/8 hướng kèm vis[][] (Lưới), 1..m kèm load[] (Phân công), hoặc 1..2n kèm điều kiện đón-trả (Hành trình).",
+        "Bước 3 — Kiểm tra tính hợp lệ check(v, k) trước khi ghi nhận lựa chọn.",
+        "Bước 4 — Nếu sửa biến toàn cục trước Try(k + 1), phải có lệnh hoàn tác ngược lại ngay sau Try(k + 1).",
+        "Bước 5 — Cắt nhánh bằng kỷ lục best: load[v] + crd[k] >= best (BCA/Chia nhóm) hoặc f + (số chặng còn lại) * cmin >= best (TSP/CBUS)."
       ],
-      "template_cpp": "void Try(int k) {\n    for (int v : candidates(k)) {\n        if (!check(v, k)) continue;\n        // 1. Ghi nhan lua chon\n        x[k] = v; vis[v] = true; curCost += cost(k, v);\n\n        if (k == n) {\n            best = min(best, curCost);\n        } else if (curCost + (n - k) * cmin < best) {\n            Try(k + 1); // 2. Chi di tiep neu can duoi < best\n        }\n\n        // 3. Hoan tac (Backtrack!)\n        curCost -= cost(k, v); vis[v] = false;\n    }\n}",
+      "template_cpp": "void Try(int k) {\n    for (int v : ung_vien(k)) {\n        if (!check(v, k)) continue;          // 1. Kiem tra rang buoc\n        x[k] = v; cap_nhat_trang_thai(v, k); // 2. Ghi nhan\n\n        if (k == m) {\n            cap_nhat_ky_luc();               // 3. Du cau hinh -> xu ly\n        } else if (can_duoi() < best) {\n            Try(k + 1);                      // 4. Cat canh neu can >= best\n        }\n\n        hoan_tac_trang_thai(v, k);           // 5. Bat buoc hoan tac!\n    }\n}",
       "common_mistakes": [
-        "Quên hoàn tác biến trạng thái (`vis[v] = false`, `load[v] -= crd[k]`) sau khi hàm đệ quy kết thúc.",
-        "Quên cộng chi phí cạnh cuối cùng quay về bến xuất phát `0` (`c[v][0]`) trong bài TSP và CBUS.",
-        "Ước lượng cận dưới quá lớn làm cắt mất nghiệm đúng."
+        "Quên hoàn tác biến toàn cục (`used[v] = false`, `vis[r][c] = false`, `load[v] -= crd[k]`, `f -= stepCost`) ngay sau lời gọi đệ quy.",
+        "Cắt nhánh `curSum > B` khi dãy đầu vào có chứa số âm.",
+        "Quên cộng cạnh quay về điểm `0` (`c[v][0]`) hoặc tính thiếu cạnh cuối trong cận dưới `(2n + 1 - k) * cmin` ở bài TSP và CBUS.",
+        "Dùng Quay lui thuần cho các bài giới hạn lớn (`gk-insert-plus-minus` với n=30, `hs-queen-large-multi` với n=10^4, `hs-tsp-large` với n=1000)."
       ],
       "problems": [
         "hs-binary-seq-gen",
         "hs-binary-no-11",
-        "hs-permutation-gen",
-        "hs-sum-int-partition",
-        "gk-subset-sum-ab",
-        "gk-k-comb-sum-m",
         "hs-binary-contains-111",
         "hs-binary-no-substr",
+        "gk-subset-sum-ab",
         "gk-insert-plus-minus",
-        "hs-sudoku-count",
+        "gk-k-comb-sum-m",
+        "hs-sum-int-partition",
+        "hs-permutation-gen",
+        "gk-ctdlttud",
+        "gk-digits-hust-soict",
+        "gk-grid-paths-bounded-sum",
         "ck-matrix-max-reward",
         "hs-knight-move-score",
+        "hs-sudoku-count",
+        "hs-material-cut",
         "hs-timetable-ict-count",
         "hs-count-spanning-trees-k",
-        "hs-material-cut",
         "hs-queen-large-multi",
         "gk-partition-2-groups",
-        "gk-partition-3-groups",
-        "gk-task-assignment",
-        "hs-tsp",
         "gk-bca-credit",
+        "gk-task-assignment",
+        "gk-partition-3-groups",
         "hs-bacp",
+        "hs-bca-credit-lb",
+        "gk-schedule",
         "hs-timetable-min-max-load",
+        "hs-balanced-set-partition",
+        "gk-manhattan-cycles",
+        "hs-tsp",
         "hs-cbus",
         "gk-cbus-stops",
-        "hs-bca-credit-lb",
-        "hs-balanced-set-partition",
+        "gk-cbus-min-distance",
         "hs-cvrp",
+        "gk-cvrp-conflict",
+        "gk-postman-minmax-vrp",
         "hs-tsp-large"
       ]
     },
@@ -373,59 +382,66 @@
     {
       "id": "chap4b",
       "number": 5,
-      "title": "Chương 4B: Quy hoạch động (Dynamic Programming)",
+      "title": "Chương 4B: Quy hoạch động (Dynamic Programming — Top-Down đến Bottom-Up)",
       "source_lectures": [
         "lec8-chap4-dynamic-programming-overview-money-change.pdf",
         "lec9-chap4-dynamic-programming-LIS.pdf",
         "lec10-chap4-dynamic-programming-tsp.pdf"
       ],
       "track": "midterm",
-      "summary": "Làm chủ 5 bước xây dựng Quy hoạch động cho 5 nhóm bài luôn có trong đề thi Giữa kỳ và Cuối kỳ: Tuyến tính 1 chiều (Cầu thang, Không kề), Dãy con & Xâu (LIS, LCS, Đối xứng), Ba lô & Đổi tiền, Lưới 2D/3D và Mua bán chứng khoán.",
-      "beginner_intuition": "Quy hoạch động thực chất là: thay vì đệ quy tính đi tính lại cùng một câu hỏi, ta lập một cái bảng `dp[]` và điền kết quả từ bài toán nhỏ nhất (`i = 0, 1`) tăng dần lên bài toán lớn (`i = n`). Khi đứng ở bước `i`, mọi bước trước đó (`i-1`, `i-2`...) đều đã có sẵn con số kết quả trong bảng, ta chỉ việc lấy ra cộng/so sánh trong `O(1)`.",
+      "summary": "Hệ thống hóa 6 nhóm Quy hoạch động theo bản chất trạng thái và đồ thị phụ thuộc: Tuyến tính 1D, Chọn/Không chọn & Ba lô (0/1 vs Unbounded) & Đổi tiền, Dãy con LIS & biến thể, Hai xâu LCS, Lưới 2D một hướng, và Máy trạng thái / DP Trên đoạn (Cuối kỳ).",
+      "beginner_intuition": "Quy hoạch động giải các bài toán có hai tính chất: bài toán con gối nhau (cùng một câu hỏi bị gọi lặp nhiều lần trong đệ quy) và cấu trúc con tối ưu (lời giải tốt nhất ở bước sau chỉ phụ thuộc vào kết quả tối ưu của bước trước mà không phụ thuộc đường đi cụ thể). Từ hàm đệ quy có nhớ (Top-Down), ta chuyển sang điền bảng từ bài toán nhỏ đến lớn (Bottom-Up) để chạy nhanh, không tràn stack và tối ưu bộ nhớ.",
       "how_to_think": [
-        "Trước khi gõ code, viết rõ 1 câu tiếng Việt định nghĩa `dp[i]` là gì (ví dụ: `dp[i]` là tổng lớn nhất chọn được trong `i` phần tử đầu tiên).",
-        "Xét hành động ở phần tử cuối cùng `a[i]`: nếu không chọn `a[i]` thì lấy từ `dp[i-1]`; nếu chọn `a[i]` thì cộng `a[i]` với trạng thái hợp lệ ngay trước đó (như `dp[i-2]` khi cấm chọn 2 số kề nhau).",
-        "Bài toán Ba lô / Đổi tiền với giới hạn `W`: nếu mỗi món được lấy **nhiều lần** thì duyệt `w` **tăng dần** (`cost -> W`); nếu mỗi món chỉ lấy **1 lần** thì duyệt `w` **giảm dần** (`W -> cost`).",
-        "Bài toán Dãy con tăng dài nhất (LIS): `n <= 5000` dùng 2 vòng `for` `dp[i] = max(dp[j] + 1)`; `n = 10^5` dùng mảng `tail` + `lower_bound`.",
-        "Bài toán đi trên lưới 2D có số âm và ô vật cản: khởi tạo bảng bằng `INF` (hoặc `-INF`), tuyệt đối không dùng `-1` làm dấu hiệu chưa tới được."
+        "Bước 1 — Định nghĩa rõ bằng tiếng Việt ý nghĩa của `dp[i]` hoặc `dp[i][j]` trước khi viết code.",
+        "Bước 2 — Tìm công thức chuyển trạng thái bằng cách xét hành động cuối cùng (bỏ `a[i]` hay lấy `a[i]`, nối từ `j < i` nào, đi vào `(i, j)` từ ô nào).",
+        "Bước 3 — Khởi tạo trạng thái cơ sở (`dp[0]`, `dp[1]`, và `INF = 4e18` hoặc `-INF` nếu ô có thể mang giá trị âm).",
+        "Bước 4 — Xác định chiều vòng lặp: Ba lô 0/1 duyệt `w` GIẢM DẦN; Ba lô không giới hạn / Đổi tiền duyệt `w` TĂNG DẦN; DP trên đoạn `dp[l][r]` duyệt `len` tăng dần; lưới cột-sang-cột duyệt cột ngoài hàng trong.",
+        "Bước 5 — Lấy đúng đáp án (`dp[n]` hay `*max_element`) và dùng `long long` để tránh tràn số."
       ],
-      "template_cpp": "// 1. Khong chon 2 phan tu ke nhau:\ndp[0] = 0; dp[1] = a[1];\nfor (int i = 2; i <= n; i++) dp[i] = max(dp[i - 1], dp[i - 2] + a[i]);\n\n// 2. Ba lo khong gioi han so lan chon (Unbounded Knapsack):\nvector<long long> dp(W + 1, 0);\nfor (int i = 0; i < n; i++)\n    for (int w = cost[i]; w <= W; w++)\n        dp[w] = max(dp[w], dp[w - cost[i]] + val[i]);",
+      "template_cpp": "// 1. Khong chon 2 phan tu ke nhau (1-based):\ndp[0] = 0; dp[1] = a[1];\nfor (int i = 2; i <= n; i++) dp[i] = max(dp[i - 1], dp[i - 2] + a[i]);\n\n// 2. Ba lo 0/1 (1 lan -> w GIAM DAN) vs Khong gioi han (nhieu lan -> w TANG DAN):\nfor (int i = 1; i <= n; i++)\n    for (int w = W; w >= cost[i]; w--) dp01[w] = max(dp01[w], dp01[w - cost[i]] + val[i]);",
       "common_mistakes": [
-        "Dùng `int` thay vì `long long` ở bài Leo cầu thang (`n = 70` vượt `10^{18}`) hoặc bài tổng mảng.",
-        "Nhầm chiều vòng lặp `w` giữa Ba lô 0/1 (phải duyệt ngược) và Ba lô không giới hạn (duyệt xuôi).",
-        "Khai báo mảng 2 chiều `dp[10000][10000]` trong bài LCS gây vượt bộ nhớ 256MB (phải rút gọn còn 2 hàng `prev` và `cur`)."
+        "Dùng `int` thay vì `long long` ở bài Leo cầu thang (`n = 70`), tổng Ba lô hoặc lưới `1000 x 1000`.",
+        "Nhầm chiều vòng lặp `w` giữa Ba lô 0/1 (duyệt giảm dần `W -> cost[i]`) và Ba lô không giới hạn (duyệt tăng dần `cost[i] -> W`).",
+        "Dùng `-1` làm dấu hiệu không tới được trong bài lưới 2D có số âm (`gk-treasure-grid`).",
+        "Khai báo mảng `dp[10005][10005]` (~400 MB) trong `hs-lcs` gây vượt RAM 256 MB (phải nén thành 2 hàng `prev` và `cur`)."
       ],
       "problems": [
-        "gk-stock-increasing",
         "gk-climbing-stairs",
-        "hs-c-k-n",
-        "hs-domino",
+        "gk-stock-increasing",
+        "gk-longest-alternating-parity-subarray",
         "gk-no-2-adjacent",
-        "hs-max-even-subseq",
         "gk-no-3-adjacent",
+        "hs-domino",
         "hs-nurse",
+        "hs-max-even-subseq",
         "hs-max-subseq-div-k",
         "hs-gold-mining",
-        "ck-rod-cutting",
+        "hs-c-k-n",
         "gk-supermarket-knapsack",
         "hs-coin-exchange-dp",
+        "ck-rod-cutting",
         "ck-otp-dice-sum",
         "hs-warehouse",
         "hs-drone-pickup",
-        "ck-stock-k-transactions",
-        "ck-equal-freq-binning",
         "hs-multi-knapsack-large",
-        "hs-lcs",
         "hs-longest-inc-subseq",
+        "gk-even-odd-inc-subseq",
         "ck-d-increasing-subseq",
-        "ck-longest-palindrome-subseq",
-        "ck-interleaving-strings",
+        "gk-lais",
+        "gk-longest-decreasing-alternating-subseq",
         "ck-treasure-2d-lis",
         "hs-max-weighted-disjoint-seg",
         "hs-k-inversion",
-        "hs-max-score-table",
+        "hs-lcs",
+        "ck-interleaving-strings",
+        "gk-grid-paths-obstacles",
         "gk-treasure-grid",
+        "hs-max-score-table",
+        "gk-cylinder-ant",
         "hs-largest-black-subrect",
+        "ck-longest-palindrome-subseq",
+        "ck-stock-k-transactions",
+        "ck-equal-freq-binning",
         "ck-stone-castle-3d",
         "hs-pick-non-adj-table"
       ]
@@ -509,5 +525,1745 @@
         "hs-robot-in-factory"
       ]
     }
-  ]
+  ],
+  "exam_handbook": {
+    "title": "Tổng hợp Ôn thi Quay lui & Quy hoạch động (C++ 1-based)",
+    "subtitle": "Tài liệu hệ thống hóa toàn diện dành cho kỳ thi Giữa kỳ (29/11) và Cuối kỳ TTUD — biên soạn dựa trên kho đề HUST 2016–2025.",
+    "tabs": [
+      {
+        "id": "overview",
+        "label": "Phạm vi & Xác suất đề thi",
+        "title": "Phạm vi Ôn tập Giữa kỳ (29/11) & Thực tế Đề thi 2016–2025",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "1. Bối cảnh và mục tiêu ôn tập"
+          },
+          {
+            "type": "prose",
+            "text": "Tài liệu này được biên soạn lại phục vụ ôn thi hai chuyên đề cốt lõi của học phần **Thuật toán ứng dụng (TTUD)** bằng ngôn ngữ C++17 theo hướng lập trình thi đấu trên hệ thống chấm bài tự động (HUSTack / Codeforces): **Quay lui (Backtracking)** — bao gồm cả phần mở rộng trực tiếp là **Nhánh và Cận (Branch and Bound)** — và **Quy hoạch động (Dynamic Programming)**."
+          },
+          {
+            "type": "prose",
+            "text": "Thông tin khung chương trình và mục tiêu ôn tập:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Ngày hiện tại:** 26/11/2026.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Mốc thi Giữa kỳ dự kiến :** 29/11/2026 (còn khoảng 3 ngày, tức tối 26/11, ngày 27/11 và ngày 28/11 trước khi bước vào ngày thi 29/11).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Mục tiêu kép:** Chuẩn bị cho cả **Kỳ thi Giữa kỳ** lẫn **Kỳ thi Cuối kỳ** tiếp theo; hướng tới mức điểm cao (9–10 điểm), bao gồm cả các bài Nhánh và Cận và Quy hoạch động mức phân loại.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Quỹ thời gian học:** 2–4 giờ mỗi ngày.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Nền tảng hiện có:** Đã biết C++ cơ bản (vòng lặp, mảng, hàm) và đã làm quen với thư viện chuẩn STL (`vector`, `map`, `set`, `stack`, `queue`, `priority_queue`), mảng cộng dồn (Prefix Sum), hai con trỏ (Two Pointers) và cửa sổ trượt (Sliding Window). Tuy nhiên, bạn chưa vững tư duy đệ quy, chưa giải được các bài Quay lui và Quy hoạch động, và chưa nắm chắc phần Tham lam, Chia để trị cũng như Tìm kiếm nhị phân.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "2. Phân tích cấu trúc đề thi thực tế và phạm vi chuyên đề"
+          },
+          {
+            "type": "prose",
+            "text": "Qua phân tích bộ đề thi các khóa trước (Giữa kỳ 2017.1–2025.1 và Cuối kỳ 2016.1–2025.1), hệ thống bài giảng học phần (`lec4`, `lec5`, `lec8`, `lec9`, `lec10`, `lec13`) và kho 195 bài thực hành của hệ thống (gồm 75 bài Quay lui, Nhánh cận và Quy hoạch động cùng 5 bài Bitmask/Tree DP ở Chương 5), cấu trúc đề thi chuẩn dài 120 phút gồm 5 câu (2,0 điểm/câu) với sự phân bố rõ rệt như sau:"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Vị trí câu",
+              "Kỳ thi Giữa kỳ",
+              "Kỳ thi Cuối kỳ",
+              "Vai trò của Quay lui & Quy hoạch động"
+            ],
+            "rows": [
+              [
+                "**Câu 1 (2đ)**",
+                "Duyệt mảng cơ bản, đếm điều kiện, dãy tăng liên tiếp",
+                "Duyệt mảng, xử lý chuỗi/log hoặc đồ thị cơ bản",
+                "Không yêu cầu Quay lui/DP (chủ yếu kiểm tra vòng lặp và chống tràn số `long long`)."
+              ],
+              [
+                "**Câu 2 (2đ)**",
+                "Mảng cộng dồn 1D/2D, Cửa sổ trượt, Hai con trỏ",
+                "Mảng cộng dồn, Hai con trỏ, hoặc Đồ thị cơ bản (Dijkstra/Kruskal)",
+                "Nền tảng bổ trợ; đôi khi có bài sử dụng tư duy cộng dồn kết hợp tìm kiếm."
+              ],
+              [
+                "**Câu 3 (2đ)**",
+                "**Quay lui thuần hoặc có ràng buộc nhẹ** (n ≤ 20)",
+                "**Quay lui hoặc Bài toán đồ thị / đếm trên cây nhỏ**",
+                "**Chắc chắn có mặt ở Giữa kỳ** và thường xuyên xuất hiện ở Cuối kỳ (ví dụ: `gk-subset-sum-ab`, `gk-k-comb-sum-m`, `gk-digits-hust-soict`, `ck-matrix-max-reward`, `ck-min-vertex-cover`)."
+              ],
+              [
+                "**Câu 4 (2đ)**",
+                "**Quy hoạch động cơ bản – trung bình**",
+                "**Quy hoạch động trung bình – nâng cao**",
+                "**Chắc chắn có mặt ở cả Giữa kỳ và Cuối kỳ** (ví dụ: DP 1D, Ba lô, Đổi tiền, LIS, Lưới 2D ở Giữa kỳ; LCS, LPS, Interleaving, 2D LIS, Stock K, Cắt thanh/Đá 3D ở Cuối kỳ)."
+              ],
+              [
+                "**Câu 5 (2đ)**",
+                "**Nhánh và Cận (Branch & Bound)** phân loại điểm 9–10",
+                "**Đồ thị nâng cao (Luồng, Cặp ghép) hoặc Bitmask DP / Tree DP**",
+                "Ở Giữa kỳ thường là BCA/BACP, CBUS biến thể, CVRP, chia 3 nhóm; ở Cuối kỳ có thể là Bitmask DP (`ck-max-simple-path`, `ck-steiner-tree`) hoặc Quy hoạch động/Nhánh cận khó."
+              ]
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Phân định phạm vi theo từng kỳ thi (chống học lệch và chống quá tải)"
+          },
+          {
+            "type": "prose",
+            "text": "Để không học sót kiến thức thi nhưng cũng không sa đà vào phần vượt quá phạm vi trước ngày thi 29/11, toàn bộ kiến thức hai chuyên đề được chia thành 3 vùng ranh giới rõ ràng:"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "**Vùng BẮT BUỘC cho Giữa kỳ (và làm nền tảng cho Cuối kỳ):**",
+                "subitems": [
+                  "Tư duy đệ quy cơ bản và cơ chế ngăn xếp lời gọi hàm (Call Stack).",
+                  "Khung chuẩn Quay lui `Try(k)`: sinh dãy nhị phân và tập con (`2^n`), sinh tổ hợp `C_n^k`, sinh hoán vị (n!) và gán chữ số khác nhau, quay lui trên lưới/ma trận nhỏ có ràng buộc.",
+                  "Nhánh và Cận cốt lõi: phân hoạch nhóm/cân bằng tải (BCA, chia 2–3 nhóm), tìm hành trình tối ưu với cận dưới `f + (số cạnh còn lại) × c_min` (TSP, CBUS).",
+                  "Quy hoạch động cốt lõi: tư duy Đệ quy có nhớ → Lập bảng Bottom-Up, DP tuyến tính 1 chiều (Cầu thang, Không chọn phần tử kề nhau, Đoạn con tổng chẵn/chia hết K), Bài toán Ba lô 0/1 & Không giới hạn và Đổi tiền, Dãy con tăng dài nhất LIS (`O(n^2)` và hiểu bản chất `O(n log n)`), DP trên lưới 2 chiều một hướng đi (có vật cản và số âm)."
+                ],
+                "subcodes": []
+              },
+              {
+                "text": "**Vùng NÊN NẮM & PHÁT TRIỂN (Luyện sau khi chắc vùng Bắt buộc, xuất hiện thường xuyên ở Cuối kỳ và một số đề Giữa kỳ khó):**",
+                "subitems": [
+                  "Nhánh và Cận nâng cao: biến thể CBUS (giới hạn số điểm dừng, quãng đường tối thiểu), BACP có thứ tự tiên quyết, Schedule lập lịch ngày, CVRP hai tầng (`TRY_Y` và `TRY_X` trong `lec5`).",
+                  "Quy hoạch động phát triển: DP 1 chiều kết hợp trạng thái tại bước i (`hs-nurse`, `hs-gold-mining` với deque), biến thể LIS (D-tăng, đan dấu LAIS, Weighted 2D LIS, đoạn thẳng rời nhau), DP trên 2 xâu (LCS có tối ưu bộ nhớ 2 hàng, Interleaving Strings), DP trên đoạn cơ bản (Xâu con đối xứng dài nhất `ck-longest-palindrome-subseq` — đã ra ở Cuối kỳ 2022.2 và 2025.1), DP theo trạng thái rời rạc (`ck-stock-k-transactions`), DP đa chiều có ngân sách/chặng (`hs-warehouse`, `hs-drone-pickup`)."
+                ],
+                "subcodes": []
+              },
+              {
+                "text": "**Vùng NGOÀI PHẠM VI GIỮA KỲ / MỞ RỘNG CHỈ CHO CUỐI KỲ:**",
+                "subitems": [
+                  "**Bitmask DP trên tập đỉnh / lưới mỏng** (`lec10` TSP, `hs-pick-non-adj-table`, `ck-max-simple-path`, `ck-steiner-tree`): không thuộc phạm vi Giữa kỳ chuẩn; chỉ học ở chặng hậu Giữa kỳ để giải Câu 5 Cuối kỳ hoặc thay thế Nhánh cận cho TSP khi n ≤ 20.",
+                  "**Quy hoạch động trên cây (Tree DP)** (`lec13`, `hs-max-independent-set-tree`, `hs-sum-path-on-tree`, `hs-k-longest-path-tree`): thuộc Chương 5 (Đồ thị), **tuyệt đối không thi ở Giữa kỳ** (nằm ngoài cấu trúc đề Giữa kỳ chuẩn); chỉ nhắc khái niệm liên hệ trong phần phân loại và học ở giai đoạn Cuối kỳ.",
+                  "**Thuật toán tìm kiếm cục bộ / Heuristic cho kích thước cực lớn** (`hs-queen-large-multi` với `n = 10^4`, `hs-tsp-large` với `n = 10^3`, `hs-balanced-set-partition` với `n = 10^4`): tuy được gắn thẻ ở Chương 3 trong kho web nhưng **không giải bằng Quay lui**, mà dùng Min-Conflicts, Nearest Neighbor + 2-opt hoặc Tham lam LPT. Những bài này được đánh dấu rõ để người học không nhầm lẫn về mặt thuật toán."
+                ],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "3. Đánh giá thực tế quỹ thời gian 3 ngày trước Giữa kỳ (29/11/2026)"
+          },
+          {
+            "type": "prose",
+            "text": "Với tư cách người giảng dạy trực tiếp, cần nói rõ một thực tế quan trọng để bạn có chiến lược đúng trong phòng thi:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Tổng thời gian thực học từ tối 26/11 đến hết tối 28/11 ở mức **2–4 giờ/ngày** chỉ vào khoảng **8–12 giờ** (nếu tính 3 buổi chiều/tối + 1 buổi sáng/chiều 28/11).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "Trong 8–12 giờ đó, nếu bạn xuất phát từ mức *chưa vững đệ quy và chưa giải được Quay lui/DP*, việc đặt mục tiêu giải thành thạo ngay mọi biến thể 9–10 điểm (như CVRP 2 tầng, 3D Stone Castle, hay Gold Mining dùng deque) trước sáng 29/11 là **không khả thi và rất rủi ro** (dễ dẫn tới quá tải, quên cả kiến thức cơ bản).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Chiến lược tối ưu trước ngày 29/11:**",
+                "subitems": [
+                  "Dành 70% thời gian trước Giữa kỳ để **khóa chặt 6–8 điểm chắc chắn**: ăn trọn Câu 1–2 (nền tảng đã có), giải đúng Câu 3 (Quay lui nhị phân/tập con/tổ hợp/hoán vị/lưới nhỏ) và Câu 4 (DP 1D, Knapsack/Coin, LIS, Lưới 2D cơ bản).",
+                  "Dành 30% thời gian còn lại nắm đúng **khung Nhánh cận cốt lõi của Câu 5** (cân bằng tải BCA, chia nhóm và cận dưới CBUS/TSP) và làm **ít nhất 1–2 đề thi thử bấm giờ 120 phút** vào ngày 28/11 để kiểm soát nhịp độ và ăn thêm điểm test nhỏ (hoặc AC trọn vẹn nếu gặp dạng quen).",
+                  "**Sau ngày 29/11**, sử dụng **Pha B (Lộ trình hướng tới Cuối kỳ)** để luyện sâu toàn bộ các dạng Quay lui/Nhánh cận phức tạp (CVRP, Schedule, Cut Material), các dạng DP phát triển (2 xâu, DP đoạn, DP trạng thái, Bitmask DP, Tree DP) nhằm đạt mục tiêu **9–10 điểm ở kỳ Cuối kỳ**."
+                ],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "BẢNG TỔNG HỢP XÁC SUẤT XUẤT HIỆN TRONG ĐỀ THI (CÓ CĂN CỨ TỪ KHO ĐỀ 2016–2025)"
+          },
+          {
+            "type": "prose",
+            "text": "Dưới đây là đánh giá thực tế dựa trên danh sách bài đã xuất hiện trong các đề Giữa kỳ (`2017.1`, `2020.1`, `2020.2`, `2021.2`, `2022.1`, `2022.2`, `2023.1`, `2023.2`, `2024.1`, `2024.2`, `2025.1`) và Cuối kỳ (`2016.1`, `2019.2`, `2020.1`, `2021.2`, `2022.1`, `2022.2`, `2023.1`, `2023.2`, `2024.1`, `2024.2`, `2025.1`):"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Nhóm dạng bài",
+              "Căn cứ trong đề thi đã lưu",
+              "Nhận định cho kỳ thi sắp tới"
+            ],
+            "rows": [
+              [
+                "**Quay lui Tập con / Tổ hợp K phần tử / Điền dấu**",
+                "`gk-subset-sum-ab` (GK 2022.1, GK 2023.1, CK 2024.1), `gk-k-comb-sum-m` (GK 2022.1), `gk-insert-plus-minus` (GK 2017.1, GK 2021.2)",
+                "**Khả năng xuất hiện rất cao ở Câu 3 Giữa kỳ** (và có thể gặp lại ở Câu 3 Cuối kỳ)."
+              ],
+              [
+                "**Quay lui Hoán vị / Gán chữ số / Lưới nhỏ**",
+                "`gk-digits-hust-soict` (GK 2020.1), `gk-ctdlttud` (GK 2020.2), `gk-grid-paths-bounded-sum` (GK 2022.2), `ck-matrix-max-reward` (GK 2025.1, CK 2024.1), `gk-manhattan-cycles` (GK 2024.1)",
+                "**Khả năng xuất hiện cao ở Câu 3 Giữa kỳ và Câu 3 Cuối kỳ** (đặc biệt dạng đường đi trên lưới nhỏ hoặc đồ thị nhỏ)."
+              ],
+              [
+                "**Nhánh cận Phân công / Chia nhóm / Lộ trình (BCA, CBUS, CVRP)**",
+                "`gk-schedule` (GK 2020.2, CK 2019.2), `gk-bca-credit` & `hs-bca-credit-lb` (GK 2024.1), `gk-cbus-stops` (GK 2023.2, GK 2024.1), `gk-cbus-min-distance` (GK 2023.2), `gk-cvrp-conflict` (GK 2023.1), `gk-postman-minmax-vrp` (GK 2023.2), `gk-partition-2-groups` (CK 2023.1), `gk-partition-3-groups` (CK 2022.2), `gk-task-assignment` (CK 2024.1)",
+                "**Rất đặc trưng cho Câu 5 Giữa kỳ** và thỉnh thoảng xuất hiện ở Câu 3 hoặc Câu 5 Cuối kỳ. Không khẳng định chắc chắn một bài cụ thể sẽ ra lại nguyên văn, nhưng mô hình *phân công có xung đột / chia nhóm cân bằng / lộ trình xe* xuất hiện ở hầu hết các đề Giữa kỳ gần đây."
+              ],
+              [
+                "**DP Tuyến tính 1D & Dãy con (LIS / Đan dấu)**",
+                "`gk-climbing-stairs` (GK 2024.1), `gk-no-2-adjacent` & `gk-no-3-adjacent` (GK 2022.1), `gk-longest-alternating-parity-subarray` (GK 2023.2), `gk-lais` (GK 2020.2), `gk-even-odd-inc-subseq` (GK 2024.1), `ck-d-increasing-subseq` (CK 2024.1), `ck-treasure-2d-lis` (CK 2023.1)",
+                "**Khả năng xuất hiện rất cao ở Câu 4 Giữa kỳ** và thường xuyên xuất hiện ở Câu 4 Cuối kỳ dưới dạng biến thể LIS có điều kiện."
+              ],
+              [
+                "**DP Ba lô / Đổi tiền / Lưới 2D**",
+                "`gk-supermarket-knapsack` (GK 2025.1), `gk-treasure-grid` (GK 2023.1), `gk-grid-paths-obstacles` (GK 2024.1), `gk-cylinder-ant` (GK 2024.1), `ck-rod-cutting` (CK 2023.2), `ck-otp-dice-sum` (CK 2024.2)",
+                "**Khả năng xuất hiện cao ở Câu 4 cả Giữa kỳ và Cuối kỳ.**"
+              ],
+              [
+                "**DP Hai xâu / Trên đoạn / Trạng thái (Cuối kỳ)**",
+                "`ck-longest-palindrome-subseq` (CK 2022.2, CK 2025.1), `ck-interleaving-strings` (CK 2024.1), `ck-stock-k-transactions` (CK 2024.1), `ck-stone-castle-3d` (CK 2023.1), `ck-equal-freq-binning` (CK 2024.1)",
+                "**Đặc trưng cho Câu 4 Cuối kỳ** (ít thấy ở Giữa kỳ hơn các nhóm 1D, Ba lô, Lưới, LIS)."
+              ],
+              [
+                "**Bitmask DP & Tree DP**",
+                "`ck-max-simple-path` (CK 2025.1), `ck-steiner-tree` (CK 2022.1, CK 2023.2), `ck-tree-edge-partition` (CK 2021.2)",
+                "**Chỉ xuất hiện ở Cuối kỳ (Câu 5 phân loại)**; không nằm trong phạm vi Giữa kỳ."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "roadmap",
+        "label": "Lộ trình 2 Pha (GK & CK)",
+        "title": "Lộ trình Ôn tập Chi tiết (Nước rút 26–28/11 & Hậu Giữa kỳ)",
+        "intro_blocks": [
+          {
+            "type": "prose",
+            "text": "Lộ trình được thiết kế theo thứ tự phụ thuộc kiến thức: **Đệ quy & Call Stack → Quay lui sinh cấu hình cơ bản → Quay lui ràng buộc & Nhánh cận → Quy hoạch động cơ bản (Top-Down → Bottom-Up 1D) → Các nhóm Quy hoạch động đa chiều & phát triển → Thi thử bấm giờ và Rà soát lỗi**."
+          },
+          {
+            "type": "prose",
+            "text": "Thông số lập kế hoạch ôn tập:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Hôm nay:** Tối 26/11/2026.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Mốc Giữa kỳ dự kiến (`target_date`):** 29/11/2026.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Thời lượng học:** 2–4 giờ/ngày (ưu tiên khoảng 3–4 giờ/ngày trong giai đoạn nước rút trước 29/11 và 2–3 giờ/buổi trong giai đoạn hướng tới Cuối kỳ).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Quy ước mức độ ưu tiên:**",
+                "subitems": [
+                  "**[BẮT BUỘC]:** Kiến thức nền tảng và dạng bài có tần suất xuất hiện rất cao trong đề thi thực tế; không nắm chắc sẽ mất điểm trực tiếp.",
+                  "**[NÊN NẮM]:** Các biến thể thường gặp ở Câu 3–4 hoặc giúp tăng xác suất lấy trọn 8–9 điểm.",
+                  "**[NÂNG CAO]:** Dạng phân loại Câu 5 hoặc chuyên đề Cuối kỳ; chỉ học sau khi đã tự viết được phần [BẮT BUỘC]."
+                ],
+                "subcodes": []
+              }
+            ]
+          }
+        ],
+        "pha_a": [
+          {
+            "title": "Buổi 1 (Tối 26/11 · Thời lượng: 3 giờ): Tư duy Đệ quy & Khung chuẩn Quay lui sinh cấu hình cơ bản",
+            "blocks": [
+              {
+                "type": "list",
+                "ordered": true,
+                "items": [
+                  {
+                    "text": "**Chủ đề cần học:**",
+                    "subitems": [
+                      "Cơ chế hoạt động của Đệ quy, Call Stack và sự khác biệt giữa tham số truyền theo giá trị và biến toàn cục. **[BẮT BUỘC]**",
+                      "Sơ đồ chung hàm `Try(k)` theo chuẩn chỉ số `1-based`. **[BẮT BUỘC]**",
+                      "Dạng 1: Sinh dãy nhị phân, dãy điều kiện và Liệt kê tập con (`O(2^n)`). **[BẮT BUỘC]**",
+                      "Dạng 2: Sinh tổ hợp `C_n^k` và Phân tích tổng. **[BẮT BUỘC]**",
+                      "Dạng 3: Sinh hoán vị (`O(n!)`) và Gán chữ số khác nhau. **[NÊN NẮM]**"
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Kiến thức cần nắm:**",
+                    "subitems": [
+                      "Hiểu chính xác mỗi tầng đệ quy `Try(k)` chịu trách nhiệm chọn giá trị cho thành phần thứ k (`x[k]`).",
+                      "Quy tắc bất di bất dịch: cập nhật trạng thái (`used[v] = true`, `sum += a[k]`) trước khi gọi `Try(k + 1)` thì bắt buộc phải hoàn tác (`sum -= a[k]`, `used[v] = false`) ngay sau khi `Try(k + 1)` kết thúc.",
+                      "Phân biệt hai cách viết Quay lui tập con: nhánh nhị phân `Try(k)` (chọn/không chọn `a[k]`) với vòng lặp tăng dần `for (v = start .. n)` (chọn k phần tử không trùng).",
+                      "Khi có số dương, cắt tỉa sớm khi `sum > B` hoặc khi số phần tử còn lại không đủ chọn đủ K phần tử (`cnt + (n - k + 1) < K`)."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Dạng bài cần luyện:** Sinh xâu nhị phân, đếm tập con tổng trong `[A, B]`, đếm tổ hợp K phần tử tổng bằng m, sinh hoán vị và bài toán điền chữ số (DIGITS).",
+                    "subitems": [],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Bài tập cần hoàn thành (làm lần lượt, tổng ~5 bài):**",
+                    "subitems": [
+                      "`hs-binary-seq-gen` (Cơ bản — xem bảng chạy tay và tự viết lại `Try(1)` từ đầu).",
+                      "`hs-binary-no-11` (Cơ bản — thêm điều kiện `check` cho `x[k-1]`).",
+                      "`gk-subset-sum-ab` (Cơ bản — **trúng tủ Giữa kỳ 2022.1, 2023.1, Cuối kỳ 2024.1**).",
+                      "`gk-k-comb-sum-m` (Vận dụng — **Giữa kỳ 2022.1**, rèn cắt tỉa thiếu phần tử).",
+                      "`hs-permutation-gen` và đọc thêm `gk-digits-hust-soict` (Cơ bản/Vận dụng — **Giữa kỳ 2020.1**, rèn mảng `used[]`)."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Kết quả đầu ra cần đạt:**",
+                    "subitems": [
+                      "Tự tay vẽ được cây đệ quy cho `n = 3` của bài sinh nhị phân và sinh hoán vị.",
+                      "Tự gõ hoàn chỉnh từ màn hình trắng (không nhìn code mẫu) lời giải cho `gk-subset-sum-ab` và `gk-k-comb-sum-m` đạt AC trong dưới 20 phút."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Ôn lại kiến thức cũ:** Kiểm tra nhanh quy tắc đặt `ios::sync_with_stdio(false); cin.tie(nullptr);` và khai báo `long long` cho biến tổng/đếm.",
+                    "subitems": [],
+                    "subcodes": []
+                  }
+                ]
+              },
+              {
+                "type": "problems",
+                "title": "Bài tập cần hoàn thành trong buổi này",
+                "ids": [
+                  "hs-binary-seq-gen",
+                  "hs-binary-no-11",
+                  "gk-subset-sum-ab",
+                  "gk-k-comb-sum-m",
+                  "hs-permutation-gen",
+                  "gk-digits-hust-soict"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Buổi 2 (Sáng/Chiều 27/11 · Thời lượng: 3,5 giờ): Quay lui có ràng buộc, Nhánh cận cốt lõi & Nhập môn Quy hoạch động",
+            "blocks": [
+              {
+                "type": "list",
+                "ordered": true,
+                "items": [
+                  {
+                    "text": "**Chủ đề cần học:**",
+                    "subitems": [
+                      "*Phần 1 (45 phút):* Ôn nhanh Buổi 1 + Dạng 4 (Quay lui trên lưới 2D đi 4 hướng không lặp ô). **[BẮT BUỘC]**",
+                      "*Phần 2 (75 phút):* Dạng 5 (Phân hoạch 2–3 nhóm & Phân công BCA) và Dạng 6 (Nhánh cận lộ trình TSP, CBUS). **[NÊN NẮM / NÂNG CAO]**",
+                      "*Phần 3 (90 phút):* Nhập môn Quy hoạch động — Cầu nối từ Đệ quy có nhớ (Top-Down) sang Lập bảng (Bottom-Up), Quy trình 6 bước chuẩn, DP 1 chiều tuyến tính (Nhóm 1). **[BẮT BUỘC]**"
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Kiến thức cần nắm:**",
+                    "subitems": [
+                      "Trong Quay lui trên lưới (`ck-matrix-max-reward`): phân biệt đi 4 hướng phải đánh dấu `vis[r][c]` và quay lui, có thể cắt nhánh bằng `cur + pos_rem <= best`.",
+                      "Trong Nhánh cận Phân công (`gk-bca-credit`) và Chia nhóm (`gk-partition-2-groups`): hiểu tác dụng của sắp xếp giảm dần, cắt khi `load[v] + w[k] >= best`, và phá đối xứng ở nhóm rỗng.",
+                      "Trong Nhánh cận Hành trình (`hs-cbus`, `hs-tsp`): hiểu công thức cận dưới `g = f + (số chặng còn lại) × c_min < f^*`, chú ý cộng cạnh quay về điểm `0`.",
+                      "Trong DP Nhóm 1: nắm vững 6 bước giải DP, phân biệt đếm cách (`+=`) với tối ưu (`max/min`), tránh tràn `int` khi tính số cách leo cầu thang (n ≤ 70)."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Dạng bài cần luyện:** Quay lui lưới đơn đường, Phân công BCA, Xe buýt CBUS, DP Leo cầu thang, DP Không chọn 2/3 phần tử kề nhau, DP Đoạn con tổng chẵn.",
+                    "subitems": [],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Bài tập cần hoàn thành:**",
+                    "subitems": [
+                      "`ck-matrix-max-reward` (Vận dụng — **Giữa kỳ 2025.1, Cuối kỳ 2024.1**).",
+                      "`gk-partition-2-groups` (Cơ bản/Vận dụng — **Cuối kỳ 2023.1**, cầu nối sang Nhánh cận).",
+                      "`gk-bca-credit` (Nâng cao — **Giữa kỳ 2024.1**, bài kinh điển Câu 5).",
+                      "`hs-cbus` (Nâng cao — đọc hiểu và tự code lại khung `Try(k)` + cận dưới `cmin`, **nền cho Giữa kỳ 2023.2, 2024.1**).",
+                      "`gk-climbing-stairs` (Cơ bản — **Giữa kỳ 2024.1**, làm bằng cả Top-Down và Bottom-Up để thấy rõ bản chất).",
+                      "`gk-no-2-adjacent` và `gk-no-3-adjacent` (Cơ bản/Vận dụng — **Giữa kỳ 2022.1**)."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Kết quả đầu ra cần đạt:**",
+                    "subitems": [
+                      "Phân biệt được ngay khi đọc đề lưới 2D: đi 4 hướng thì dùng Quay lui DFS, đi 1 chiều (xuống/phải) thì dùng DP.",
+                      "Tự cài đặt được `gk-climbing-stairs` và `gk-no-2-adjacent` không lỗi biên khi `n = 1, 2`.",
+                      "Nắm chắc công thức cắt nhánh của `gk-bca-credit` và `hs-cbus`."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Ôn lại kiến thức cũ (15 phút đầu buổi):** Tự viết lại khung `Try(1)` của bài `gk-subset-sum-ab` không nhìn tài liệu.",
+                    "subitems": [],
+                    "subcodes": []
+                  }
+                ]
+              },
+              {
+                "type": "problems",
+                "title": "Bài tập cần hoàn thành trong buổi này",
+                "ids": [
+                  "ck-matrix-max-reward",
+                  "gk-bca-credit",
+                  "gk-partition-2-groups",
+                  "hs-cbus",
+                  "hs-tsp",
+                  "gk-climbing-stairs",
+                  "gk-no-2-adjacent",
+                  "gk-no-3-adjacent",
+                  "gk-subset-sum-ab"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Buổi 3 (Tối 27/11 – Sáng 28/11 · Thời lượng: 3,5 giờ): Các nhóm Quy hoạch động trọng tâm Giữa kỳ",
+            "blocks": [
+              {
+                "type": "list",
+                "ordered": true,
+                "items": [
+                  {
+                    "text": "**Chủ đề cần học:**",
+                    "subitems": [
+                      "*Phần 1 (30 phút):* Ôn lại DP 1D (bài `hs-max-even-subseq` và `hs-nurse`). **[NÊN NẮM]**",
+                      "*Phần 2 (60 phút):* Nhóm 2 DP — Ba lô 0/1, Ba lô không giới hạn, Đổi tiền ít xu nhất và Đếm cách chia tổng (so sánh chiều vòng lặp tăng dần/giảm dần và thứ tự 2 vòng `for`). **[BẮT BUỘC]**",
+                      "*Phần 3 (60 phút):* Nhóm 3 DP — Dãy con tăng dài nhất LIS (`O(n^2)` + truy vết + bản `O(n log n)` dùng `lower_bound`) và biến thể D-tăng/chẵn-lẻ. **[BẮT BUỘC]**",
+                      "*Phần 4 (60 phút):* Nhóm 5 DP — Quy hoạch động trên lưới 2 chiều (đếm đường đi tránh vật cản và tìm đường chi phí nhỏ nhất có số âm). **[BẮT BUỘC]**"
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Kiến thức cần nắm:**",
+                    "subitems": [
+                      "**Tại sao 0/1 Knapsack duyệt w giảm dần còn Unbounded duyệt w tăng dần:** Nắm vững bằng bảng chạy tay 2 chiều thu gọn về 1 chiều.",
+                      "**Tại sao bài lưới có số âm không được dùng `-1` để đánh dấu ô chưa tới được:** Phải dùng `+INF` (`4e18`) hoặc `-INF` (`-4e18`).",
+                      "**Cẩn thận thứ tự duyệt lưới:** Nếu đi từ `(1, 1)` sang `(n, m)` có thể duyệt hàng ngoài cột trong; nếu đi từ cột `1` sang cột `n` (`hs-max-score-table`) thì **bắt buộc duyệt cột ở vòng ngoài, hàng ở vòng trong**."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Dạng bài cần luyện:** 0/1 Knapsack cơ bản, Siêu thị mua sắm không giới hạn, Đổi tiền, LIS, Đường đi trên lưới có vật cản và số âm.",
+                    "subitems": [],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Bài tập cần hoàn thành:**",
+                    "subitems": [
+                      "Bài tự luyện 0/1 Knapsack chuẩn (trong Phần IV — phân biệt trực diện với `gk-supermarket-knapsack`).",
+                      "`gk-supermarket-knapsack` (Cơ bản — **Giữa kỳ 2025.1**).",
+                      "`hs-coin-exchange-dp` (Cơ bản — xử lý `INF` và `-1`).",
+                      "`hs-longest-inc-subseq` (Cơ bản/Vận dụng — viết cả bản `O(n^2)` lẫn `O(n log n)`).",
+                      "`gk-even-odd-inc-subseq` (Vận dụng — **Giữa kỳ 2024.1**).",
+                      "`gk-grid-paths-obstacles` (Cơ bản — **Giữa kỳ 2024.1**).",
+                      "`gk-treasure-grid` (Vận dụng — **Giữa kỳ 2023.1**, bẫy số âm).",
+                      "*(Nếu còn dư thời gian)*: `hs-max-even-subseq` và `hs-nurse`."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Kết quả đầu ra cần đạt:**",
+                    "subitems": [
+                      "Nhận diện đúng trong 60 giây một bài DP thuộc nhóm Tuyến tính 1D, Ba lô/Đổi tiền, LIS hay Lưới 2D.",
+                      "Viết đúng ngay lần đầu chiều vòng `for` của Ba lô 0/1 vs Ba lô không giới hạn, và khởi tạo `INF` đúng cho bài lưới có số âm."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Ôn lại kiến thức cũ (20 phút đầu buổi):** Rà soát nhanh 3 mẫu `Try(k)`: Tập con, Hoán vị, Cân bằng tải BCA.",
+                    "subitems": [],
+                    "subcodes": []
+                  }
+                ]
+              },
+              {
+                "type": "problems",
+                "title": "Bài tập cần hoàn thành trong buổi này",
+                "ids": [
+                  "hs-max-even-subseq",
+                  "hs-nurse",
+                  "hs-max-score-table",
+                  "gk-supermarket-knapsack",
+                  "hs-coin-exchange-dp",
+                  "hs-longest-inc-subseq",
+                  "gk-even-odd-inc-subseq",
+                  "gk-grid-paths-obstacles",
+                  "gk-treasure-grid"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Buổi 4 (Chiều/Tối 28/11 · Thời lượng: 3–3,5 giờ): Thi thử tổng hợp bấm giờ & Rà soát trước ngày thi 29/11",
+            "blocks": [
+              {
+                "type": "list",
+                "ordered": true,
+                "items": [
+                  {
+                    "text": "**Chủ đề cần học:**",
+                    "subitems": [
+                      "Thực chiến giải Đề thi thử Giữa kỳ chuẩn 120 phút (5 câu) trong điều kiện phòng thi. **[BẮT BUỘC]**",
+                      "Chấm bài, phân tích lỗi WA/TLE và rà soát toàn bộ 2 chuyên đề Quay lui – DP. **[BẮT BUỘC]**"
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Kiến thức cần nắm:**",
+                    "subitems": [
+                      "Chiến thuật phân bổ thời gian 120 phút: Câu 1 (10–15p) → Câu 2 (15–20p) → Câu 3 (25p) → Câu 4 (30p) → Câu 5 (30–35p).",
+                      "Kỹ thuật ăn điểm từng phần (subtask): nếu Câu 4 hoặc Câu 5 quá khó, luôn cài phương án `O(n^2)` hoặc Quay lui đơn giản trước để lấy 30–50% test nhỏ nếu thời gian còn ít.",
+                      "Bảng kiểm tra 10 lỗi kinh điển trước khi bấm Submit."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Dạng bài cần luyện:** Tổng hợp toàn bộ các dạng Câu 1–5 (trọng tâm kiểm tra phản xạ nhận diện Câu 3–4–5).",
+                    "subitems": [],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Bài tập cần hoàn thành:**",
+                    "subitems": [
+                      "Làm trọn vẹn **Đề luyện tập tổng hợp #1** (120 phút, không xem gợi ý/tài liệu).",
+                      "Sau khi hết giờ, dành 45 phút tự sửa các câu chưa AC và đọc lại bảng so sánh các dạng trong tài liệu `02`, `03`.",
+                      "Làm nhanh riêng Câu 3 và Câu 4 của **Đề luyện tập tổng hợp #2** (60 phút) để kiểm tra phản xạ nhận dạng bài mới."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Kết quả đầu ra cần đạt:**",
+                    "subitems": [
+                      "Hoàn thành trọn vẹn Câu 1, Câu 2, Câu 3 và ít nhất 1 trong 2 câu còn lại (mục tiêu thực tế đạt 7–9 điểm trong đề thi thử).",
+                      "Thuộc lòng danh sách kiểm tra lỗi biên, tràn `long long`, quên hoàn tác Quay lui và nhầm chiều vòng lặp Ba lô."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Ôn lại kiến thức cũ:** Đọc lướt tóm tắt 6 dạng Quay lui và 4 nhóm DP Giữa kỳ trước khi đi ngủ (không thức quá khuya trước ngày thi).",
+                    "subitems": [],
+                    "subcodes": []
+                  }
+                ]
+              },
+              {
+                "type": "problems",
+                "title": "Đề tổng hợp #1 gợi ý cho buổi thi thử 120 phút",
+                "ids": [
+                  "gk-count-positive",
+                  "gk-k-subseq-weight",
+                  "gk-subset-sum-ab",
+                  "gk-treasure-grid",
+                  "gk-bca-credit"
+                ]
+              }
+            ]
+          }
+        ],
+        "pha_b_blocks": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "PHA B. LỘ TRÌNH HOÀN THIỆN & MỞ RỘNG HƯỚNG TỚI CUỐI KỲ (SAU GIỮA KỲ)"
+          },
+          {
+            "type": "callout",
+            "tone": "info",
+            "text": "**Mục tiêu Pha B:** Sau khi xong Giữa kỳ, người học dành **8–10 buổi (mỗi buổi 2–3 giờ)** để lấp toàn bộ các dạng nâng cao của Quay lui/Nhánh cận và các nhóm Quy hoạch động chuyên sâu thường xuất hiện trong đề thi **Cuối kỳ** (hướng tới mục tiêu 9–10 điểm).\n*Ghi chú:* Môn TTUD Cuối kỳ còn có Chương 5 (Đồ thị: BFS/DFS, Tarjan, Dijkstra, Kruskal, Luồng, Cặp ghép). Các buổi dưới đây thiết kế **riêng phần Quay lui và Quy hoạch động** để bạn ghép song song với lịch học Đồ thị."
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Buổi",
+              "Chủ đề trọng tâm",
+              "Kiến thức & Kỹ thuật cần nắm",
+              "Bài tập cần hoàn thành",
+              "Đầu ra & Ôn lại"
+            ],
+            "rows": [
+              [
+                "**Buổi B1** (2,5h)",
+                "**Quay lui Ràng buộc 2D & Lập lịch** (Dạng 4)",
+                "Đặt hàm `can_place` / `set_place` gọn sạch, khôi phục trạng thái bảng; xử lý thứ tự từ điển lưới và quay lui 4 hướng/8 hướng có cận trên tổng dương còn lại. **[NÊN NẮM]**",
+                "`hs-sudoku-count`, `hs-knight-move-score`, `gk-grid-paths-bounded-sum`, `hs-material-cut`",
+                "Tự cài Cut Material 2D không chồng chéo và hiểu tối ưu chọn ô ít khả năng nhất trong Sudoku."
+              ],
+              [
+                "**Buổi B2** (2,5h)",
+                "**Nhánh cận Phân công nâng cao** (Dạng 5)",
+                "Cận dưới kết hợp sắp xếp giảm dần, kiểm tra điều kiện tiên quyết theo thứ tự Topo (BACP), phá đối xứng thùng rỗng và giới hạn dưới số môn `LB`. **[NÂNG CAO]**",
+                "`gk-partition-3-groups`, `gk-task-assignment`, `hs-bacp`, `gk-schedule`, `hs-bca-credit-lb`",
+                "Ôn lại `gk-bca-credit`; cài được ít nhất 2 bài có cắt tỉa hậu tố `suf_sum` / `suf_min`."
+              ],
+              [
+                "**Buổi B3** (3h)",
+                "**Nhánh cận Hành trình nâng cao: CBUS biến thể & CVRP** (Dạng 6)",
+                "Đánh giá cận dưới bằng `min_out[v]`; xử lý ràng buộc phụ thuộc khoảng cách/số trạm trên CBUS; hiểu mô hình 2 tầng `TRY_Y` + `TRY_X` cho đội K xe tải CVRP (`lec5`). **[NÂNG CAO]**",
+                "`gk-cbus-stops`, `gk-cbus-min-distance`, `hs-cvrp`, `gk-cvrp-conflict`",
+                "Vẽ được sơ đồ trạng thái `y[1..K]` và `x[1..n]` của CVRP; cài lại CBUS với `min_out[]`."
+              ],
+              [
+                "**Buổi B4** (2,5h)",
+                "**DP 1 chiều nâng cao & DP Đa chiều kết hợp** (Nhóm 1 & 2)",
+                "Kết hợp mảng cộng dồn đồng dư `min_pref[r]` cho bài tổng chia hết K; dùng 2 trạng thái `dp0/dp1` (`hs-nurse`); Deque đơn điệu cho `hs-gold-mining`; DP đa chiều (chỉ số + thời gian/chặng) và đếm xúc xắc có thứ tự. **[NÊN NẮM]**",
+                "`hs-max-subseq-div-k`, `hs-nurse`, `ck-rod-cutting`, `ck-otp-dice-sum`, `hs-warehouse`, `hs-drone-pickup`",
+                "Ôn lại Ba lô 0/1 vs Unbounded; tự phân biệt `ck-rod-cutting` (không giới hạn) vs `ck-otp-dice-sum` (có thứ tự từng xúc xắc)."
+              ],
+              [
+                "**Buổi B5** (2,5h)",
+                "**DP Dãy con biến thể & Hai xâu** (Nhóm 3 & 4)",
+                "LIS `O(n log n)` và Fenwick Tree cho `D`-tăng / đan dấu; sắp xếp tọa độ 2D trước khi làm DP (`ck-treasure-2d-lis`); DP + Binary Search cho đoạn thẳng rời nhau; bảng `dp[i][j]` trên 2 xâu và tối ưu 2 hàng `prev/cur` cho LCS & Interleaving. **[BẮT BUỘC cho Cuối kỳ]**",
+                "`ck-d-increasing-subseq`, `gk-lais`, `ck-treasure-2d-lis`, `hs-max-weighted-disjoint-seg`, `hs-lcs`, `ck-interleaving-strings`",
+                "Nắm chắc mẹo nén bộ nhớ 2 hàng `prev/cur` để tránh MLE với `n, m = 10^4`; giải trọn vẹn `hs-lcs` và `ck-d-increasing-subseq`."
+              ],
+              [
+                "**Buổi B6** (2,5h)",
+                "**DP Trạng thái & DP Trên đoạn / Chia đoạn** (Nhóm 6)",
+                "Mô hình máy trạng thái `cash[t]` / `hold[t]` (Stock K) và mẹo 2k ≥ n; quy trình DP trên đoạn `dp[l][r]` theo độ dài đoạn tăng dần (`ck-longest-palindrome-subseq`, `ck-stone-castle-3d`); DP chia thành K đoạn liên tiếp. **[NÊN NẮM / NÂNG CAO cho Cuối kỳ]**",
+                "`ck-longest-palindrome-subseq`, `ck-stock-k-transactions`, `ck-stone-castle-3d`, `ck-equal-freq-binning`",
+                "Ôn lại `hs-lcs` và so sánh với LPS; tự giải được `ck-longest-palindrome-subseq` (đã ra Cuối kỳ 2022.2 & 2025.1)."
+              ],
+              [
+                "**Buổi B7** (2,5h)",
+                "**Mở rộng Cuối kỳ: Bitmask DP (`dp[mask][u]`)**",
+                "Biểu diễn tập con bằng mặt nạ bit (`1 << i`, `&`, `|`, `^`); giải bài toán TSP (`lec10`) với n ≤ 20, đường đi đơn lớn nhất (`ck-max-simple-path`) và chọn ô không kề trên bảng mỏng (`hs-pick-non-adj-table`). **[NÂNG CAO — Chỉ Cuối kỳ]**",
+                "`hs-tsp` (bằng Bitmask DP), `hs-pick-non-adj-table`, `ck-max-simple-path`",
+                "Biết chuyển qua lại giữa Quay lui và Bitmask DP khi n ≤ 20; nắm chắc 3 phép toán bit cơ bản."
+              ],
+              [
+                "**Buổi B8** (2h)",
+                "**Mở rộng Cuối kỳ: DP trên Cây (Tree DP)**",
+                "DFS trên cây truyền cha `p` để tránh quay ngược; tính từ lá lên gốc (bottom-up trên cây) và kỹ thuật chuyển gốc 2 lần DFS (`lec13`). **[NÂNG CAO — Chỉ Cuối kỳ]**",
+                "`hs-max-independent-set-tree`, `hs-sum-path-on-tree`, `hs-k-longest-path-tree`",
+                "Ôn lại bảng phân loại 6 nhóm DP; hoàn thành `hs-max-independent-set-tree`."
+              ],
+              [
+                "**Buổi B9** (2,5h)",
+                "**Ôn tập tổng hợp & Nhận dạng nhanh bài lạ**",
+                "Làm bài tập trộn lẫn các dạng (không biết trước thuộc dạng nào) với giới hạn 15–20 phút đọc đề + lập mô hình trạng thái; đối chiếu các cặp công thức dễ nhầm.",
+                "Chọn ngẫu nhiên 6 bài từ đề Cuối kỳ 2021–2025 chưa từng làm (tập trung Câu 3–4–5).",
+                "Rèn khả năng đọc đề 60 giây xác định đúng mô hình Quay lui hay DP."
+              ],
+              [
+                "**Buổi B10** (3h)",
+                "**Thi thử Cuối kỳ tổng hợp (120 phút)**",
+                "Thi thử bấm giờ 120 phút với **Đề luyện tập tổng hợp #3** + Rà soát cuối cùng toàn bộ các lỗi cài đặt.",
+                "Đề luyện tập tổng hợp #3 (và làm thêm các đề `ck-de-01` đến `ck-de-04` trong mục **Thi thử**).",
+                "Sẵn sàng về cả tốc độ, chiến thuật phân bổ giờ và độ chính xác khi vào phòng thi Cuối kỳ."
+              ]
+            ]
+          },
+          {
+            "type": "problems",
+            "title": "Danh sách bài mẫu thực hành trong Pha B (Cuối kỳ)",
+            "ids": [
+              "hs-sudoku-count",
+              "hs-knight-move-score",
+              "gk-grid-paths-bounded-sum",
+              "hs-material-cut",
+              "gk-partition-3-groups",
+              "gk-task-assignment",
+              "hs-bacp",
+              "gk-schedule",
+              "hs-bca-credit-lb",
+              "gk-bca-credit",
+              "gk-cbus-stops",
+              "gk-cbus-min-distance",
+              "hs-cvrp",
+              "gk-cvrp-conflict",
+              "hs-nurse",
+              "hs-gold-mining",
+              "hs-max-subseq-div-k",
+              "ck-rod-cutting",
+              "ck-otp-dice-sum",
+              "hs-warehouse",
+              "hs-drone-pickup",
+              "ck-treasure-2d-lis",
+              "ck-d-increasing-subseq",
+              "gk-lais",
+              "hs-max-weighted-disjoint-seg",
+              "hs-lcs",
+              "ck-interleaving-strings",
+              "ck-longest-palindrome-subseq",
+              "ck-stone-castle-3d",
+              "ck-stock-k-transactions",
+              "ck-equal-freq-binning",
+              "ck-max-simple-path",
+              "hs-pick-non-adj-table",
+              "hs-tsp",
+              "hs-max-independent-set-tree",
+              "hs-sum-path-on-tree",
+              "hs-k-longest-path-tree"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "classify",
+        "label": "Phân loại & Cặp dễ nhầm",
+        "title": "Hệ thống Phân loại Quay lui & Quy hoạch động (Liên kết & So sánh)",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "I. Hệ thống 6 dạng Quay lui & Nhánh cận + Khung Try(k)"
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "1. Nguyên tắc phân loại"
+          },
+          {
+            "type": "prose",
+            "text": "Để người học dễ nhận diện bản chất, các bài Quay lui được hệ thống hóa theo **cấu trúc không gian trạng thái** và **quy tắc sinh nhánh**, thay vì gộp rời rạc theo tên bài tập."
+          },
+          {
+            "type": "prose",
+            "text": "Về mặt thuật toán, mọi bài Quay lui và Nhánh cận đều mô hình hóa lời giải bằng dãy biến quyết định `X = (x_1, x_2, ..., x_m)` và giải bằng hàm đệ quy `Try(k)`. Vì vậy, tiêu chí phân loại chuẩn xác nhất là phân chia theo **cách xác định tập ứng viên `A_k` ở bước k**, **tính chất thứ tự/lặp lại của các phần tử**, và **cơ chế cắt tỉa nhánh (Pruning / Bounding)**:"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "**Dạng 1:** Sinh dãy nhị phân, dãy có điều kiện cục bộ và Liệt kê tập con (`O(2^n)`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Dạng 2:** Sinh tổ hợp `C_n^k` và Phân tích tổng (duyệt ứng viên theo thứ tự không giảm).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Dạng 3:** Sinh hoán vị (`O(n!)`) và Gán nhãn/Chữ số khác nhau (kiểm soát trùng lặp bằng `used[]`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Dạng 4:** Quay lui trên lưới, đồ thị nhỏ và Thỏa mãn ràng buộc đa chiều (CSP).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Dạng 5:** Nhánh và Cận phân hoạch nhóm và Phân công tài nguyên cân bằng tải (Cắt cận tải + Phá đối xứng).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Dạng 6:** Nhánh và Cận tìm hành trình tối ưu (TSP, CBUS, CVRP — Cận dưới khoảng cách còn lại).",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "callout",
+            "tone": "info",
+            "text": "**Lưu ý về cách phân nhóm theo bản chất thuật toán:**\n- Nhóm *\"Sinh dãy nhị phân\"* và *\"Liệt kê tập con và bài toán chọn phần tử\"* được **gộp thành Dạng 1**, bởi vì về mặt thuật toán, chọn hay không chọn từng phần tử `a_1, ..., a_n` chính là sinh một vector nhị phân `(x_1, ..., x_n) ∈ {0, 1}^n`.\n- Nhóm *\"Tìm đường đi trên lưới/đồ thị nhỏ\"* và *\"Ràng buộc bảng 2D (Sudoku, Cut Material, Xếp lịch)\"* được xếp vào **Dạng 4** vì cùng đặc trưng là bước chuyển phụ thuộc trạng thái đánh dấu đa chiều (`vis[r][c]`, `row/col/box`, `occ[t]`).\n- Nhóm *\"Quay lui kết hợp cắt nhánh\"* không tách thành một dạng riêng lẻ, bởi **cắt nhánh (Pruning)** là kỹ thuật nâng cấp áp dụng lên mọi dạng từ 1 đến 6 khi bài toán có điều kiện dừng sớm hoặc tối ưu hàm mục tiêu (đạt đỉnh cao nhất ở Dạng 5 và Dạng 6 dưới tên **Nhánh và Cận**)."
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "2. Bảng tổng hợp 6 dạng Quay lui và Nhánh cận"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Dạng",
+              "Bản chất quyết định tại bước k",
+              "Miền giá trị `A_k`",
+              "Cách tránh trùng / kiểm tra hợp lệ",
+              "Khi nào ưu tiên học",
+              "Bài tiêu biểu trong kho TTUD"
+            ],
+            "rows": [
+              [
+                "**Dạng 1: Nhị phân & Tập con**",
+                "Quyết định cho phần tử thứ k: lấy 0 hay 1 (hoặc +/-)",
+                "`{0, 1}` (đúng 2 nhánh)",
+                "Kiểm tra điều kiện cục bộ (không `11`) hoặc tổng tích lũy ≤ B",
+                "**[BẮT BUỘC]** (Nền tảng)",
+                "`hs-binary-seq-gen`, `hs-binary-no-11`, `hs-binary-contains-111`, `gk-subset-sum-ab`, `gk-insert-plus-minus`"
+              ],
+              [
+                "**Dạng 2: Tổ hợp `C_n^k` & Phân tích tổng**",
+                "Chọn giá trị đứng ở vị trí thứ k trong tập chọn",
+                "`v ∈ [start..n]` (tăng dần) hoặc `[minVal..rem]`",
+                "Ép chỉ số sau lớn hơn chỉ số trước nên tự động không trùng hoán vị",
+                "**[BẮT BUỘC]** (Câu 3 GK)",
+                "`gk-k-comb-sum-m`, `hs-sum-int-partition`"
+              ],
+              [
+                "**Dạng 3: Hoán vị & Gán chữ số**",
+                "Chọn giá trị chưa dùng đặt vào vị trí k",
+                "`v ∈ {1..n}` hoặc `{0..9}`",
+                "Mảng `used[v]` đảm bảo mỗi giá trị dùng tối đa 1 lần",
+                "**[NÊN NẮM]** (Câu 3 GK)",
+                "`hs-permutation-gen`, `gk-digits-hust-soict`, `gk-ctdlttud`"
+              ],
+              [
+                "**Dạng 4: Lưới, Đồ thị nhỏ & Ràng buộc 2D**",
+                "Chọn ô kế tiếp, tọa độ đặt mảnh, hoặc nhãn cho ô/cạnh k",
+                "Ô kề `(nr, nc)` hoặc mọi vị trí hợp lệ",
+                "Mảng đánh dấu 2D `vis[][]`, bitmask hàng/cột/ô, `occ[t]`, DSU",
+                "**[BẮT BUỘC]** (lưới) / **[NÊN NẮM]** (2D)",
+                "`ck-matrix-max-reward`, `gk-grid-paths-bounded-sum`, `hs-knight-move-score`, `hs-sudoku-count`, `hs-material-cut`, `hs-timetable-ict-count`, `hs-count-spanning-trees-k`, `ck-min-vertex-cover`"
+              ],
+              [
+                "**Dạng 5: Phân hoạch & Phân công cân bằng**",
+                "Gán đối tượng k cho nhóm / giảng viên / nhân viên / ngày v",
+                "`v ∈ {1..m}` (hoặc danh sách hợp lệ `teach[k]`)",
+                "Kiểm tra xung đột + cắt nhánh `load[v] + w[k] >= best` + phá đối xứng nhóm rỗng",
+                "**[NÊN NẮM]** (BCA, 2 nhóm) / **[NÂNG CAO]** (BACP, 3 nhóm, Schedule)",
+                "`gk-partition-2-groups`, `gk-partition-3-groups`, `gk-bca-credit`, `hs-bca-credit-lb`, `gk-task-assignment`, `hs-bacp`, `gk-schedule`, `hs-timetable-min-max-load`"
+              ],
+              [
+                "**Dạng 6: Hành trình tối ưu (TSP, CBUS, CVRP)**",
+                "Chọn điểm dừng tiếp theo v sau điểm `x[k-1]`",
+                "`v ∈ {1..N}` (hoặc 1..2n)",
+                "`!vis[v]`, điều kiện tải `load < K`, đã đón mới trả, và cắt cận dưới `f + còn lại · c_min < f^*`",
+                "**[NÂNG CAO]** (Câu 5 GK)",
+                "`hs-tsp`, `gk-manhattan-cycles`, `hs-cbus`, `gk-cbus-stops`, `gk-cbus-min-distance`, `hs-cvrp`, `gk-cvrp-conflict`, `gk-postman-minmax-vrp`"
+              ]
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "3. Phân tích mối liên hệ khung `Try(k)` giữa các dạng"
+          },
+          {
+            "type": "prose",
+            "text": "Điều giúp người mới không phải học thuộc nhiều đoạn code rời rạc là nhận ra tất cả 6 dạng trên đều dùng **một bộ khung duy nhất**:"
+          },
+          {
+            "type": "code",
+            "lang": "cpp",
+            "title": "Code C++17 mẫu (1-based)",
+            "code": "void Try(int k) {\n    for (mỗi ứng viên v thuộc miền lựa chọn A_k) {\n        if (!check(v, k)) continue;         // 1. Kiểm tra tính hợp lệ\n        ghi_nhan_trang_thai(v, k);          // 2. Cập nhật x[k], tổng, used[]...\n        if (da_du_cau_hinh(k)) {            // 3. Kiểm tra điều kiện dừng\n            cap_nhat_ket_qua();\n        } else if (co_the_di_tiep(k)) {     // 4. Cắt nhánh / Cận (nếu có)\n            Try(k + 1);\n        }\n        hoan_tac_trang_thai(v, k);          // 5. Trả lại trạng thái cũ\n    }\n}"
+          },
+          {
+            "type": "prose",
+            "text": "Từ bộ khung này, bạn chỉ cần thay đổi **3 thành phần** để chuyển từ dạng này sang dạng khác:"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "**Thay đổi miền vòng lặp `for` ở bước `k`:**",
+                "subitems": [
+                  "**Dạng 1 (Nhị phân / Tập con):** Vòng lặp cố định 2 giá trị `v = 0` và `v = 1` (thường viết tách thành 2 lệnh gọi đệ quy liên tiếp cho gọn).",
+                  "**Dạng 2 (Tổ hợp):** Vòng lặp chạy từ `x[k - 1] + 1` đến `n` (với quy ước `x[0] = 0`). Nhờ cận dưới `x[k - 1] + 1`, mọi phần tử sinh ra luôn tăng ngặt, loại bỏ hoàn toàn các hoán vị trùng nhau mà không cần mảng `used[]`.",
+                  "**Dạng 3 (Hoán vị):** Vòng lặp chạy lại từ đầu `v = 1` đến `n`, nhưng thêm mảng `used[v]` để cấm dùng lại giá trị đã xuất hiện ở các bước `1 .. k-1`.",
+                  "**Dạng 4 (Lưới / Đồ thị):** Vòng lặp chạy qua 4 hoặc 8 hướng di chuyển `(dr[d], dc[d])`, hoặc các vị trí đặt hợp lệ trên bảng.",
+                  "**Dạng 5 (Phân công):** Vòng lặp chạy qua các người/nhóm `v = 1..m`, còn chỉ số `k` chạy qua các công việc/môn học `1..n`.",
+                  "**Dạng 6 (Hành trình):** Giống Hoán vị (vòng lặp `v = 1..2n` kèm `vis[v]`), nhưng bước `k` gắn với điểm trước đó `x[k-1]` để cộng khoảng cách `c[x[k-1]][v]`."
+                ],
+                "subcodes": []
+              },
+              {
+                "text": "**Thay đổi điều kiện hợp lệ `check(v, k)`:**",
+                "subitems": [
+                  "Ở Dạng 1: kiểm tra chuỗi có vi phạm cấm `'11'` không, hoặc tổng có vượt B không.",
+                  "Ở Dạng 2: kiểm tra còn đủ phần tử phía sau để chọn đủ K phần tử không.",
+                  "Ở Dạng 3: kiểm tra `!used[v]` và các chữ cái đứng đầu khác `0`.",
+                  "Ở Dạng 4: kiểm tra tọa độ trong biên bảng, không phải vật cản, chưa thăm (`!vis[nr][nc]`) hoặc chưa bị chiếm trên hàng/cột/ô `3x3`.",
+                  "Ở Dạng 5: kiểm tra giảng viên `v` dạy được môn `k`, không xung đột với các môn trước đó gán cho `v`, và tải không vượt giới hạn.",
+                  "Ở Dạng 6 (CBUS): kiểm tra nếu v ≤ n (đón khách) thì xe còn chỗ (`load < cap`); nếu v > n (trả khách) thì khách v - n phải đã được đón (`vis[v - n]`)."
+                ],
+                "subcodes": []
+              },
+              {
+                "text": "**Thay đổi điều kiện cắt nhánh `co_the_di_tiep(k)`:**",
+                "subitems": [
+                  "Với bài liệt kê thuần (Dạng 1, 2, 3): thường không cần cận dưới, chỉ cần kiểm tra không vượt giới hạn tổng hoặc còn đủ phần tử.",
+                  "Với bài tối ưu `min` (Dạng 5, 6): giữ biến kỷ lục `best` tốt nhất đã tìm thấy, ước lượng giá trị nhỏ nhất có thể đạt được từ nhánh hiện tại (ví dụ `load[v] + crd[k]` ở Dạng 5, hoặc `f + (2n + 1 - k) * cmin` ở Dạng 6). Hễ ước lượng này **≥ `best`** thì không gọi `Try(k + 1)`.",
+                  "Với bài tối ưu `max` (ví dụ `ck-matrix-max-reward`, `hs-knight-move-score`): cộng giá trị hiện tại `cur` với tổng tất cả các giá trị dương còn lại chưa thăm (`rem`); nếu `cur + rem <= best` thì cắt nhánh."
+                ],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "4. Năm bài dễ nhầm sang Quay lui (cần giải bằng thuật toán tối ưu hơn)"
+          },
+          {
+            "type": "prose",
+            "text": "Khi luyện tập trên hệ thống, 5 bài sau có phát biểu gần giống bài sinh cấu hình hoặc xếp bảng nhưng **không giải bằng Quay lui thuần** (vì giới hạn dữ liệu vượt xa ngưỡng n ≤ 20):"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "`gk-insert-plus-minus` (`n <= 30`, `|a[i]| <= 1000`): Nếu `n <= 20` thì Quay lui `O(2^n)` chạy tốt, nhưng với `n = 30` thì `2^30 ≈ 10^9` sẽ bị quá thời gian (TLE). Cần chuyển sang Quy hoạch động theo tổng hoặc Chia đôi tập (Meet-in-the-Middle).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "`hs-binary-no-substr` (`n <= 20`, `|s| <= 5`): Nếu chỉ **đếm** mà không liệt kê, có thể dùng Quy hoạch động trên tiền tố khớp xâu (KMP + DP) chạy trong `O(n · |s|)` thay vì `O(2^n)`. Tuy nhiên khi `n <= 20`, Quay lui đếm vẫn qua test.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "`hs-queen-large-multi` (`n <= 10000`): Bắt buộc dùng thuật toán tìm kiếm cục bộ Min-Conflicts `O(n)`, không thể Quay lui.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "`hs-balanced-set-partition` (`n <= 10000`): Bắt buộc dùng Tham lam sắp xếp giảm dần + Min-Heap (LPT), không thể Quay lui.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "`hs-tsp-large` (`n <= 1000`): Bắt buộc dùng thuật toán xấp xỉ Nearest Neighbor + 2-opt, không thể Quay lui hay Bitmask DP.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "II. Hệ thống Quy hoạch động & 5 cặp dạng dễ nhầm"
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "1. Nguyên tắc phân loại theo bản chất trạng thái"
+          },
+          {
+            "type": "prose",
+            "text": "Sai lầm phổ biến nhất khi học Quy hoạch động (Dynamic Programming — DP) là học thuộc lòng công thức theo tên bài tập (\"bài cầu thang\", \"bài cái túi\", \"bài chứng khoán\"). Khi đề thi đổi bối cảnh (ví dụ từ \"leo cầu thang\" thành \"trực y tá\" hoặc \"lát gạch Domino\", từ \"cái túi\" thành \"cắt thanh kim loại\"), người học thuộc tên bài sẽ không nhận ra cấu trúc quen thuộc."
+          },
+          {
+            "type": "prose",
+            "text": "Trong tài liệu này, mọi bài Quy hoạch động được phân loại dựa trên **hai yếu tố bản chất**:"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "**Ý nghĩa của trạng thái `dp[...]`** (đang mô tả một tiền tố, một tập con đồ vật với ngân sách, một dãy con kết thúc tại phần tử i, hai tiền tố của hai dãy, một tọa độ trên lưới, một đoạn `[l..r]`, hay một tập hợp bitmask/cây).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Cấu trúc đồ thị phụ thuộc giữa các trạng thái** (mỗi trạng thái phụ thuộc vào những trạng thái nào trước đó và thứ tự tính toán nào đảm bảo không dùng dữ liệu chưa tính).",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "prose",
+            "text": "Theo nguyên tắc đó, toàn bộ các bài Quy hoạch động trong chương trình TTUD được chia thành **6 nhóm cốt lõi** và **1 nhóm mở rộng cho Cuối kỳ**:"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Nhóm",
+              "Bản chất trạng thái DP",
+              "Mức độ ưu tiên",
+              "Phạm vi thi"
+            ],
+            "rows": [
+              [
+                "**Nhóm 1: DP Tuyến tính 1 chiều (Tiền tố & Trạng thái tại bước `i`)**",
+                "`dp[i]` (hoặc `dp[i][state]`) mô tả đáp án trên tiền tố 1..i với tập bước chuyển cố định lân cận i-1, i-2, ...",
+                "**[BẮT BUỘC]**",
+                "Giữa kỳ & Cuối kỳ"
+              ],
+              [
+                "**Nhóm 2: DP Chọn / Không chọn, Ba lô (Knapsack) & Đổi tiền**",
+                "`dp[i][w]` (thu gọn `dp[w]`): xét i đối tượng đầu với tổng trọng lượng/ngân sách/tổng mục tiêu w",
+                "**[BẮT BUỘC]**",
+                "Giữa kỳ & Cuối kỳ"
+              ],
+              [
+                "**Nhóm 3: DP Dãy con phụ thuộc tiền nhiệm (LIS & Biến thể)**",
+                "`dp[i]` là dãy con tốt nhất **kết thúc bắt buộc tại i**, tìm tiền nhiệm j < i thỏa điều kiện trên dãy",
+                "**[BẮT BUỘC]**",
+                "Giữa kỳ & Cuối kỳ"
+              ],
+              [
+                "**Nhóm 4: DP trên Hai dãy / Hai xâu (`dp[i][j]`)**",
+                "`dp[i][j]` mô tả đáp án trên i phần tử đầu của A và j phần tử đầu của B",
+                "**[NÊN NẮM]**",
+                "Chủ yếu Cuối kỳ"
+              ],
+              [
+                "**Nhóm 5: DP trên Lưới 2 chiều một hướng đi (Grid DAG DP)**",
+                "`dp[i][j]` là tổng/số cách tốt nhất khi đi tới ô `(i, j)` theo các hướng tiến không tạo chu trình",
+                "**[BẮT BUỘC]**",
+                "Giữa kỳ & Cuối kỳ"
+              ],
+              [
+                "**Nhóm 6: DP Máy trạng thái & DP Trên đoạn / Chia đoạn**",
+                "(6A) Nhiều trạng thái rời rạc mỗi ngày (`cash/hold`); (6B) `dp[l][r]` trên đoạn con liên tiếp `[l..r]` hoặc chia K đoạn",
+                "**[NÊN NẮM / NÂNG CAO]**",
+                "Trọng tâm Cuối kỳ"
+              ],
+              [
+                "**Nhóm 7 (Mở rộng Cuối kỳ): Bitmask DP & Tree DP**",
+                "`dp[mask][u]` với n ≤ 20 hoặc `dp[u]` tính từ cây con qua DFS",
+                "**[NÂNG CAO — CHỈ CUỐI KỲ]**",
+                "**Tuyệt đối không thi Giữa kỳ**"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "tone": "info",
+            "text": "**Lưu ý phân biệt khi gặp các biến thể kết hợp:**\n- Các bài `hs-warehouse` và `hs-drone-pickup` thực chất là sự kết hợp giữa **Nhóm 3** (bước chuyển j < i trong khoảng `[i-D, i-1]` hoặc `[i+1, i+a_i]`) và **Nhóm 2** (thêm chiều ngân sách thời gian T hoặc số chặng K).\n- Bài `ck-longest-palindrome-subseq` (Xâu con đối xứng dài nhất) thuộc **Nhóm 6B (DP trên đoạn `dp[l][r]`)** (hoặc quy về Nhóm 4 bằng cách lấy LCS của S và xâu đảo ngược `S^(rev)`).\n- Bài `ck-stock-k-transactions` thuộc **Nhóm 6A (DP Máy trạng thái)** chứ không phải Ba lô (`dp-knapsack`).\n- Bài `ck-stone-castle-3d` thuộc **Nhóm 6B (DP trên kích thước/đoạn đa chiều)** chứ không phải DP đường đi trên lưới (`dp-grid`).\n- Bài `hs-largest-black-subrect` (tìm hình chữ nhật toàn 1 lớn nhất) dùng mảng độ cao cột + Ngăn xếp đơn điệu (Monotonic Stack), không phải DP lưới chuẩn."
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "2. Bản đồ phân biệt 5 cặp dạng có công thức gần giống nhau"
+          },
+          {
+            "type": "prose",
+            "text": "Phần lớn lỗi sai trong phòng thi không đến từ việc quên cú pháp C++, mà đến từ việc **áp dụng nhầm công thức của dạng này sang dạng kia**. Bảng dưới đây phân tách rạch ròi 5 cặp dễ gây nhầm lẫn nhất:"
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Cặp 1: Ba lô 0/1 (0/1 Knapsack) và Ba lô không giới hạn (Unbounded Knapsack)"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Tiêu chí so sánh",
+              "Ba lô 0/1 (Mỗi món chọn tối đa 1 lần)",
+              "Ba lô không giới hạn (Mỗi món chọn tùy ý)"
+            ],
+            "rows": [
+              [
+                "**Công thức 2 chiều chuẩn**",
+                "`dp[i][w] = max(dp[i-1][w], dp[i-1][w - cost[i]] + val[i])` (lấy hàng `i-1`)",
+                "`dp[i][w] = max(dp[i-1][w], dp[i][w - cost[i]] + val[i])` (lấy chính hàng `i`)"
+              ],
+              [
+                "**Chiều vòng lặp `w` khi nén về 1D**",
+                "**GIẢM DẦN:** `for (int w = W; w >= cost[i]; w--)`",
+                "**TĂNG DẦN:** `for (int w = cost[i]; w <= W; w++)`"
+              ],
+              [
+                "**Lý do bản chất**",
+                "Khi tính `dp[w]` từ `dp[w - cost[i]]`, ta cần giá trị của `dp[w - cost[i]]` ở **hàng `i - 1`** (chưa từng dùng món `i`). Duyệt `w` giảm dần đảm bảo ô bên trái `w - cost[i]` chưa bị ghi đè ở lượt `i`.",
+                "Khi tính `dp[w]`, nếu có thể chọn thêm một bản sao nữa của món `i`, ta cần giá trị `dp[w - cost[i]]` ở **ngay hàng `i`** (đã có thể chứa món `i`). Duyệt `w` tăng dần đảm bảo ô bên trái đã được cập nhật cho món `i`."
+              ],
+              [
+                "**Ví dụ trong kho**",
+                "Bài 0/1 Knapsack chuẩn",
+                "`gk-supermarket-knapsack`, `hs-coin-exchange-dp`, `ck-rod-cutting`"
+              ]
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Cặp 2: Bài toán Đếm số cách và Bài toán Tìm giá trị tối ưu"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Tiêu chí so sánh",
+              "Tìm giá trị tối ưu (Min / Max)",
+              "Đếm số cách (Counting)"
+            ],
+            "rows": [
+              [
+                "**Trạng thái cơ sở**",
+                "`dp[0] = 0`; các ô chưa đạt gán `+INF` (tìm Min) hoặc `-INF` (tìm Max), hoặc `0` (nếu không bắt buộc dùng hết `W`)",
+                "`dp[0] = 1` (có đúng 1 cách tạo tổng `0` là không chọn gì); các ô khác gán `0`"
+              ],
+              [
+                "**Phép gộp chuyển trạng thái**",
+                "`dp[s] = min(dp[s], ...)` hoặc `max(dp[s], ...)` (phép toán lũy đẳng: xét trùng một trạng thái hai lần không làm sai giá trị max/min)",
+                "`dp[s] = (dp[s] + ...) % MOD` (phép cộng tích lũy: xét trùng một cấu hình hai lần sẽ đếm thừa!)"
+              ],
+              [
+                "**Cẩn trọng khi đếm**",
+                "Cần lưu ý tràn số `int` → dùng `long long` hoặc chia dư `% MOD`; tránh đếm lặp cùng một cấu hình theo hai thứ tự khác nhau.",
+                "Phân biệt rõ **đếm tổ hợp** (duyệt món ở vòng ngoài, tổng ở vòng trong) với **đếm hoán vị/chuỗi có thứ tự** (duyệt tổng/bước ở vòng ngoài, lựa chọn ở vòng trong)."
+              ]
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Cặp 3: Đoạn con liên tiếp (Subarray) và Dãy con không nhất thiết liên tiếp (Subsequence)"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Tiêu chí so sánh",
+              "Đoạn con liên tiếp (Subarray)",
+              "Dãy con không liên tiếp (Subsequence)"
+            ],
+            "rows": [
+              [
+                "**Định nghĩa**",
+                "Các phần tử phải đứng sát nhau không được bỏ cách quãng (`a_l, a_l+1, ..., a_r`)",
+                "Được phép xóa bớt phần tử ở giữa, miễn giữ đúng thứ tự trước sau (`a_i_1, a_i_2, ..., a_i_k`)"
+              ],
+              [
+                "**Công cụ đặc trưng**",
+                "Mảng cộng dồn, Hai con trỏ, Cửa sổ trượt, hoặc DP 1D giữ `dp[i]` kết thúc tại i chỉ nối với i - 1 (`dp[i] = max(a[i], dp[i-1] + a[i])`) hoặc lưu `min_pref[r]`",
+                "DP chọn/không chọn (`dp[i-1]` vs `dp[i-2] + a[i]`), hoặc LIS tìm mọi j < i (`dp[i] = max(dp[j] + 1)`), hoặc DP 2 chiều LCS"
+              ],
+              [
+                "**Ví dụ dễ nhầm**",
+                "`gk-longest-alternating-parity-subarray` (liên tiếp: chỉ so `a[i]` với `a[i-1]`, chạy `O(n)`)",
+                "`gk-longest-decreasing-alternating-subseq` (không liên tiếp: phải so với mọi j < i hoặc dùng BIT `O(n log n)`)"
+              ]
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Cặp 4: Quy hoạch động 1 chiều và Quy hoạch động 2 chiều"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Tiêu chí so sánh",
+              "Quy hoạch động 1 chiều (`dp[i]` hoặc `dp[w]`)",
+              "Quy hoạch động 2 chiều (`dp[i][j]`)"
+            ],
+            "rows": [
+              [
+                "**Khi nào chỉ cần 1 chiều**",
+                "(a) Bài toán chỉ có 1 đại lượng thay đổi (vị trí `i`, hoặc tổng `w` khi đã nén hàng trước); (b) Mọi thông tin quá khứ cần dùng đều gói gọn trong một chỉ số.",
+                "(a) Có 2 đối tượng song song (hai xâu A, B, tọa độ lưới `(i, j)`); (b) Một vị trí `i` kèm thêm một ràng buộc tài nguyên phụ (như `dp[i][t]` ở Warehouse, `dp[i][k]` ở Drone); (c) DP trên đoạn `[l..r]`."
+              ],
+              [
+                "**Giới hạn dữ liệu gợi ý**",
+                "`n ≤ 10^5 ... 10^6` (nếu bước chuyển `O(1)` hoặc `O(log n)`)",
+                "n, m ≤ 1000 ... 5000 (vì bảng n × m chạy `O(n · m)` và tốn RAM `O(n · m)`). Nếu `n, m = 10000` (`hs-lcs`) bắt buộc nén xuống 2 mảng 1D `prev` và `cur`."
+              ]
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Cặp 5: Quay lui lưới 2D và Quy hoạch động lưới 2D"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Tiêu chí so sánh",
+              "Quy hoạch động trên lưới 2D",
+              "Quay lui DFS trên lưới 2D"
+            ],
+            "rows": [
+              [
+                "**Hướng di chuyển**",
+                "**Chỉ đi tiến** (sang phải, xuống dưới, chéo xuống phải) — không bao giờ quay lại ô cũ (DAG)",
+                "**Đi cả 4 hướng** (lên, xuống, trái, phải) hoặc 8 bước quân mã — có thể vòng lại nên phải nhớ tập ô đã đi"
+              ],
+              [
+                "**Kích thước tối đa**",
+                "M, N ≤ 1000 (`gk-treasure-grid`, `gk-grid-paths-obstacles`)",
+                "M, N ≤ 5 ... 15 (`ck-matrix-max-reward`, `hs-knight-move-score`)"
+              ],
+              [
+                "**Độ phức tạp**",
+                "`O(M · N)`",
+                "Cấp số mũ `O(4^(M · N))` (có cắt nhánh)"
+              ]
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "3. Khung nhận diện nhanh Quy hoạch động trong 60 giây"
+          },
+          {
+            "type": "prose",
+            "text": "Khi đọc một đề bài mới có n lớn hơn ngưỡng Quay lui (n > 25) hoặc có yêu cầu tối ưu/đếm cách trên cấu trúc tuần tự:"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "**Nhìn giới hạn để ước lượng số chiều trạng thái:**",
+                "subitems": [
+                  "n ≤ 20 nhưng là bài tối ưu đường đi/chọn tập có thứ tự hoặc lưới nhỏ: cân nhắc Nhánh cận hoặc Bitmask DP (`O(n^2 2^n)`).",
+                  "n ≤ 500: cho phép `O(n^3)` (DP trên đoạn `dp[l][r]` có điểm chia k, hoặc cắt khối 3D).",
+                  "n ≤ 5000 hoặc `(n, W)` với `n · W ≤ 10^7`: cho phép DP 2 chiều `O(n^2)` hoặc `O(n · W)` (LCS, LIS `O(n^2)`, Ba lô, Lưới 1000 × 1000).",
+                  "`n ≤ 10^5 ... 10^6`: chỉ cho phép DP 1 chiều `O(n)` hoặc LIS/BIT/Deque `O(n log n)`."
+                ],
+                "subcodes": []
+              },
+              {
+                "text": "**Đặt câu hỏi \"Nếu bài toán dừng ở bước `i`, ta cần biết thêm thông tin gì?\"**",
+                "subitems": [
+                  "Nếu chỉ cần biết vị trí `i`: dùng `dp[i]` (Nhóm 1, Nhóm 3).",
+                  "Nếu cần biết vị trí `i` VÀ còn dư bao nhiêu ngân sách/trọng lượng/số lượt: thêm chiều thứ hai thành `dp[i][w]` hoặc `dp[i][k]` (Nhóm 2, Nhóm 6A).",
+                  "Nếu đang xét đồng thời hai dãy `A[1..i]` và `B[1..j]`: dùng `dp[i][j]` (Nhóm 4).",
+                  "Nếu đang xét đoạn con liên tiếp từ l đến r: dùng `dp[l][r]` (Nhóm 6B)."
+                ],
+                "subcodes": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "exams",
+        "label": "3 Đề Tổng hợp & Checklist 10 lỗi",
+        "title": "Đề luyện tập tổng hợp (120 phút) & Checklist Rà soát phòng thi",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "1. Quy định làm đề thi thử (Bấm giờ nghiêm túc)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Thời gian làm mỗi đề:** Đúng **120 phút** (5 câu × 2,0 điểm = 10,0 điểm).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Quy tắc chiến thuật trong 120 phút:**",
+                "subitems": [
+                  "**5 phút đầu:** Đọc lướt cả 5 câu, gạch chân giới hạn n và điều kiện đặc biệt (số âm, tràn `int`, chia dư) để xếp thứ tự làm bài.",
+                  "**Câu 1 (phút 5 – 15):** Giải nhanh bằng 1 vòng lặp, kiểm tra `long long` rồi nộp ngay.",
+                  "**Câu 2 (phút 15 – 35):** Áp dụng Mảng cộng dồn / Cửa sổ trượt / Hai con trỏ (hoặc DP/LIS đơn giản ở đề tổng hợp).",
+                  "**Câu 3 (phút 35 – 60):** Câu Quay lui — xác định rõ biến bước `k`, miền lựa chọn, điều kiện dừng và lệnh hoàn tác trước khi gõ.",
+                  "**Câu 4 (phút 60 – 90):** Câu Quy hoạch động — viết rõ 6 bước (ý nghĩa `dp`, công thức, cơ sở, chiều vòng lặp, kết quả, kiểu dữ liệu) ra giấy nháp trước khi gõ.",
+                  "**Câu 5 (phút 90 – 120):** Câu Nhánh cận (hoặc DP nâng cao). Nếu còn dưới 15 phút mà chưa nghĩ ra tối ưu cho test lớn, viết bản vét cạn/nhánh cận cơ bản để lấy điểm test nhỏ."
+                ],
+                "subcodes": []
+              },
+              {
+                "text": "**Không xem mục \"Đáp án và Phân tích nhanh\" ở cuối tệp** cho tới khi hết 120 phút.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "ĐỀ LUYỆN TẬP TỔNG HỢP #1 — CHUẨN GIỮA KỲ (120 PHÚT)"
+          },
+          {
+            "type": "callout",
+            "tone": "info",
+            "text": "*Mức độ:* Chuẩn cấu trúc đề thi Giữa kỳ TTUD 2023–2025 (Elo trung bình ~1150–1250).\n*Lưu ý:* Toàn bộ 5 bài dưới đây đều có mã tương ứng trên hệ thống để bạn bấm mở, viết code và chấm tự động (`gk-count-positive`, `gk-k-subseq-weight`, `gk-subset-sum-ab`, `gk-treasure-grid`, `gk-bca-credit`)."
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 1 (2,0 điểm · 10 phút) — Đếm số lần nhận tiền (`gk-count-positive`)"
+          },
+          {
+            "type": "prose",
+            "text": "Công ty theo dõi giao dịch trong n ngày, ngày i là số nguyên `a_i` (`a_i > 0`: nhận tiền, `a_i < 0`: chi tiền, `a_i = 0`: không giao dịch). Đếm số ngày công ty nhận được tiền."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Input:** Dòng 1: n (`1 ≤ n ≤ 10^5`). Dòng 2: n số nguyên `a_1 ... a_n` (`-1000 ≤ a_i ≤ 10 000`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Output:** Một số nguyên duy nhất.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Ví dụ:** Input: `5` / `4 2 -5 -7 9` → Output: `3`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 2 (2,0 điểm · 20 phút) — Đếm dãy con `k` phần tử tổng bằng `m` (`gk-k-subseq-weight`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho dãy số nguyên `a_1, ..., a_n` và hai số nguyên dương k, m. Đếm số lượng đoạn con gồm đúng k phần tử liên tiếp có tổng đúng bằng m."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Input:** Dòng 1: n, k, m (`1 ≤ n ≤ 10^5`, 1 ≤ k ≤ n). Dòng 2: n số nguyên `a_i` (`1 ≤ a_i ≤ 10 000`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Output:** Giá trị đếm được.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Ví dụ:** Input: `6 3 9` / `3 2 4 3 2 1` → Output: `3`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 3 (2,0 điểm · 25 phút) — Đếm tập con tổng trong `[A, B]` (`gk-subset-sum-ab`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho dãy gồm n số nguyên dương phân biệt `a_1, ..., a_n` và hai số nguyên dương A, B. Đếm số tập con có tổng nằm trong đoạn `[A, B]`."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Input:** Dòng 1: n, A, B (4 ≤ n ≤ 20, 1 ≤ A ≤ B ≤ 1000). Dòng 2: n số nguyên `a_i` (`1 ≤ a_i ≤ 50`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Output:** Một số nguyên duy nhất.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Ví dụ:** Input: `5 5 10` / `9 4 10 3 7` → Output: `5`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 4 (2,0 điểm · 30 phút) — Tìm đường đến kho báu trên lưới (`gk-treasure-grid`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho lưới n × m, ô `(i, j)` có chi phí `a_i,j` (có thể âm; `0` là chướng ngại vật). Xuất phát từ `(1, 1)` đi tới `(n, m)`, mỗi bước đi xuống `(i+1, j)`, sang phải `(i, j+1)` hoặc chéo xuống `(i+1, j+1)`. Tìm chi phí nhỏ nhất (in `-1` nếu không đến được)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Input:** Dòng 1: n, m (1 ≤ n, m ≤ 1000). Tiếp theo là n dòng, mỗi dòng m số (`|a_i,j| ≤ 10^5`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Output:** Chi phí nhỏ nhất hoặc `-1`.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Ví dụ:** Input: `5 6` / `1 2 0 5 1 3` / `5 -9 2 0 1 3` / `1 4 1 5 7 4` / `-60 1 9 0 29 0` / `6 7 0 5 4 3` → Output: `-31`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 5 (2,0 điểm · 35 phút) — Phân công giảng dạy cân bằng tín chỉ (`gk-bca-credit`)"
+          },
+          {
+            "type": "prose",
+            "text": "Có m giảng viên và n môn học (môn `i` có `crd(i)` tín chỉ). Mỗi giảng viên có danh sách môn dạy được. Có K cặp môn xung đột không giao cho cùng giảng viên. Tìm tải lớn nhất nhỏ nhất có thể (hoặc `-1`)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Input:** Dòng 1: m, n (1 ≤ m ≤ 10, 1 ≤ n ≤ 30). m dòng tiếp theo: số `k_i` và `k_i` mã môn. Tiếp theo: n số `crd(1..n)`, số K, và K dòng cặp xung đột `(u, v)`.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Output:** Tải tối đa nhỏ nhất hoặc `-1`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "problems",
+            "title": "Mở bài trong kho để làm và chấm ngay",
+            "ids": [
+              "gk-count-positive",
+              "gk-k-subseq-weight",
+              "gk-subset-sum-ab",
+              "gk-treasure-grid",
+              "gk-bca-credit"
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "ĐỀ LUYỆN TẬP TỔNG HỢP #2 — MỤC TIÊU ĐIỂM 9–10 GIỮA KỲ (120 PHÚT)"
+          },
+          {
+            "type": "callout",
+            "tone": "info",
+            "text": "*Mức độ:* Nâng cao hơn Đề #1 (sát các câu phân loại của Giữa kỳ 2023.2, 2024.1, 2025.1). Mã bài mở nhanh trên hệ thống: `gk-stock-increasing`, `gk-even-subarrays`, `ck-matrix-max-reward`, `gk-supermarket-knapsack`, `gk-cbus-stops`."
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 1 (2,0 điểm · 10 phút) — Chuỗi ngày chứng khoán tăng liên tiếp dài nhất (`gk-stock-increasing`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho dãy giá `a_1, ..., a_n` (`1 ≤ n ≤ 10^6`, `|a_i| ≤ 10^9`). Tìm độ dài đoạn con liên tiếp tăng ngặt dài nhất."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Ví dụ:** Input: `7` / `1 3 2 4 6 8 5` → Output: `4`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 2 (2,0 điểm · 20 phút) — Đếm đoạn con liên tiếp tổng chẵn (`gk-even-subarrays`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho dãy n số nguyên không âm `a_1, ..., a_n` (`1 ≤ n ≤ 10^6`, `0 ≤ a_i ≤ 1000`). Đếm số đoạn con liên tiếp có tổng chẵn, chia dư cho `10^9 + 7`."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Ví dụ:** Input: `10` / `15 16 16 4 6 14 4 2 18 8` → Output: `45`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 3 (2,0 điểm · 25 phút) — Đường đi phần thưởng lớn nhất trên ma trận (`ck-matrix-max-reward`)"
+          },
+          {
+            "type": "prose",
+            "text": "Ma trận M × N (1 ≤ M, N ≤ 15, ô `0` là chướng ngại vật, `0 ≤ w_i,j ≤ 1000`). Robot đi 4 hướng từ `(xs, ys)` tới `(xt, yt)`, mỗi ô đi qua tối đa 1 lần. Tìm tổng phần thưởng lớn nhất (in `0` nếu không có đường)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Ví dụ:** Input: `3 3` / `1 1` / `3 3` / `5 2 4` / `3 0 7` / `6 3 8` → Output: `26`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 4 (2,0 điểm · 30 phút) — Siêu thị mua sắm không giới hạn (`gk-supermarket-knapsack`)"
+          },
+          {
+            "type": "prose",
+            "text": "Siêu thị có n loại mặt hàng số lượng không giới hạn, giá `cost[i]` và giá trị `val[i]`. Ngân sách W. Chọn mua sao cho tổng tiền ≤ W và tổng giá trị lớn nhất."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Input:** Dòng 1: n, W (1 ≤ n ≤ 100, 1 ≤ W ≤ 10 000). Dòng 2: `cost[1..n]`. Dòng 3: `val[1..n]` (`1 ≤ val[i] ≤ 10^4`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Ví dụ:** Input: `3 55` / `10 20 30` / `3 7 9` → Output: `17`.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 5 (2,0 điểm · 35 phút) — CBUS ràng buộc số điểm dừng tối đa (`gk-cbus-stops`)"
+          },
+          {
+            "type": "prose",
+            "text": "Có n hành khách (1 ≤ n ≤ 11), xe buýt sức chứa k (1 ≤ k ≤ 10), ma trận khoảng cách `(2n+1) × (2n+1)`. Mỗi khách i từ lúc được đón ở i đến lúc trả ở i + n chỉ được phép qua tối đa `s_i` điểm dừng trung gian. Tìm tổng quãng đường ngắn nhất xuất phát và kết thúc tại `0`."
+          },
+          {
+            "type": "problems",
+            "title": "Mở bài trong kho để làm và chấm ngay",
+            "ids": [
+              "gk-stock-increasing",
+              "gk-even-subarrays",
+              "ck-matrix-max-reward",
+              "gk-supermarket-knapsack",
+              "gk-cbus-stops"
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "ĐỀ LUYỆN TẬP TỔNG HỢP #3 — CHUYÊN SÂU QUAY LUI & DP HƯỚNG TỚI CUỐI KỲ (120 PHÚT)"
+          },
+          {
+            "type": "callout",
+            "tone": "info",
+            "text": "*Mức độ:* Tập trung 100% vào 2 chuyên đề Quay lui & Quy hoạch động ở cấp độ đề Cuối kỳ (kiểm tra đủ: DP 1D, LIS `O(n log n)`, Quay lui Dạng 3/5, DP trên đoạn, và DP trạng thái / Bitmask DP). Mã bài mở nhanh trên hệ thống: `gk-climbing-stairs`, `hs-longest-inc-subseq`, `gk-digits-hust-soict`, `ck-longest-palindrome-subseq`, `ck-stock-k-transactions` (hoặc thay Câu 5 bằng `ck-max-simple-path` để kiểm tra Bitmask DP)."
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 1 (2,0 điểm · 15 phút) — Leo cầu thang (`gk-climbing-stairs`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cầu thang n bậc (1 ≤ n ≤ 70), mỗi bước leo 1, 2 hoặc 3 bậc. Đếm số cách leo từ sàn lên đỉnh bậc n."
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 2 (2,0 điểm · 20 phút) — Dãy con tăng dài nhất (`hs-longest-inc-subseq`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho n số nguyên (`1 ≤ n ≤ 10^5`, `|a_i| ≤ 10^9`). Tìm độ dài dãy con tăng ngặt dài nhất."
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 3 (2,0 điểm · 25 phút) — Điền chữ số `HUST + SOICT = N` (`gk-digits-hust-soict`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho T ≤ 50 bộ test `N ≤ 10^9`. Đếm số cách gán chữ số đôi một khác nhau cho `H, U, S, T, O, I, C` (`H, S != 0`) để `HUST + SOICT = N`."
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 4 (2,0 điểm · 30 phút) — Xâu con đối xứng dài nhất (`ck-longest-palindrome-subseq`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho xâu S độ dài n (1 ≤ n ≤ 1000). Tìm độ dài xâu con đối xứng (không cần liên tiếp) dài nhất của S."
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Câu 5 (2,0 điểm · 30 phút) — Đầu tư chứng khoán tối đa `K` lần giao dịch (`ck-stock-k-transactions`)"
+          },
+          {
+            "type": "prose",
+            "text": "Cho giá cổ phiếu trong n ngày (`1 ≤ n ≤ 10^5`, `0 ≤ p_i ≤ 10^9`) và số giao dịch tối đa k (0 ≤ k ≤ 1000). Tìm lợi nhuận lớn nhất."
+          },
+          {
+            "type": "problems",
+            "title": "Mở bài trong kho để làm và chấm ngay",
+            "ids": [
+              "gk-climbing-stairs",
+              "hs-longest-inc-subseq",
+              "gk-digits-hust-soict",
+              "ck-longest-palindrome-subseq",
+              "ck-stock-k-transactions",
+              "ck-max-simple-path"
+            ]
+          },
+          {
+            "type": "details",
+            "summary": "Đáp án định hướng thuật toán & Phân bổ thời gian chấm 3 Đề (chỉ mở sau khi thi thử 120 phút)",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": "2. Đáp án, định hướng thuật toán và phân bổ thời gian chấm bài"
+              },
+              {
+                "type": "list",
+                "ordered": false,
+                "items": [
+                  {
+                    "text": "**Đề #1:**",
+                    "subitems": [
+                      "*Câu 1 (`gk-count-positive`):* Duyệt 1 vòng `O(n)`, đếm `x > 0` (tránh nhầm `>= 0`).",
+                      "*Câu 2 (`gk-k-subseq-weight`):* Cửa sổ trượt cố định độ dài k, `win += a[i] - a[i - k]`, dùng `long long` cho tổng cửa sổ.",
+                      "*Câu 3 (`gk-subset-sum-ab`):* Quay lui Dạng 1 (Mẫu 1B trong file `04`), cắt nhánh `curSum > B` và `curSum + a[k] <= B`.",
+                      "*Câu 4 (`gk-treasure-grid`):* DP Lưới 2D Nhóm 5 (Bài DP-5.2), dùng `INF = 4e18` (không dùng `-1` vì lưới có số âm!).",
+                      "*Câu 5 (`gk-bca-credit`):* Nhánh cận Dạng 5 (Mẫu 5 trong file `04`), kiểm tra `load_gv[v] + crd[k] >= best`."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Đề #2:**",
+                    "subitems": [
+                      "*Câu 1 (`gk-stock-increasing`):* Duyệt 1 vòng, nếu `a[i] > a[i-1]` thì `cur++` ngược lại `cur = 1`, lấy `max`.",
+                      "*Câu 2 (`gk-even-subarrays`):* Cộng dồn đếm số tiền tố chẵn (`even` khởi tạo `= 1` ứng với `S[0] = 0`) và lẻ (`odd`), công thức `(even*(even-1)/2 + odd*(odd-1)/2) % MOD` dùng `long long`.",
+                      "*Câu 3 (`ck-matrix-max-reward`):* Quay lui Dạng 4 (Bài BT-4.2), đánh dấu `vis[][]` và cắt nhánh cận trên `cur + rem <= best`.",
+                      "*Câu 4 (`gk-supermarket-knapsack`):* DP Unbounded Knapsack (Nhóm 2), vòng lặp `w` tăng dần từ `cost[i]` đến `W`.",
+                      "*Câu 5 (`gk-cbus-stops`):* Nhánh cận Dạng 6 (Bài BT-6.3), theo dõi `pos[i]` và ép buộc trả khách khi tới hạn `pos[i] + allow[i] + 1 == k`."
+                    ],
+                    "subcodes": []
+                  },
+                  {
+                    "text": "**Đề #3:**",
+                    "subitems": [
+                      "*Câu 1 (`gk-climbing-stairs`):* DP 1D cơ bản (`dp[0]=1, dp[1]=1, dp[2]=2`), **bắt buộc dùng `long long`** vì `n = 70` vượt `10^18`.",
+                      "*Câu 2 (`hs-longest-inc-subseq`):* LIS `O(n log n)` bằng `tail` + `lower_bound` (Bài DP-3.2).",
+                      "*Câu 3 (`gk-digits-hust-soict`):* Quay lui Dạng 3 + tiền xử lý 1 lần ngoài vòng test `T` (Bài BT-3.3).",
+                      "*Câu 4 (`ck-longest-palindrome-subseq`):* DP trên đoạn `dp[l][r]` theo độ dài `len = 2..n` (Bài DP-6.2).",
+                      "*Câu 5 (`ck-stock-k-transactions`):* DP Máy trạng thái `cash[t], hold[t]`, xử lý nhanh trường hợp 2k ≥ n (Bài DP-6.3)."
+                    ],
+                    "subcodes": []
+                  }
+                ]
+              },
+              {
+                "type": "prose",
+                "text": "*(Bấm trực tiếp mã từng bài ngay trên trang này để mở trình chấm bài và xem Hướng dẫn giải / Code mẫu chi tiết trên hệ thống.)*"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "2. Kế hoạch rà soát 60 phút cuối trước ngày thi (29/11)"
+          },
+          {
+            "type": "prose",
+            "text": "Trong buổi tối trước ngày thi hoặc 1 giờ trước giờ thi, tuyệt đối không cày bài siêu khó mới; chỉ rà soát đúng **Bảng kiểm tra 10 điểm** dưới đây:"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "**Tốc độ nhập xuất:** Đầu `main()` luôn có `ios::sync_with_stdio(false); cin.tie(nullptr);`, xuống dòng dùng `'\\n'` thay cho `endl`.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Kiểu dữ liệu chống tràn số:** Mọi biến tổng, tích, biến đếm cặp/tập con, mảng `dp[]` leo cầu thang / ba lô / chi phí lưới đều dùng `long long` (vô cực đặt `4e18`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Biên mảng `1-based`:** Khai báo kích thước `n + 1` (hoặc `n + 5`) khi đánh số `1..n`; kiểm tra `if (n >= 1)`, `if (n >= 2)` trước khi gán `dp[1], dp[2]`.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Hoàn tác Quay lui:** Kiểm tra từng biến toàn cục bị sửa trước `Try(k + 1)` (`vis`, `used`, `load`, `f`) xem ngay sau `Try(k + 1)` đã hoàn tác ngược lại đầy đủ chưa.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Điều kiện cắt nhánh an toàn:** Chỉ cắt `curSum > B` khi mọi phần tử đều dương; với Nhánh cận Min luôn đảm bảo cận dưới ≤ chi phí thực tế nhỏ nhất (tính cả chặng cuối quay về `0`).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Chiều vòng lặp Ba lô:** Mỗi món tối đa 1 lần (0/1) ⇒ `w` **giảm dần**; vô hạn lần (Unbounded) ⇒ `w` **tăng dần**.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Khởi tạo bảng DP có số âm:** Tuyệt đối dùng `INF` / `-INF` chứ không dùng `-1` để đánh dấu trạng thái không hợp lệ.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Chia dư số âm:** Trong C++, luôn viết `((x % MOD) + MOD) % MOD` khi có khả năng `x < 0` hoặc sau phép trừ modulo.",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Thứ tự vòng lặp lưới / đoạn:** Đi từ cột `1` sang cột `N` phải duyệt cột ở vòng ngoài; DP trên đoạn `dp[l][r]` phải duyệt độ dài `len` tăng dần (hoặc `l` giảm dần).",
+                "subitems": [],
+                "subcodes": []
+              },
+              {
+                "text": "**Nhiều bộ test (`while (T--)`):** Nhớ dọn sạch (`fill` / `assign`) các mảng toàn cục, biến `best`, biến đếm `ans` ở đầu mỗi test case.",
+                "subitems": [],
+                "subcodes": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }

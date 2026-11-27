@@ -1,5 +1,5 @@
 {
-  "pattern": "dp-grid",
+  "pattern": "dp-state",
   "recognize": "Cắt khối đá 3D `L x W x H` (`<= 100`) thành các khối mong muốn (xoay tự do 6 hướng), tối thiểu thể tích lãng phí.\n- Kích thước `<= 100` + cắt tách thành 2 khối con → **QHĐ 3 chiều `dp[a][b][c]`** (chuẩn hóa `a <= b <= c` để chạy nhanh gấp 6 lần).",
   "idea": "Đặt `dp[a][b][c]` (với `a <= b <= c`) = thể tích lãng phí nhỏ nhất của khối `a x b x c`.\n- Mặc định `dp[a][b][c] = a * b * c`; nếu bộ ba đã sort khớp với một mẫu mong muốn thì `dp[a][b][c] = 0`.\n- Thử cắt thẳng theo từng chiều (`x = 1..a/2`, `y = 1..b/2`, `z = 1..c/2`), lấy tổng `getdp(nửa1) + getdp(nửa2)` nhỏ nhất (trong đó `getdp` tự sort 3 cạnh trước khi tra bảng).",
   "pseudocode": "khởi tạo dp[a][b][c] = a*b*c với mọi a <= b <= c\nđánh dấu dp[d0][d1][d2] = 0 cho các khối mẫu (đã sort)\ncho a <= b <= c từ 1 đến C:\n    nếu dp[a][b][c] == 0: tiếp\n    thử mọi nhát cắt x <= a/2, y <= b/2, z <= c/2 -> cập nhật min",

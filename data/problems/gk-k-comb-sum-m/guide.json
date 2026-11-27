@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "comb-partition",
   "recognize": "Chọn **đúng `k` phần tử** trong `n <= 20` số sao cho tổng đúng bằng `m`.\n- `n <= 20` + *chọn k phần tử* → **Quay lui tổ hợp `Try(idx, cnt, sum)`**.",
   "idea": "Giống bài tập con, thêm biến `cnt` đếm số phần tử đã chọn:\n- Khi `cnt == k`: kiểm tra `sum == m` rồi `return`.\n- Cắt nhánh 1: nếu `idx == n` hoặc `cnt + (n - idx) < k` (số còn lại không đủ bù cho đủ `k`) → `return`.\n- Cắt nhánh 2: chỉ thử chọn `a[idx]` nếu `sum + a[idx] <= m`.",
   "pseudocode": "hàm Try(idx, cnt, sum):\n    nếu cnt == k:\n        nếu sum == m: ans++\n        return\n    nếu idx == n hoặc cnt + (n - idx) < k: return\n    Try(idx + 1, cnt, sum)\n    nếu sum + a[idx] <= m:\n        Try(idx + 1, cnt + 1, sum + a[idx])",

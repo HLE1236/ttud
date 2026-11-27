@@ -1,5 +1,5 @@
 {
-  "pattern": "dp-grid",
+  "pattern": "dp-knapsack",
   "recognize": "Bay từ `1` tới `N`, tại `i` nhảy tới `[i+1..i+a[i]]`, tối đa `K` chặng (`N <= 3000, K <= 50`) -> **QHĐ `dp[i][k]`**.",
   "idea": "`dp[i][k]` = lượng hàng lớn nhất tại điểm `i` sau `k` chặng. Duyệt `k` từ `0` đến `K-1`, đẩy giá trị sang `j in [i+1 .. min(N, i+a[i])]`.",
   "pseudocode": "dp[1][0] = c[1]\nfor k = 0..K-1:\n  for i = 1..N-1:\n    if dp[i][k] < 0: continue\n    for j = i+1 .. min(N, i + a[i]):\n      dp[j][k+1] = max(dp[j][k+1], dp[i][k] + c[j])",

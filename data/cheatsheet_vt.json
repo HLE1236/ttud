@@ -1,0 +1,195 @@
+{
+  "title": "Cheatsheet Giữa kỳ + Thực hành — Bản Đầy Đủ Mốc Biến Thể [VT]",
+  "subtitle": "Quy ước xuyên suốt: Mảng tĩnh toàn cục 1-based (1..n) + long long, code chân phương dễ thuộc. Mọi vị trí dễ đổi đề đều gắn mốc // [VT1], // [VT2] kèm đoạn C++ thay thế ngay bên dưới.",
+  "conventions": [
+    "Mảng tĩnh toàn cục `1-based (1..n)` + `long long`, code C/C++ chân phương (không lambda, không toán tử 3 ngôi phức tạp) để tránh sai cú pháp khi áp lực phòng thi.",
+    "Đọc đề thấy biến thể so với bài gốc -> nhìn ngay dòng có đánh dấu `// [VT1]`, `// [VT2]` và lắp đúng đoạn code ghi ở phần chú thích cuối khung.",
+    "Phân bổ cho Đề 4 bài (120p): **Mục 1–2** phục vụ **Câu 1 & Câu 2 (5.0đ)**; **Mục 3–4 & 11** phục vụ **Câu 3 (2.5đ)**; **Mục 5–10** phục vụ **Câu 4 (2.5đ)**."
+  ],
+  "pages": [
+    {
+      "title": "MẶT 1/2 — STL · THAM LAM & CHIA ĐỂ TRỊ · QUAY LUI & NHÁNH CẬN",
+      "sections": [
+        {
+          "id": "vt-sec-1",
+          "number": 1,
+          "title": "1. STL, Đếm cặp Map & Đổi giờ `HH:MM:SS`",
+          "slot_hint": "Câu 1 & Câu 2",
+          "note": "",
+          "vt_markers": 0,
+          "code": "priority_queue<long long> pq;\npq.push(-x);              // Min-Heap: đẩy số âm vào!\nlong long mn = -pq.top(); // lấy số nhỏ nhất ra (nhớ đổi dấu!)\n\npriority_queue<pair<long long, int>> hp;\nhp.push(make_pair(-d, u)); // ưu tiên d nhỏ nhất trước\n\nmultiset<long long> ms;\nauto it = ms.find(x);\nif (it != ms.end()) ms.erase(it); // xóa ĐÚNG 1 bản sao\n\nmap<long long, long long> cnt; long long pairs = 0;\nfor (int i = 1; i <= n; i++) {\n  long long x; cin >> x; pairs += cnt[x]; cnt[x]++;\n}\n\nint to_sec(string t) { // \"HH:MM:SS\" -> giây [0..86399]\n  int h = (t[0] - '0') * 10 + (t[1] - '0');\n  int m = (t[3] - '0') * 10 + (t[4] - '0');\n  int s = (t[6] - '0') * 10 + (t[7] - '0');\n  return h * 3600 + m * 60 + s;\n}",
+          "problems": [
+            "gk-equal-pairs",
+            "gk-insert-delete-max",
+            "hs-set-lower-upper",
+            "hs-analyze-order-raised"
+          ]
+        },
+        {
+          "id": "vt-sec-2",
+          "number": 2,
+          "title": "2. Tham lam & Chia để trị (Đề thi + Thực hành Buổi 4)",
+          "slot_hint": "Câu 2 & Câu 4 (Biến thể)",
+          "note": "",
+          "vt_markers": 2,
+          "code": "// (2a) Đoạn rời nhau (P.03.07.01): first = kết thúc, second = bắt đầu\npair<long long, long long> seg[100005];\nfor (int i = 1; i <= n; i++) cin >> seg[i].second >> seg[i].first;\nsort(seg + 1, seg + n + 1);\nlong long last = -4e18, cnt = 0;\nfor (int i = 1; i <= n; i++)\n  if (seg[i].second > last) { cnt++; last = seg[i].first; }\n// * Phòng họp (first = bắt_đầu, second = kết_thúc, sort tăng):\n//   if (!pq.empty() && -pq.top() <= ev[i].first) pq.pop();\n//   pq.push(-ev[i].second); -> KQ = pq.size()\n\n// (2b) Việc song song (P.04.06.01) & Chọn việc theo Deadline (P.04.06.02):\n// * Parallel Job: sort d[1..n] GIẢM dần (sort + reverse)\n//   for (int i = 1; i <= n; i++) T = max(T, (i - 1) + d[i]);\n// * Job Selection: pair(deadline, profit), sort TĂNG theo deadline\npair<int, long long> job[100005];\nsort(job + 1, job + n + 1);\npriority_queue<long long> pq; long long profit = 0;\nfor (int i = 1; i <= n; i++) {\n  pq.push(-job[i].second); profit += job[i].second;\n  if ((int)pq.size() > job[i].first) {\n    profit -= (-pq.top()); pq.pop(); // loại việc lợi nhuận nhỏ nhất\n  }\n}\n\n// (2c) Chặt nhị phân kết quả (P.04.07.02 - Max Distance):\nint n, C; long long x[100005];\nbool ok(long long D) {\n  int c = 1; long long prv = x[1];\n  for (int i = 2; i <= n; i++)\n    if (x[i] - prv >= D) { c++; prv = x[i]; }\n  return c >= C;\n} // main: sort(x + 1, x + n + 1);\nlong long lo = 0, hi = x[n] - x[1], best = 0;\nwhile (lo <= hi) {\n  long long mid = lo + (hi - lo) / 2;\n  // [VT1: cập nhật best và thu hẹp khoảng]\n  if (ok(mid)) { best = mid; lo = mid + 1; }\n  else hi = mid - 1;\n} // -> Tìm MIN nhỏ nhất tại [VT1]: if (ok(mid)) { best = mid; hi = mid - 1; } else lo = mid + 1;\n\n// (2d) Đếm cặp nghịch thế Merge Sort (P.04.07.01):\nlong long a[1000005], tmp[1000005], inv = 0;\nvoid msort(int l, int r) { // Gọi: msort(1, n)\n  if (l >= r) return;\n  int m = (l + r) / 2;\n  msort(l, m); msort(m + 1, r);\n  int i = l, j = m + 1, k = l;\n  while (i <= m && j <= r) {\n    if (a[i] <= a[j]) tmp[k++] = a[i++];\n    else { inv = (inv + m - i + 1) % MOD; tmp[k++] = a[j++]; }\n  }\n  while (i <= m) tmp[k++] = a[i++];\n  while (j <= r) tmp[k++] = a[j++];\n  for (int p = l; p <= r; p++) a[p] = tmp[p];\n}\n\n// (2e) Xâu Fibonacci: F[m] = F[m-1] + F[m-2] (k 0-based!)\nstring s1, s2; long long k, len[95]; cin >> s1 >> s2 >> k;\nlen[1] = s1.size(); len[2] = s2.size(); int m = 2;\nwhile (len[m] <= k) { m++; len[m] = len[m-1] + len[m-2]; }\nwhile (m > 2) {\n  if (k < len[m - 1]) m = m - 1;\n  else { k = k - len[m - 1]; m = m - 2; }\n} // if (m == 1) cout << s1[k]; else cout << s2[k];",
+          "problems": [
+            "hs-disjoint-segment",
+            "gk-meeting-rooms",
+            "hs-parallel-job-execution",
+            "hs-job-selection-planning",
+            "hs-max-distance-subseq",
+            "hs-inversion",
+            "gk-fib-string"
+          ]
+        },
+        {
+          "id": "vt-sec-3",
+          "number": 3,
+          "title": "3. Quay lui Cơ bản (Câu 3 + Thực hành `P.02.04`)",
+          "slot_hint": "Câu 3 (Trụ cột Quay lui)",
+          "note": "",
+          "vt_markers": 9,
+          "code": "// (3a) Sinh xâu nhị phân độ dài n (P.02.04): gọi tryB(1)\nint n, x[30];\nvoid tryB(int k) {\n  if (k > n) { /* in x[1..n] hoặc ans++ */ return; }\n  for (int v = 0; v <= 1; v++) {\n    // [VT1: kiểm tra điều kiện đặt bit v]\n    x[k] = v;\n    tryB(k + 1);\n  }\n}\n// -> Không có \"11\" (P.02.04.01), tại [VT1] thêm:\n//   if (k > 1 && x[k - 1] == 1 && v == 1) continue;\n// -> Bắt buộc chứa \"111\" (P.02.04.03) - viết hàm riêng:\nvoid try111(int k, int c1, bool has) { // gọi try111(1, 0, false)\n  if (!has && c1 + (n - k + 1) < 3) return;\n  if (k > n) { /* in xâu */ return; }\n  x[k] = 0; try111(k + 1, 0, has);\n  x[k] = 1; try111(k + 1, c1 + 1, has || (c1 + 1 >= 3));\n}\n\n// (3b) Chọn / Không chọn tập con (gọi Try(1, 0, 0)):\nint n, K; long long A, B, total = 0, ans = 0, a[30];\nvoid Try(int i, int cnt, long long sum) {\n  // [VT1: cắt nhánh sớm ở đầu hàm]\n  if (i > n) {\n    if (sum >= A && sum <= B) ans++; // [VT2: điều kiện nghiệm]\n    return;\n  }\n  // [VT3: hai nhánh đệ quy]\n  Try(i + 1, cnt, sum);\n  if (sum + a[i] <= B) Try(i + 1, cnt + 1, sum + a[i]);\n}\n// -> Tổ hợp ĐÚNG K số tổng M:\n//   Tại [VT1] thêm: if (cnt > K || cnt + n - i + 1 < K) return;\n//   Tại [VT2] thay: if (cnt == K && sum == M) ans++;\n// -> Điền dấu +/- đạt M (gọi Try(2, 1, a[1])):\n//   Tại [VT3] thay: Try(i+1, 0, sum + a[i]); Try(i+1, 0, sum - a[i]);\n// -> Chia 2 nhóm lệch nhỏ nhất (ans = 4e18, bỏ if <= B):\n//   Tại [VT2] thay: ans = min(ans, abs(total - 2 * sum));\n\n// (3c) Loang Lưới 4 hướng (Matrix GK 25.1) & Gán used[]:\nint M, N, xs, ys, xt, yt;\nlong long w[20][20], best = -1, total_pos = 0;\nbool vis[20][20];\nint dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};\nvoid dfs(int x, int y, long long cur, long long rem) {\n  if (cur + rem <= best) return; // [VT1: bỏ nếu đếm số đường]\n  if (x == xt && y == yt) { best = max(best, cur); return; }\n  for (int d = 0; d < 4; d++) {\n    int nx = x + dx[d], ny = y + dy[d];\n    if (nx >= 1 && nx <= M && ny >= 1 && ny <= N\n        && !vis[nx][ny] && w[nx][ny] > 0) { // [VT2]\n      vis[nx][ny] = true;\n      dfs(nx, ny, cur + w[nx][ny], rem - w[nx][ny]);\n      vis[nx][ny] = false;\n    }\n  }\n} // [VT2] Tổng <= B: thêm && cur + w[nx][ny] <= B\n\n// * Hoán vị / Gán chữ số: p[1..n], used[0..9], gọi tryP(1)\nvoid tryP(int k) {\n  if (k > n) { /* kiểm tra biểu thức */ ans++; return; }\n  for (int v = 0; v <= 9; v++) { // hoán vị: v = 1..n\n    if (used[v]) continue;       // [VT1: chặn chữ đầu v == 0]\n    used[v] = true; p[k] = v; tryP(k + 1); used[v] = false;\n  }\n}",
+          "problems": [
+            "hs-binary-seq-gen",
+            "hs-binary-no-11",
+            "hs-binary-contains-111",
+            "gk-subset-sum-ab",
+            "gk-k-comb-sum-m",
+            "gk-insert-plus-minus",
+            "gk-partition-2-groups",
+            "ck-matrix-max-reward",
+            "gk-digits-hust-soict"
+          ]
+        },
+        {
+          "id": "vt-sec-4",
+          "number": 4,
+          "title": "4. Nhánh cận Phân công & Cắt 2D (`BCA`, `BACP`, `Cut Material`)",
+          "slot_hint": "Câu 3 (Nhánh cận Phân công & Cắt 2D)",
+          "note": "",
+          "vt_markers": 1,
+          "code": "// (4a) BCA (Phân công GV) + mốc lắp sang BACP (P.02.05.01):\nint m, n, crd[35], load[15], x[35], best = 1e9;\nvector<int> teach[35]; bool conf[35][35], A_pre[35][35];\nvoid tryBCA(int k, int mx) { // Gọi: tryBCA(1, 0)\n  if (mx >= best) return;\n  if (k > n) { best = mx; return; }\n  for (int idx = 0; idx < (int)teach[k].size(); idx++) {\n    int v = teach[k][idx]; // BACP: thay bằng for (int v = 1; v <= m; v++)\n    if (load[v] + crd[k] >= best) continue;\n    bool ok = true;\n    for (int i = 1; i < k; i++) {\n      if (conf[i][k] && x[i] == v) ok = false; // [VT1]\n    }\n    if (!ok) continue;\n    x[k] = v; load[v] += crd[k];\n    tryBCA(k + 1, max(mx, load[v]));\n    load[v] -= crd[k];\n  }\n}\n// -> Biến thể BACP (A_pre[i][j]=1 là môn i học trước môn j), tại [VT1] thay:\n//   if (A_pre[i][k] && x[i] >= v) ok = false;\n//   if (A_pre[k][i] && v >= x[i]) ok = false;\n\n// (4b) Cut Material 2D (P.03.04.01): sort diện tích giảm trước!\nint H, W, n; pair<int, int> rect[15];\nbool g[15][15], found = false;\nbool can_place(int r, int c, int h, int w) {\n  if (r + h > H || c + w > W) return false;\n  for (int i = r; i < r + h; i++)\n    for (int j = c; j < c + w; j++) if (g[i][j]) return false;\n  return true;\n}\nvoid set_place(int r, int c, int h, int w, bool val) {\n  for (int i = r; i < r + h; i++)\n    for (int j = c; j < c + w; j++) g[i][j] = val;\n}\nvoid cutDFS(int k) { // Gọi cutDFS(1) nếu sum_area <= H*W\n  if (found) return;\n  if (k > n) { found = true; return; }\n  for (int rot = 0; rot < 2; rot++) {\n    int h = rect[k].first, w = rect[k].second;\n    if (rot == 1) { swap(h, w); if (h == w) continue; }\n    for (int r = 0; r + h <= H; r++)\n      for (int c = 0; c + w <= W; c++) if (can_place(r, c, h, w)) {\n        set_place(r, c, h, w, true); cutDFS(k + 1);\n        set_place(r, c, h, w, false); if (found) return;\n      }\n  }\n}",
+          "problems": [
+            "gk-bca-credit",
+            "hs-bca-credit-lb",
+            "hs-bacp",
+            "hs-material-cut"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "MẶT 2/2 — QUY HOẠCH ĐỘNG & NHÁNH CẬN LỘ TRÌNH (`CBUS`, `CVRP`)",
+      "sections": [
+        {
+          "id": "vt-sec-5",
+          "number": 5,
+          "title": "5. DP Khung 1 — Tuyến tính 1D, `Nurse` & Đoạn Chia hết $K$",
+          "slot_hint": "Câu 4 (DP Tuyến tính 1D)",
+          "note": "",
+          "vt_markers": 5,
+          "code": "int n; long long a[100005], dp[100005];\n// (5a) Không chọn 2 phần tử kề nhau:\ndp[1] = max(0LL, a[1]); // [VT1: khởi tạo cơ sở]\nfor (int i = 2; i <= n; i++) {\n  dp[i] = max(dp[i - 1], dp[i - 2] + a[i]); // [VT2: chuyển]\n}\n// -> Biến thể Không chọn 3 số liên tiếp:\n//   Tại [VT1]: dp[1] = a[1]; dp[2] = a[1] + a[2]; (for từ i = 3)\n//   Tại [VT2]: dp[i] = max(dp[i-1], max(dp[i-2]+a[i], dp[i-3]+a[i-1]+a[i]));\n// -> Biến thể Leo cầu thang 1, 2, 3 bước:\n//   Tại [VT1]: dp[0] = 1; dp[1] = 1; dp[2] = 2; (for từ i = 3)\n//   Tại [VT2]: dp[i] = (dp[i - 1] + dp[i - 2] + dp[i - 3]) % MOD;\n\n// (5b) Nurse - Lập lịch trực y tá [K1, K2] (P.04.08.02):\n// dp0[i]: ngày i nghỉ; dp1[i]: ngày i kết thúc ca làm [K1..K2] ngày\nint N, K1, K2; long long dp0[1005], dp1[1005];\ndp0[0] = 1; dp1[0] = 1;\nfor (int i = 1; i <= N; i++) {\n  dp0[i] = dp1[i - 1] % MOD;\n  long long s = 0;\n  for (int k = K1; k <= K2; k++)\n    if (i - k >= 0) s = (s + dp0[i - k]) % MOD;\n  dp1[i] = s;\n} // Kết quả = (dp0[N] + dp1[N]) % MOD\n\n// (5c) Đoạn LIÊN TIẾP tổng chẵn (K=2, P.04.08.01) / chia hết K:\nconst long long INF = 4e18;\nlong long min_p[100005], cnt_r[100005];\nfor (int r = 0; r < K; r++) min_p[r] = INF;\nmin_p[0] = 0; cnt_r[0] = 1;\nlong long pref = 0, best = -INF, ways = 0;\nfor (int i = 1; i <= n; i++) {\n  pref += a[i];\n  int r = (int)((pref % K + K) % K); // khử số dư âm!\n  // [VT1: cập nhật kết quả]\n  if (min_p[r] < INF / 2) best = max(best, pref - min_p[r]);\n  min_p[r] = min(min_p[r], pref);\n} // -> Nếu ĐẾM số đoạn chia hết K, tại [VT1] thay: ways += cnt_r[r]; cnt_r[r]++;",
+          "problems": [
+            "gk-no-2-adjacent",
+            "gk-no-3-adjacent",
+            "gk-climbing-stairs",
+            "hs-nurse",
+            "hs-max-even-subseq",
+            "hs-max-subseq-div-k",
+            "gk-even-subarrays"
+          ]
+        },
+        {
+          "id": "vt-sec-6",
+          "number": 6,
+          "title": "6. DP Khung 2 — `Gold Mining` & Họ Dãy con `LIS`",
+          "slot_hint": "Câu 4 (DP Dãy con & Deque)",
+          "note": "",
+          "vt_markers": 6,
+          "code": "// (6a) Gold Mining - Khoảng cách [L1, L2]:\nint n, L1, L2; long long a[1000005], dp[1000005], ans = 0;\ndeque<int> dq; // chỉ dùng khi thay [VT1] bằng bản O(n)\nfor (int i = 1; i <= n; i++) {\n  long long bestPrev = 0;\n  // [VT1: tìm max dp[j] với j thuộc [i - L2 .. i - L1]]\n  for (int j = max(1, i - L2); j <= i - L1; j++)\n    bestPrev = max(bestPrev, dp[j]);\n  dp[i] = a[i] + bestPrev;\n  ans = max(ans, dp[i]);\n}\n// -> Nếu n = 10^6 (cần O(n)), tại [VT1] XÓA vòng for j, THAY bằng:\n//   int add = i - L1;\n//   if (add >= 1) {\n//     while (!dq.empty() && dp[dq.back()] <= dp[add]) dq.pop_back();\n//     dq.push_back(add);\n//   }\n//   while (!dq.empty() && dq.front() < i - L2) dq.pop_front();\n//   if (!dq.empty()) bestPrev = max(0LL, dp[dq.front()]);\n\n// (6b) Dãy con kết thúc tại i - Bản O(n^2) dễ sửa mọi biến thể:\nlong long res = 0;\nfor (int i = 1; i <= n; i++) {\n  dp[i] = 1; // [VT1: nếu tính tổng trọng số -> dp[i] = w[i]]\n  for (int j = 1; j < i; j++) {\n    // [VT2: điều kiện giữa phần tử trước a[j] và sau a[i]]\n    if (a[j] <= a[i] && (abs(a[j]) % 2 == abs(a[i]) % 2)) {\n      dp[i] = max(dp[i], dp[j] + 1); // [VT3: tổng -> + w[i]]\n    }\n  }\n  res = max(res, dp[i]);\n}\n// -> Giảm ngặt & chẵn lẻ xen kẽ, tại [VT2] thay:\n//   if (a[j] > a[i] && (abs(a[j]) % 2 != abs(a[i]) % 2))\n// -> Đan dấu & |a[j]| < |a[i]| (bỏ số 0!), tại [VT2] thay:\n//   if (((a[j] > 0) != (a[i] > 0)) && abs(a[j]) < abs(a[i]))\n// -> D-tăng: if (a[i] >= a[j] + D)\n\n// (6c) LIS tăng ngặt chuẩn O(n log n) (P.05.09.02):\nvector<long long> tail;\nfor (int i = 1; i <= n; i++) {\n  auto it = lower_bound(tail.begin(), tail.end(), a[i]); // [VT1]\n  if (it == tail.end()) tail.push_back(a[i]); else *it = a[i];\n} // [VT1] Dãy không giảm -> đổi lower_bound thành upper_bound",
+          "problems": [
+            "hs-gold-mining",
+            "gk-even-odd-inc-subseq",
+            "gk-longest-decreasing-alternating-subseq",
+            "gk-lais",
+            "hs-longest-inc-subseq"
+          ]
+        },
+        {
+          "id": "vt-sec-7",
+          "number": 7,
+          "title": "7. DP Khung 3 — Ba lô 2 chiều, Đổi tiền & Xúc xắc",
+          "slot_hint": "Câu 4 (DP Ba lô & Đổi tiền)",
+          "note": "",
+          "vt_markers": 4,
+          "code": "// (7a) Ba lô 2 chiều dp[i][w] (n <= 500, W <= 10000):\nint n, W, cost[505];\nlong long val[505], dp[505][10005];\nfor (int i = 1; i <= n; i++) {\n  for (int w = 0; w <= W; w++) {\n    dp[i][w] = dp[i - 1][w]; // không lấy món i\n    if (w >= cost[i]) {\n      // [VT1: chọn món i]\n      dp[i][w] = max(dp[i][w], dp[i - 1][w - cost[i]] + val[i]);\n    }\n  }\n} // Kết quả = dp[n][W]\n// -> Ba lô Vô hạn (Super Market - mua nhiều lần), tại [VT1] thay:\n//   dp[i][w] = max(dp[i][w], dp[i][w - cost[i]] + val[i]); // hàng i!\n// -> Nếu n*W lớn cần mảng 1D dp1[w]:\n//   0/1: for (int w = W; w >= cost[i]; w--) ...\n//   Vô hạn: for (int w = cost[i]; w <= W; w++) ...\n\n// (7b) Đổi tiền ít tờ nhất (P.05.11.01):\nint cdp[100005];\nfor (int s = 1; s <= X; s++) cdp[s] = 1e9;\ncdp[0] = 0; // [VT2: đếm số cách đổi tiền -> cdp[0]=1, các ô khác =0]\nfor (int i = 1; i <= n; i++)\n  for (int s = cost[i]; s <= X; s++)\n    cdp[s] = min(cdp[s], cdp[s - cost[i]] + 1); // [VT3]\n// -> Đếm số cách (không thứ tự), tại [VT3] thay:\n//   cdp[s] = (cdp[s] + cdp[s - cost[i]]) % MOD;\n\n// (7c) Đếm cách gieo n xúc xắc (mặt 1..m) đạt tổng X (OTP):\nlong long ways[105][10005]; // ways[0][0] = 1;\nfor (int i = 1; i <= n; i++)\n  for (int s = 1; s <= X; s++)\n    for (int v = 1; v <= m && v <= s; v++)\n      ways[i][s] = (ways[i][s] + ways[i - 1][s - v]) % MOD;",
+          "problems": [
+            "gk-supermarket-knapsack",
+            "hs-coin-exchange-dp",
+            "ck-otp-dice-sum"
+          ]
+        },
+        {
+          "id": "vt-sec-8",
+          "number": 8,
+          "title": "8. DP Khung 4 — `Warehouse` & `Drone Pickup` (Thực hành)",
+          "slot_hint": "Câu 4 (DP Trạng thái 2D)",
+          "note": "Hai bài chung bản chất: `dp[i][t]` = lượng hàng lớn nhất kết thúc tại trạm `i` với chi phí/số chặng `t`.",
+          "vt_markers": 0,
+          "code": "// (8a) Warehouse: nhảy xa tối đa D, tổng thời gian <= T:\nint N, T, D, a[1005], t[1005], dpW[1005][105], ans = 0;\n// Khởi tạo dpW[i][tm] = -1 với mọi i, tm:\nfor (int i = 1; i <= N; i++) {\n  if (t[i] <= T) dpW[i][t[i]] = a[i]; // bắt đầu từ trạm i\n  for (int j = max(1, i - D); j < i; j++)\n    for (int tm = t[i]; tm <= T; tm++)\n      if (dpW[j][tm - t[i]] >= 0)\n        dpW[i][tm] = max(dpW[i][tm], dpW[j][tm - t[i]] + a[i]);\n  for (int tm = 0; tm <= T; tm++) ans = max(ans, dpW[i][tm]);\n}\n\n// (8b) Biến thể Drone Pickup: bắt buộc từ trạm 1 -> N, <= K chặng,\n// tại trạm i bay tối đa a[i] đơn vị (c[i] là lượng hàng):\nint dpD[3005][105]; // khởi tạo toàn bộ = -1, dpD[1][0] = c[1]\nfor (int k = 0; k < K; k++)\n  for (int i = 1; i < N; i++) if (dpD[i][k] >= 0) {\n    int lim = min(N, i + a[i]);\n    for (int j = i + 1; j <= lim; j++)\n      dpD[j][k + 1] = max(dpD[j][k + 1], dpD[i][k] + c[j]);\n  } // Duyệt k = 0..K lấy max(dpD[N][k]); nếu < 0 in -1",
+          "problems": [
+            "hs-warehouse",
+            "hs-drone-pickup"
+          ]
+        },
+        {
+          "id": "vt-sec-9",
+          "number": 9,
+          "title": "9. DP Khung 5 — Lưới 2D đi tiến & Kiến ống trụ",
+          "slot_hint": "Câu 4 (DP Lưới 2D & Ống trụ)",
+          "note": "",
+          "vt_markers": 4,
+          "code": "const long long INF = 4e18;\nlong long a[1005][1005], dp[1005][1005];\n// (9a) Đường đi MAX có vật cản (a[i][j]==0) & số âm (Kho báu):\nfor (int i = 0; i <= n; i++)\n  for (int j = 0; j <= m; j++) dp[i][j] = -INF; // [VT1]\nif (a[1][1] != 0) dp[1][1] = a[1][1];\nfor (int i = 1; i <= n; i++) {\n  for (int j = 1; j <= m; j++) {\n    if ((i == 1 && j == 1) || a[i][j] == 0) continue; // [VT2]\n    // [VT3: công thức chuyển từ ô trước]\n    long long prv = max(dp[i-1][j], max(dp[i][j-1], dp[i-1][j-1]));\n    if (prv > -INF / 2) dp[i][j] = prv + a[i][j];\n  }\n} // Nếu dp[n][m] <= -INF / 2 in -1\n// -> Tìm MIN: [VT1] gán +INF; [VT3] đổi max->min, prv < INF / 2.\n// -> Đếm số đường (chỉ phải & xuống, vật cản a[i][j] == 1):\n//   [VT1] gán dp = 0, if (a[1][1] == 0) dp[1][1] = 1;\n//   [VT2] đổi a[i][j] == 1; [VT3] dp[i][j] = (dp[i-1][j] + dp[i][j-1]) % MOD;\n\n// (9b) Kiến ống trụ từ cột 1 -> m (duyệt CỘT j vòng ngoài!):\nfor (int i = 1; i <= n; i++) dp[i][1] = a[i][1];\nfor (int j = 2; j <= m; j++) {\n  for (int i = 1; i <= n; i++) {\n    int up = i - 1; if (up == 0) up = n;\n    int dn = i + 1; if (dn > n) dn = 1;\n    dp[i][j] = a[i][j] + max(dp[up][j-1], max(dp[i][j-1], dp[dn][j-1]));\n  }\n} // Duyệt i = 1..n lấy max(dp[i][m])",
+          "problems": [
+            "gk-treasure-grid",
+            "gk-grid-paths-obstacles",
+            "gk-cylinder-ant",
+            "hs-max-score-table"
+          ]
+        },
+        {
+          "id": "vt-sec-10",
+          "number": 10,
+          "title": "10. DP Khung 6 — `LCS`, Đối xứng (`LPS`) & Cổ phiếu $K$ lần",
+          "slot_hint": "Câu 4 & Cuối kỳ (DP Xâu & Máy trạng thái)",
+          "note": "",
+          "vt_markers": 2,
+          "code": "// (10a) LCS 2 dãy a[1..n], b[1..m] (P.05.09.04):\nint lcs[2005][2005]; // [VT1]\nfor (int i = 1; i <= n; i++) {\n  for (int j = 1; j <= m; j++) {\n    if (a[i] == b[j]) lcs[i][j] = lcs[i - 1][j - 1] + 1; // [VT2]\n    else lcs[i][j] = max(lcs[i - 1][j], lcs[i][j - 1]);\n  }\n} // Kết quả = lcs[n][m]\n// -> Nếu n, m = 10^4 (tránh MLE): [VT1] int lcs[2][10005];\n//   [VT2] thay mọi chỉ số [i] -> [i%2], [i-1] -> [(i-1)%2]; KQ = lcs[n%2][m].\n\n// (10b) Xâu / Dãy con đối xứng dài nhất (LPS) - l lùi từ n về 1:\nint lp[2005][2005]; // s = \" \" + s;\nfor (int l = n; l >= 1; l--) {\n  lp[l][l] = 1;\n  for (int r = l + 1; r <= n; r++) {\n    if (s[l] == s[r]) lp[l][r] = lp[l + 1][r - 1] + 2;\n    else lp[l][r] = max(lp[l + 1][r], lp[l][r - 1]);\n  }\n} // Kết quả = lp[1][n]\n\n// (10c) Mua bán cổ phiếu tối đa K lần giao dịch (giá p[1..n]):\nlong long cash[105], hold[105];\nfor (int t = 0; t <= K; t++) { cash[t] = 0; hold[t] = -4e18; }\nfor (int i = 1; i <= n; i++)\n  for (int t = 1; t <= K; t++) {\n    hold[t] = max(hold[t], cash[t - 1] - p[i]);\n    cash[t] = max(cash[t], hold[t] + p[i]);\n  } // Kết quả = cash[K]",
+          "problems": [
+            "hs-lcs",
+            "ck-longest-palindrome-subseq",
+            "ck-stock-k-transactions"
+          ]
+        },
+        {
+          "id": "vt-sec-11",
+          "number": 11,
+          "title": "11. Nhánh cận Lộ trình — `CBUS` Biến thể & `CVRP` (`P.03`)",
+          "slot_hint": "Câu 3 & Câu 4 (Nhánh cận Lộ trình)",
+          "note": "",
+          "vt_markers": 6,
+          "code": "// (11a) CBUS chuẩn (P.03.04.02) + Biến thể Stops & MinDist:\nint n, cap, c[30][30], x[30], load = 0, f = 0, best = 1e9, cmin = 1e9;\nbool vis[30]; int pos[30], allow[15], pick[15];\nvoid dfsCBUS(int k) { // x[0]=0, tính cmin (i!=j), gọi dfsCBUS(1)\n  // [VT1: kiểm tra ép trả khách sớm nếu giới hạn điểm dừng]\n  for (int v = 1; v <= 2 * n; v++) {\n    if (vis[v]) continue;\n    if (v <= n && load >= cap) continue;\n    if (v > n && !vis[v - n]) continue;\n    int cost = c[x[k - 1]][v];\n    // [VT2: kiểm tra ràng buộc khi trả khách v > n]\n    x[k] = v; vis[v] = true; f += cost;\n    if (v <= n) load++; else load--;\n    // [VT3: lưu thông tin thời điểm đón khách]\n    if (k == 2 * n) best = min(best, f + c[v][0]);\n    else if (f + (2 * n + 1 - k) * cmin < best) dfsCBUS(k + 1);\n    if (v <= n) load--; else load++;\n    f -= cost; vis[v] = false;\n  }\n}\n// -> Biến thể CBUS-Stops (khách i ngồi tối đa allow[i] chặng):\n//   Tại [VT1] thêm: for (int i = 1; i <= n; i++)\n//     if (vis[i] && !vis[i+n] && k > pos[i] + allow[i] + 1) return;\n//   Tại [VT3] thêm: pos[v] = k;\n// -> Biến thể CBUS-MinDist (quãng đường ngồi trên xe >= D):\n//   Tại [VT2] thêm: if (v > n && f + cost - pick[v - n] < D) continue;\n//   Tại [VT3] thêm: if (v <= n) pick[v] = f;\n\n// (11b) CVRP 2 tầng (P.03.05.01 - K xe tải trọng Q):\nint n, K, Q, d[15], c[15][15], y[10], x[15], ld[10];\nbool vis[15]; int f = 0, best = 1e9, cmin = 1e9, seg = 0, nbR = 0;\nvoid tryX(int s, int k) {\n  if (s == 0) { if (k < K) tryX(y[k + 1], k + 1); return; }\n  for (int v = 0; v <= n; v++) {\n    if (v > 0 && vis[v]) continue;\n    if (ld[k] + d[v] > Q) continue; // nhớ d[0] = 0\n    x[s] = v; if (v > 0) vis[v] = true;\n    f += c[s][v]; ld[k] += d[v]; seg++;\n    if (v > 0) {\n      if (f + (n + nbR - seg) * cmin < best) tryX(v, k);\n    } else if (k == K) {\n      if (seg == n + nbR) best = min(best, f);\n    } else if (f + (n + nbR - seg) * cmin < best) tryX(y[k+1], k+1);\n    if (v > 0) vis[v] = false;\n    f -= c[s][v]; ld[k] -= d[v]; seg--;\n  }\n}\nvoid tryY(int k) { // y[0] = 0; d[0] = 0; gọi tryY(1)\n  int st = 0; if (y[k - 1] > 0) st = y[k - 1] + 1;\n  for (int v = st; v <= n; v++) {\n    if (v > 0 && (vis[v] || ld[k] + d[v] > Q)) continue;\n    y[k] = v; if (v > 0) { vis[v] = true; seg++; }\n    f += c[0][v]; ld[k] += d[v];\n    if (k < K) tryY(k + 1); else { nbR = seg; tryX(y[1], 1); }\n    ld[k] -= d[v]; f -= c[0][v];\n    if (v > 0) { vis[v] = false; seg--; }\n  }\n}",
+          "problems": [
+            "hs-cbus",
+            "gk-cbus-stops",
+            "gk-cbus-min-distance",
+            "hs-cvrp",
+            "gk-cvrp-conflict"
+          ]
+        }
+      ]
+    }
+  ]
+}

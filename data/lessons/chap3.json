@@ -1,147 +1,149 @@
 {
   "chapter": "chap3",
-  "intro": "Chương này giải quyết nhóm bài toán mà **kích thước `n` nhỏ (`n <= 20`)**: liệt kê tất cả cấu hình (xâu nhị phân, tập con, hoán vị), đếm số cách thỏa điều kiện, hoặc tìm phương án tối ưu khi phải thử nhiều lựa chọn (chia nhóm, phân công việc, người du lịch TSP, xe buýt CBUS).\n\nTin vui là mọi bài quay lui đều dùng **chung một bộ khung `Try(k)`**. Khi nắm chắc bộ khung này và biết thêm 2 mẹo cắt nhánh (Nhánh và Cận), bạn có thể ăn trọn 1–2 câu giữa kỳ và cuối kỳ.",
+  "intro": "**Quay lui (Backtracking)** là phương pháp giải các bài toán liệt kê, đếm cấu hình hoặc tìm phương án tối ưu khi kích thước dữ liệu nhỏ (`n <= 20..30`) bằng cách xây dựng dãy biến quyết định `x[1..m]` qua hàm đệ quy `Try(k)`.\n\n**Nền tảng Đệ quy & Ngăn xếp lời gọi hàm (Call Stack):** Mỗi lời gọi `Try(k)` chịu trách nhiệm thử từng ứng viên hợp lệ cho vị trí thứ `k` rồi gọi tiếp `Try(k + 1)`. Các tham số truyền theo giá trị (như `k`, `curSum`) là biến cục bộ riêng của từng tầng, còn các biến toàn cục dùng chung (như `used[]`, `vis[][]`, `load[]`) **bắt buộc phải được hoàn tác về trạng thái cũ** ngay sau khi lời gọi `Try(k + 1)` kết thúc.\n\nKhi giải bài toán tối ưu và bổ sung điều kiện dừng nhánh sớm ngay khi giá trị ước lượng không thể tốt hơn kỷ lục `best` hiện có, thuật toán trở thành **Nhánh và Cận (Branch & Bound)**. Toàn bộ chương được chuẩn hóa theo chỉ số **1-based** (`Try(1)`) và chia thành **6 dạng thuật toán** có chung một khung tư duy.",
   "learning_path": {
     "guided": [
       "hs-binary-seq-gen",
+      "hs-binary-no-11",
       "gk-subset-sum-ab",
       "gk-k-comb-sum-m"
     ],
     "practice": [
-      "hs-binary-no-11",
-      "hs-binary-contains-111",
-      "gk-partition-2-groups",
-      "hs-binary-no-substr",
-      "hs-tsp",
-      "hs-cbus",
-      "hs-material-cut",
-      "hs-count-spanning-trees-k",
-      "hs-bacp",
-      "hs-cvrp",
       "hs-permutation-gen",
       "hs-sum-int-partition",
+      "hs-binary-contains-111",
+      "hs-binary-no-substr",
+      "gk-partition-2-groups",
       "hs-sudoku-count",
       "hs-knight-move-score",
-      "hs-bca-credit-lb"
+      "hs-material-cut",
+      "hs-timetable-ict-count",
+      "hs-count-spanning-trees-k",
+      "hs-tsp",
+      "hs-cbus",
+      "hs-bacp",
+      "hs-timetable-min-max-load",
+      "hs-bca-credit-lb",
+      "hs-cvrp"
     ],
     "exam": [
       "gk-insert-plus-minus",
+      "gk-digits-hust-soict",
+      "gk-ctdlttud",
+      "gk-grid-paths-bounded-sum",
+      "ck-matrix-max-reward",
+      "gk-manhattan-cycles",
       "gk-partition-3-groups",
-      "gk-bca-credit",
       "gk-task-assignment",
+      "gk-bca-credit",
+      "gk-schedule",
       "gk-cbus-stops",
-      "ck-matrix-max-reward"
+      "gk-cbus-min-distance",
+      "gk-cvrp-conflict",
+      "gk-postman-minmax-vrp"
     ]
   },
   "patterns": [
     {
       "id": "binary-subset",
-      "name": "Dạng 1: Sinh dãy nhị phân & Tập con (O(2^n))",
+      "name": "Dạng 1: Sinh dãy nhị phân, Dãy điều kiện & Tập con (O(2^n))",
       "when": [
-        "Đọc đề thấy **`n <= 20`** (hoặc `n <= 16`).",
-        "Mỗi phần tử chỉ có **2 trạng thái**: `0` hoặc `1`, **chọn** hoặc **không chọn**, dấu `+` hoặc `-`.",
-        "Đề yêu cầu: *liệt kê tất cả xâu nhị phân*, *đếm số tập con có tổng thuộc `[A, B]`*, *điền dấu `+`/`-` để được tổng `b`*."
+        "Kích thước dữ liệu `n <= 20` (hoặc `n <= 16` nếu cần in hết cấu hình).",
+        "Tại mỗi vị trí `k` từ `1` đến `n`, chỉ có đúng **2 lựa chọn**: đặt `0` hay `1`, **không chọn** hay **chọn** phần tử `a[k]`, điền `+` hay `-`.",
+        "Yêu cầu liệt kê dãy nhị phân (thuần hoặc không có `'11'`, chứa `'111'`), hoặc đếm tập con có tổng nằm trong `[A, B]`."
       ],
-      "idea": "Tại vị trí `i` (từ `0` đến `n - 1`), ta thử lần lượt **2 nhánh**:\n- Nhánh 1: không chọn phần tử `i` (hoặc đặt `'0'`).\n- Nhánh 2: chọn phần tử `i` (hoặc đặt `'1'`), đồng thời cập nhật tổng/trạng thái hiện tại.\n\nKhi đi hết `i == n`, ta kiểm tra điều kiện đề bài và in ra hoặc cộng biến đếm `ans`. Nếu có cận trên (ví dụ tổng các số dương đã vượt `B`), ta **dừng nhánh đó ngay** mà không cần đi tiếp.",
+      "idea": "Vì mỗi vị trí có 2 trạng thái, việc duyệt mọi tập con của `n` phần tử hoàn toàn tương đương với sinh một dãy nhị phân độ dài `n` (`x[k] = 0` là bỏ, `x[k] = 1` là chọn).\n- Với **dãy nhị phân có điều kiện cục bộ** (như không chứa `'11'`): ở bước `k`, luôn thử `0` trước `1` để đúng thứ tự từ điển, và chỉ đặt `1` khi `k == 1 || x[k - 1] == 0`.\n- Với **tập con các số dương có tổng trong `[A, B]`**: truyền tham số `curSum` qua `Try(k, curSum)`. Nếu `curSum > B` thì cắt nhánh ngay; ở nhánh chọn `a[k]`, chỉ gọi tiếp khi `curSum + a[k] <= B`.",
       "steps": [
-        "Bước 1: Đọc `n` và mảng `a[0..n-1]` (hoặc các tham số `A, B`).",
-        "Bước 2: Viết hàm `void Try(int i, int sum)` với `i` là chỉ số đang xét, `sum` là tổng các phần tử đã chọn.",
-        "Bước 3: Viết điều kiện dừng ở đầu hàm: `if (i == n) { if (sum >= A && sum <= B) ans++; return; }`.",
-        "Bước 4: Gọi đệ quy 2 nhánh: nhánh bỏ qua `Try(i + 1, sum)` và nhánh chọn `if (sum + a[i] <= B) Try(i + 1, sum + a[i]);`.",
-        "Bước 5: Trong `main()`, gọi `Try(0, 0)` rồi in `ans`."
+        "Bước 1: Đọc dữ liệu vào mảng `1-based` (`a[1..n]`) và xác định tham số hàm `Try(k, curSum)`.",
+        "Bước 2: Viết điều kiện cắt nhánh `if (curSum > B) return;` (chỉ áp dụng khi mọi `a[i] > 0`).",
+        "Bước 3: Viết điều kiện dừng `if (k > n)`: kiểm tra `curSum >= A` thì tăng biến đếm `ans` (hoặc in `x[1..n]`) rồi `return`.",
+        "Bước 4: Gọi đệ quy 2 nhánh: bỏ qua `Try(k + 1, curSum)` và chọn `if (curSum + a[k] <= B) Try(k + 1, curSum + a[k])`.",
+        "Bước 5: Gọi `Try(1, 0)` trong `main()` và in kết quả bằng `long long`."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, A, B;\nint a[25];\nlong long ans = 0;\n\n// Try(i, sum): dang xet phan tu thu i, tong hien tai la sum\nvoid Try(int i, int sum) {\n    // Cat tia som: vi a[i] > 0, neu sum da vuot B thi khong bao gio dat <= B nua\n    if (sum > B) return;\n\n    // Dieu kien dung: da quyet dinh xong ca n phan tu (0 .. n-1)\n    if (i == n) {\n        if (sum >= A) ans++; // Thoa man A <= sum <= B thi tang dap an\n        return;\n    }\n\n    // Nhanh 1: KHONG chon a[i]\n    Try(i + 1, sum);\n\n    // Nhanh 2: CHON a[i] (chi goi neu khong vuot B)\n    if (sum + a[i] <= B) {\n        Try(i + 1, sum + a[i]);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> A >> B;              // Doc n va khoang [A, B]\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];                  // Doc mang gia tri duong\n    }\n    Try(0, 0);                        // Bat dau xet tu phan tu 0 voi tong = 0\n    cout << ans << '\\n';\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n;\nlong long A, B;\nlong long a[25];\nlong long ans = 0;\n\n// Try(k, curSum): xet phan tu thu k (1..n), tong da chon tu 1..k-1 la curSum\nvoid Try(int k, long long curSum) {\n    // Cat tia som: vi a[i] > 0, tong da vuot B thi khong bao gio giam lai duoc\n    if (curSum > B) return;\n\n    // Dieu kien dung: da quyet dinh xong ca n phan tu\n    if (k > n) {\n        if (curSum >= A) ans++; // Luc nay da dam bao curSum <= B\n        return;\n    }\n\n    // Nhanh 1: KHONG chon a[k]\n    Try(k + 1, curSum);\n\n    // Nhanh 2: CHON a[k] (chi goi neu khong vuot nguong B)\n    if (curSum + a[k] <= B) {\n        Try(k + 1, curSum + a[k]);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> A >> B;\n    for (int i = 1; i <= n; i++) cin >> a[i]; // Nhap 1-based\n\n    Try(1, 0);\n    cout << ans << '\\n';\n    return 0;\n}",
       "trace": {
-        "title": "Chạy tay đếm tập con có tổng thuộc [5, 10]",
-        "input": "n = 3, A = 5, B = 10, a = [4, 6, 3]",
+        "title": "Chạy tay đếm tập con tổng thuộc [5, 10] (1-based)",
+        "input": "n = 3, A = 5, B = 10, a = [4, 6, 3] (a[1]=4, a[2]=6, a[3]=3)",
         "headers": [
           "Bước",
-          "Gọi hàm",
-          "Phần tử a[i]",
+          "Lời gọi hàm",
+          "Phần tử xét",
           "Lựa chọn",
-          "sum mới",
+          "curSum mới",
           "Kết quả / Ghi chú"
         ],
         "rows": [
           [
             "1",
-            "Try(0, 0)",
-            "a[0] = 4",
-            "Không chọn",
+            "Try(1, 0)",
+            "a[1] = 4",
+            "Bỏ 4",
             "0",
-            "Đi tiếp Try(1, 0)"
+            "Gọi Try(2, 0)"
           ],
           [
             "2",
-            "Try(1, 0)",
-            "a[1] = 6",
-            "Không chọn",
+            "Try(2, 0)",
+            "a[2] = 6",
+            "Bỏ 6",
             "0",
-            "Đi tiếp Try(2, 0)"
+            "Gọi Try(3, 0) -> thử bỏ/chọn 3 đều < 5"
           ],
           [
             "3",
             "Try(2, 0)",
-            "a[2] = 3",
-            "Không chọn / Chọn",
-            "0 / 3",
-            "Đều < 5 -> không tăng ans"
+            "a[2] = 6",
+            "Chọn 6",
+            "6",
+            "Gọi Try(3, 6)"
           ],
           [
             "4",
-            "Try(1, 0)",
-            "a[1] = 6",
-            "Chọn",
+            "Try(3, 6)",
+            "a[3] = 3",
+            "Bỏ 3",
             "6",
-            "Đi tiếp Try(2, 6)"
+            "k>3, 5<=6<=10 -> ans = 1 ({6})"
           ],
           [
             "5",
-            "Try(2, 6)",
-            "a[2] = 3",
-            "Không chọn",
-            "6",
-            "i==3, 5<=6<=10 -> ans=1 ({6})"
+            "Try(3, 6)",
+            "a[3] = 3",
+            "Chọn 3",
+            "9",
+            "k>3, 5<=9<=10 -> ans = 2 ({6, 3})"
           ],
           [
             "6",
-            "Try(2, 6)",
-            "a[2] = 3",
-            "Chọn",
-            "9",
-            "i==3, 5<=9<=10 -> ans=2 ({6,3})"
+            "Try(1, 0)",
+            "a[1] = 4",
+            "Chọn 4",
+            "4",
+            "Gọi Try(2, 4)"
           ],
           [
             "7",
-            "Try(0, 0)",
-            "a[0] = 4",
-            "Chọn",
+            "Try(2, 4)",
+            "a[2] = 6",
+            "Bỏ 6",
             "4",
-            "Đi tiếp Try(1, 4)"
+            "Sang Try(3, 4): chọn 3 -> sum=7 -> ans = 3 ({4, 3})"
           ],
           [
             "8",
-            "Try(1, 4)",
-            "a[1] = 6",
-            "Không chọn",
-            "4",
-            "Sang Try(2,4): chọn 3 -> sum=7 -> ans=3 ({4,3})"
-          ],
-          [
-            "9",
-            "Try(1, 4)",
-            "a[1] = 6",
-            "Chọn",
+            "Try(2, 4)",
+            "a[2] = 6",
+            "Chọn 6",
             "10",
-            "Sang Try(2,10): chỉ bỏ 3 -> sum=10 -> ans=4 ({4,6})"
+            "Sang Try(3, 10): bỏ 3 -> ans = 4 ({4, 6}); cắt nhánh chọn 3 vì 10+3>10"
           ]
         ],
-        "note": "Nhánh `sum=10` khi xét `a[2]=3` thấy `10 + 3 > 10` nên **cắt luôn nhánh chọn**, không gọi đệ quy thừa."
+        "note": "Do cắt nhánh `curSum + a[k] <= B`, nhánh `sum = 10` không gọi tiếp chọn `a[3] = 3`."
       },
       "pitfalls": [
-        "Quên điều kiện `sum > B` khiến chạy đủ `2^n` không cần thiết (với `a[i]` có thể âm thì KHÔNG được cắt nhánh `sum > B`!).",
-        "Nhầm thứ tự nhánh: khi đề yêu cầu in theo **thứ tự từ điển**, luôn thử `'0'` trước rồi mới thử `'1'`.",
-        "Chú ý bài `gk-insert-plus-minus`: `n` có thể lên tới `30`, lúc đó `2^30` quá lớn nên cần chuyển sang DP theo tổng (hoặc chia đôi tập)."
+        "Cắt nhánh `curSum > B` khi mảng `a[]` có thể chứa số âm: nếu có số âm phía sau, tổng vẫn có thể giảm xuống nên không được cắt bằng cách này.",
+        "Thử nhánh `1` trước `0` khi đề yêu cầu thứ tự từ điển tăng dần.",
+        "Lưu ý bài `gk-insert-plus-minus`: khi `n = 30`, `2^30` bị TLE nên cần chuyển sang Quy hoạch động theo tổng (dịch chỉ số offset)."
       ],
       "problems": [
         "hs-binary-seq-gen",
@@ -150,181 +152,963 @@
         "hs-binary-no-substr",
         "gk-subset-sum-ab",
         "gk-insert-plus-minus"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Bản chất bài toán"
+        },
+        {
+          "type": "prose",
+          "text": "Bài toán yêu cầu liệt kê tất cả, đếm số lượng hoặc tìm phương án tối ưu trên tập hợp các cấu hình mà **tại mỗi vị trí `k ∈ {1..n}` chỉ có đúng 2 sự lựa chọn** (giá trị `0` hoặc `1`, *không chọn* hoặc *chọn* phần tử `a_k`, điền dấu `+` hoặc `-`)."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Mô hình tư duy"
+        },
+        {
+          "type": "prose",
+          "text": "Đặt dãy biến quyết định `x_1, x_2, ..., x_n` với `x_k ∈ {0, 1}`. Nếu xem bài toán dưới góc độ tập con của mảng `a_1, ..., a_n`, quy ước `x_k = 0` nghĩa là **bỏ qua** `a_k`, và `x_k = 1` nghĩa là **chọn** `a_k`. Cây tìm kiếm là cây nhị phân đầy đủ có độ cao n và `2^n` lá."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Cách xây dựng thuật toán"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Biến trạng thái:** Mảng `x[1..n]` lưu lựa chọn (`0` hoặc `1`). Nếu bài toán có tính tổng, truyền thêm tham số `curSum` vào hàm `Try(int k, long long curSum)` (dùng tham số trị giúp không cần lệnh trừ khi quay lui).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Miền lựa chọn ở bước `k`:** Thử `v = 0` trước, rồi thử `v = 1` (việc thử `0` trước `1` đảm bảo kết quả in ra tự động đúng **thứ tự từ điển tăng dần**).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Điều kiện hợp lệ và cắt nhánh:**",
+              "subitems": [
+                "Nếu là dãy nhị phân không chứa `'11'`: khi thử `v = 1`, chỉ được chọn nếu `k == 1 || x[k - 1] == 0`.",
+                "Nếu là đếm tập con các số **dương** có tổng thuộc `[A, B]`: nếu `curSum > B` thì dừng ngay; khi thử nhánh chọn `v = 1`, chỉ gọi tiếp nếu `curSum + a[k] <= B`."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Điều kiện dừng:** Khi `k > n` (đã quyết định xong cả n vị trí từ 1 đến n).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "Dưới đây là 2 bài mẫu minh họa cho hai biến thể phổ biến nhất của Dạng 1:"
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 1A — Sinh xâu nhị phân độ dài `n` không chứa `'11'` (kiểm tra điều kiện cục bộ):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n;\nint x[25]; // x[1..n] luu tung bit 0 hoac 1 cua cau hinh hien tai\n\n// Try(k): dang chon gia tri cho vi tri thu k (1 <= k <= n)\nvoid Try(int k) {\n    if (k > n) { // Da chon xong ca n vi tri x[1..n]\n        for (int i = 1; i <= n; i++) cout << x[i];\n        cout << '\\n';\n        return;\n    }\n\n    // Mien lua chon gom 2 gia tri v = 0 va v = 1 (thu 0 truoc de dung thu tu tu dien)\n    for (int v = 0; v <= 1; v++) {\n        // Kiem tra dieu kien hop le: khong cho phep hai so 1 dung lien tiep\n        if (v == 1 && k > 1 && x[k - 1] == 1) continue;\n\n        x[k] = v;      // Ghi nhan lua chon tai vi tri k\n        Try(k + 1);    // Xet tiep vi tri k + 1\n        // Khong can hoan tac x[k] vi lan sau x[k] se bi ghi de truc tiep\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n;\n    Try(1); // Bat dau chon tu vi tri dau tien k = 1\n    return 0;\n}"
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 1B — Đếm tập con có tổng nằm trong `[A, B]` (`gk-subset-sum-ab`, các phần tử dương):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n;\nlong long A, B;\nlong long a[25];\nlong long ans = 0;\n\n// Try(k, curSum): dang xet phan tu a[k], tong cac phan tu da chon tu 1..k-1 la curSum\nvoid Try(int k, long long curSum) {\n    // Cat tia: vi a[i] > 0, neu tong da vuot B thi chon them cung chi tang len -> dung\n    if (curSum > B) return;\n\n    // Dieu kien dung: da quyet dinh xong ca n phan tu\n    if (k > n) {\n        if (curSum >= A) ans++; // Luc nay da dam bao curSum <= B\n        return;\n    }\n\n    // Nhanh 1 (v = 0): KHONG chon a[k] -> tong giu nguyen\n    Try(k + 1, curSum);\n\n    // Nhanh 2 (v = 1): CHON a[k] -> chi di tiep neu khong vuot B\n    if (curSum + a[k] <= B) {\n        Try(k + 1, curSum + a[k]);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> A >> B;\n    for (int i = 1; i <= n; i++) {\n        cin >> a[i]; // Doc du lieu 1-based tu a[1] den a[n]\n    }\n    Try(1, 0);\n    cout << ans << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Ví dụ minh họa chạy tay"
+        },
+        {
+          "type": "prose",
+          "text": "Chạy Mẫu 1B với đầu vào `n = 3, A = 5, B = 10`, mảng `a = [4, 6, 3]` (tức `a[1]=4, a[2]=6, a[3]=3`):"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bước",
+            "Lời gọi hàm",
+            "Phần tử xét",
+            "Lựa chọn",
+            "`curSum` mới",
+            "Hành động / Ghi chú"
+          ],
+          "rows": [
+            [
+              "1",
+              "`Try(1, 0)`",
+              "`a[1] = 4`",
+              "Bỏ `4`",
+              "`0`",
+              "Gọi `Try(2, 0)`"
+            ],
+            [
+              "2",
+              "`Try(2, 0)`",
+              "`a[2] = 6`",
+              "Bỏ `6`",
+              "`0`",
+              "Gọi `Try(3, 0)` → thử bỏ `3` (`0 < 5`) và chọn `3` (`3 < 5`), đều không tăng `ans`"
+            ],
+            [
+              "3",
+              "`Try(2, 0)`",
+              "`a[2] = 6`",
+              "Chọn `6`",
+              "`6`",
+              "Vì `0 + 6 <= 10`, gọi `Try(3, 6)`"
+            ],
+            [
+              "4",
+              "`Try(3, 6)`",
+              "`a[3] = 3`",
+              "Bỏ `3`",
+              "`6`",
+              "Gọi `Try(4, 6)` → k > 3, `6 >= 5` ⇒ `ans = 1` (`{6}`)"
+            ],
+            [
+              "5",
+              "`Try(3, 6)`",
+              "`a[3] = 3`",
+              "Chọn `3`",
+              "`9`",
+              "Vì `6 + 3 <= 10`, gọi `Try(4, 9)` → k > 3, `9 >= 5` ⇒ `ans = 2` (`{6, 3}`)"
+            ],
+            [
+              "6",
+              "`Try(1, 0)`",
+              "`a[1] = 4`",
+              "Chọn `4`",
+              "`4`",
+              "Vì `0 + 4 <= 10`, gọi `Try(2, 4)`"
+            ],
+            [
+              "7",
+              "`Try(2, 4)`",
+              "`a[2] = 6`",
+              "Bỏ `6`",
+              "`4`",
+              "Gọi `Try(3, 4)`: bỏ `3` ra `4` (loại); chọn `3` ra `7` ⇒ `ans = 3` (`{4, 3}`)"
+            ],
+            [
+              "8",
+              "`Try(2, 4)`",
+              "`a[2] = 6`",
+              "Chọn `6`",
+              "`10`",
+              "Gọi `Try(3, 10)`: bỏ `3` ra `10` ⇒ `ans = 4` (`{4, 6}`); nhánh chọn `3` bị cắt vì `10 + 3 > 10`"
+            ]
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "Kết quả cuối cùng: `ans = 4`."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Độ phức tạp"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Thời gian:** `O(2^n)` (nếu phải in từng cấu hình độ dài n thì là `O(n · 2^n)`). Riêng bài không chứa `'11'`, số lượng xâu hợp lệ tăng theo dãy Fibonacci `F_n+2 ≈ 1.618^n`, nhỏ hơn `2^n` rất nhiều.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bộ nhớ:** `O(n)` cho độ sâu tối đa của ngăn xếp đệ quy và mảng `x[1..n]`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "comb-constraint",
-      "name": "Dạng 2: Tổ hợp & Quay lui có ràng buộc (Try(k))",
+      "id": "comb-partition",
+      "name": "Dạng 2: Sinh tổ hợp C(n, k) & Phân tích tổng (Thứ tự không giảm)",
       "when": [
-        "Đề yêu cầu chọn **đúng `k` phần tử** từ `n` phần tử (tổ hợp), hoặc xếp vị trí thỏa điều kiện không xung đột.",
-        "Các từ khoá: *chọn k phần tử*, *đặt quân hậu*, *cắt/xếp hình chữ nhật*, *xếp lịch không trùng tiết*, *đếm cây khung*."
+        "Đề yêu cầu chọn **đúng `K` phần tử** từ `n` phần tử (không tính thứ tự: `{1, 4, 5}` và `{4, 1, 5}` là một).",
+        "Hoặc phân tích một số nguyên `N` thành tổng các số nguyên dương không giảm `x[1] <= x[2] <= ... <= x[m]`."
       ],
-      "idea": "Dùng bộ khung 5 bước chuẩn của quay lui `Try(k)`:\n1. Kiểm tra nếu đã đủ cấu hình (`k` đạt đích) -> cập nhật kết quả.\n2. Duyệt từng ứng viên `v` hợp lệ ở bước `k`.\n3. Kiểm tra `check(v, k)` xem `v` có vi phạm ràng buộc với các bước trước không.\n4. Ghi nhận `v` vào trạng thái (đánh dấu `used`/`occ`).\n5. Gọi `Try(k + 1)`, sau đó **hoàn tác (backtrack)** trạng thái để thử ứng viên tiếp theo.",
+      "idea": "Để không sinh lặp các hoán vị của cùng một tập hợp, ta ép các chỉ số (hoặc giá trị) được chọn phải xếp theo thứ tự tăng dần.\n- Với tổ hợp `K` phần tử: dùng `x[0] = 0` và tại bước `step` (`1..K`), cho chỉ số `j` chạy từ `x[step - 1] + 1` đến `n - K + step`. Cận trên `n - K + step` tự động đảm bảo phía sau luôn còn đủ chỗ cho `(K - step)` phần tử nữa.\n- Với phân tích tổng `N`: giữ tham số `rem` (tổng còn thiếu) và `minVal` (giá trị nhỏ nhất được phép chọn ở bước hiện tại), thử `v` từ `minVal` đến `rem` rồi gọi `Try(step + 1, rem - v, v)`.",
       "steps": [
-        "Bước 1: Xác định xem bài cần **duyệt chỉ số tăng dần** (tổ hợp, dùng `start` hoặc `idx`) hay **thử mọi giá trị** (có mảng `used[]`).",
-        "Bước 2: Nếu là tổ hợp `k` phần tử, viết `Try(idx, cnt, sum)` và cắt nhánh ngay khi `cnt + (n - idx) < k` (số còn lại không đủ bù cho đủ `k`).",
-        "Bước 3: Nếu có ma trận/lưới đánh dấu (`grid`, `occ`), viết hai hàm phụ `can_place(...)` và `set_place(..., true/false)` cho code sạch, dễ debug.",
-        "Bước 4: Luôn nhớ **khôi phục lại trạng thái** ngay sau lời gọi `Try(k + 1)`."
+        "Bước 1: Khai báo mảng `x[1..K]` lưu chỉ số phần tử được chọn và đặt mốc `x[0] = 0`.",
+        "Bước 2: Viết hàm `Try(int step, long long curSum)` với điều kiện dừng `if (step > K)`.",
+        "Bước 3: Trong vòng lặp `for (int j = x[step - 1] + 1; j <= n - K + step; j++)`, kiểm tra điều kiện cắt nhánh `if (curSum + a[j] > m) continue;` (khi `a[j] > 0`).",
+        "Bước 4: Gán `x[step] = j` và gọi `Try(step + 1, curSum + a[j])`."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, k, m;\nint a[25];\nlong long ans = 0;\n\n// Try(idx, cnt, sum): dang xet tu vi tri idx, da chon cnt so, tong la sum\nvoid Try(int idx, int cnt, int sum) {\n    // Da chon du k phan tu -> kiem tra tong co dung bang m khong\n    if (cnt == k) {\n        if (sum == m) ans++;\n        return;\n    }\n    // Cat tia 1: het mang hoac so phan tu con lai (n - idx) khong du de chon them\n    if (idx == n || cnt + (n - idx) < k) return;\n\n    // Lua chon 1: BO QUA a[idx]\n    Try(idx + 1, cnt, sum);\n\n    // Lua chon 2: CHON a[idx] (cat tia 2: chi chon khi sum + a[idx] <= m)\n    if (sum + a[idx] <= m) {\n        Try(idx + 1, cnt + 1, sum + a[idx]);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> k >> m;             // Doc n phan tu, chon k so tong bang m\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    Try(0, 0, 0);                    // Bat dau tu idx=0, da chon 0 so, tong=0\n    cout << ans << '\\n';\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, K;\nlong long m;\nlong long a[25];\nint x[25]; // x[step] luu chi so cua phan tu thu step (1 <= step <= K)\nlong long ans = 0;\n\n// Try(step, curSum): dang chon phan tu thu step trong K phan tu\nvoid Try(int step, long long curSum) {\n    if (step > K) {\n        if (curSum == m) ans++;\n        return;\n    }\n\n    // j >= x[step - 1] + 1 de khong trung lap hoan vi\n    // j <= n - K + step de dam bao con du phan tu cho (K - step) buoc sau\n    for (int j = x[step - 1] + 1; j <= n - K + step; j++) {\n        if (curSum + a[j] > m) continue; // Cat tia khi tong da vuot m\n        x[step] = j;\n        Try(step + 1, curSum + a[j]);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> K >> m;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    x[0] = 0; // Moc bat dau cho buoc 1\n    Try(1, 0);\n    cout << ans << '\\n';\n    return 0;\n}",
       "trace": {
-        "title": "Chạy tay đếm tổ hợp k = 3 số có tổng m = 10",
-        "input": "n = 5, k = 3, m = 10, a = [1, 2, 3, 4, 5]",
+        "title": "Chạy tay đếm tổ hợp K = 3 số có tổng m = 10",
+        "input": "n = 5, K = 3, m = 10, a = [1, 2, 3, 4, 5]",
         "headers": [
           "Bước",
-          "Hàm đang gọi",
-          "cnt",
-          "sum",
-          "Còn lại",
-          "Quyết định"
+          "Lời gọi",
+          "Vòng lặp j (start..end)",
+          "Chọn j (a[j])",
+          "curSum mới",
+          "Kết quả / Ghi chú"
         ],
         "rows": [
           [
             "1",
-            "Try(0,0,0)",
-            "0",
-            "0",
-            "5 số",
-            "Thử bỏ 1 -> Try(1,0,0) rồi chọn 1 -> Try(1,1,1)"
+            "Try(1, 0)",
+            "1 .. 3",
+            "j = 1 (a[1]=1)",
+            "1",
+            "Khong xet j=4,5 o buoc 1 vi thieu cho 2 so sau"
           ],
           [
             "2",
-            "Try(1,1,1)",
-            "1",
-            "1",
-            "4 số",
-            "Thử chọn 2 -> Try(2,2,3)"
+            "Try(2, 1)",
+            "2 .. 4",
+            "j = 2 (a[2]=2)",
+            "3",
+            "Try(3, 3): thu j=3,4,5 -> tong 6,7,8 (deu < 10)"
           ],
           [
             "3",
-            "Try(2,2,3)",
-            "2",
-            "3",
-            "3 số",
-            "Thử chọn 3/4/5 -> tổng 6, 7, 8 (<10)"
+            "Try(2, 1)",
+            "2 .. 4",
+            "j = 3 (a[3]=3)",
+            "4",
+            "Try(3, 4): thu j=4,5 -> tong 8,9 (deu < 10)"
           ],
           [
             "4",
-            "Try(2,1,1)",
-            "1",
-            "1",
-            "3 số",
-            "Bỏ 2,3; chọn 4,5 -> sum=1+4+5=10 -> ans=1"
+            "Try(2, 1)",
+            "2 .. 4",
+            "j = 4 (a[4]=4)",
+            "5",
+            "Try(3, 5): j=5 -> tong 10 -> ans = 1 ({1,4,5})"
           ],
           [
             "5",
-            "Try(1,0,0)",
-            "0",
-            "0",
-            "4 số",
-            "Bỏ 1, chọn 2 -> Try(2,1,2)"
+            "Try(1, 0)",
+            "1 .. 3",
+            "j = 2 (a[2]=2)",
+            "2",
+            "Try(2, 2) -> chon j=3,5 -> tong 10 -> ans = 2 ({2,3,5})"
           ],
           [
             "6",
-            "Try(2,1,2)",
-            "1",
-            "2",
-            "3 số",
-            "Chọn 3 -> Try(3,2,5) -> chọn 5 -> sum=10 -> ans=2"
-          ],
-          [
-            "7",
-            "Try(3,0,0)",
-            "0",
-            "0",
-            "2 số",
-            "cnt + (5 - 3) = 2 < 3 -> CẮT NHÁNH ngay"
+            "Try(1, 0)",
+            "1 .. 3",
+            "j = 3 (a[3]=3)",
+            "3",
+            "Try(2, 3) -> chon j=4 -> tong 7, chi con j=5 (7+5>10, cat)"
           ]
         ],
-        "note": "Nhờ kiểm tra `cnt + (n - idx) < k`, ta không bao giờ đi vào các nhánh không thể đủ `k` phần tử."
+        "note": "Giới hạn `n - K + step` loại bỏ tự động các nhánh không đủ `K` phần tử ngay tại vòng lặp."
       },
       "pitfalls": [
-        "Quên hoàn tác mảng đánh dấu (`vis[v] = false` hoặc `occ[t] = 0`) sau khi đệ quy trả về.",
-        "Thay đổi biến toàn cục mà không trả về giá trị cũ làm hỏng tất cả các nhánh anh em phía sau.",
-        "Lưu ý bài `hs-queen-large-multi`: khi `n` lên tới `10000`, quay lui sẽ TLE nên đề dùng thuật toán tìm kiếm cục bộ Min-Conflicts."
+        "Quên khởi tạo `x[0] = 0` trước khi gọi `Try(1, 0)` khiến `x[0] + 1` sai.",
+        "Cho `j` chạy lại từ `1` thay vì `x[step - 1] + 1` làm đếm trùng hoán vị lên tới `K!` lần.",
+        "Cắt nhánh `curSum + a[j] > m` khi dãy đầu vào có số âm."
       ],
       "problems": [
         "gk-k-comb-sum-m",
+        "hs-sum-int-partition"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Bản chất bài toán"
+        },
+        {
+          "type": "prose",
+          "text": "Khác với Dạng 1 (xét lần lượt từng phần tử 1..n và quyết định lấy hay bỏ), bài toán tổ hợp chọn **đúng K phần tử từ n phần tử** (không phân biệt thứ tự, không lặp) hoặc **phân tích số N thành tổng các số nguyên dương không giảm** `y_1 ≤ y_2 ≤ ... ≤ y_m` mà số lượng thành phần không cố định."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Mô hình tư duy"
+        },
+        {
+          "type": "prose",
+          "text": "Nếu dùng vòng lặp `1..n` như hoán vị thì `{1, 4, 5}` và `{4, 1, 5}` sẽ bị sinh trùng tới K! lần. Để mỗi tập hợp chỉ sinh **đúng một đại diện duy nhất**, ta quy ước các chỉ số (hoặc các giá trị) được chọn phải xếp theo thứ tự **tăng ngặt** (với tổ hợp: `x_1 < x_2 < ... < x_K`) hoặc **không giảm** (với phân tích tổng: `x_1 ≤ x_2 ≤ ... ≤ x_m`)."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Cách xây dựng thuật toán"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Với Tổ hợp chập K của n phần tử (`Try(step)`):**",
+              "subitems": [
+                "Mảng `x[1..K]` lưu **chỉ số** của K phần tử được chọn (`1 ≤ x_1 < x_2 < ... < x_K ≤ n`). Quy ước `x[0] = 0`.",
+                "Tại bước `step` (chọn phần tử thứ `step` trong K phần tử), chỉ số nhỏ nhất có thể chọn là `x[step - 1] + 1`.",
+                "**Cận trên của vòng lặp:** Để các bước từ `step` đến `K` vẫn còn đủ `(K - step)` phần tử đứng sau nó, chỉ số `j` lớn nhất có thể chọn ở bước `step` là n - K + step. Đây là phép cắt nhánh tự nhiên loại bỏ mọi nhánh thiếu phần tử!",
+                "Miền vòng lặp ở bước `step`: `for (int j = x[step - 1] + 1; j <= n - K + step; j++)`."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Với Phân tích tổng N (`Try(step, rem, minVal)`):**",
+              "subitems": [
+                "Để tránh trùng lặp các cách cộng giống nhau, phần tử tiếp theo `v` phải thỏa mãn `v >= minVal` và `v <= rem` (với `rem` là phần tổng còn thiếu). Khi `rem == 0` thì in ra cấu hình từ `x[1]` đến `x[step - 1]`."
+              ],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 2A — Đếm tổ hợp K phần tử có tổng bằng m (`gk-k-comb-sum-m`):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, K;\nlong long m;\nlong long a[25];\nint x[25]; // x[step] luu chi so cua phan tu duoc chon o buoc step (1 <= step <= K)\nlong long ans = 0;\n\n// Try(step, curSum): chon phan tu thu step trong K phan tu, tong hien tai la curSum\nvoid Try(int step, long long curSum) {\n    // Sau khi da chon xong K phan tu\n    if (step > K) {\n        if (curSum == m) ans++;\n        return;\n    }\n\n    // Chi so bat dau: phai lon hon x[step - 1] de khong trung lap hoan vi\n    // Chi so ket thuc: n - K + step de dam bao con du cho (K - step) phan tu sau\n    int startIdx = x[step - 1] + 1;\n    int endIdx = n - K + step;\n\n    for (int j = startIdx; j <= endIdx; j++) {\n        // Cat tia: vi a[j] > 0, neu chon a[j] ma tong vuot m thi khong di tiep\n        if (curSum + a[j] > m) continue;\n\n        x[step] = j;\n        Try(step + 1, curSum + a[j]);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> K >> m;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    x[0] = 0; // Moc khoi tao de buoc 1 bat dau tu chi so x[0] + 1 = 1\n    Try(1, 0);\n    cout << ans << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "prose",
+          "text": "*(Nhận xét liên hệ với Dạng 1: Nếu viết bài này theo Dạng 1 với hàm `Try(idx, cnt, curSum)`, tại mỗi `idx` từ `1..n` ta chia 2 nhánh Chọn/Không chọn, còn với Mẫu 2A ở trên, hàm `Try(step, curSum)` chỉ chạy qua đúng K tầng và tự động liệt kê các tổ hợp theo đúng thứ tự từ điển của chỉ số. Khi K nhỏ hơn n nhiều, vòng lặp tăng dần chạy gọn và rõ ràng hơn hẳn.)*"
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 2B — Liệt kê các cách phân tích số nguyên dương N (`hs-sum-int-partition`):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint N;\nint x[30]; // x[1..step-1] luu cac so hang da chon\n\n// Try(step, rem, minVal): chon so hang thu step >= minVal, tong con thieu la rem\nvoid Try(int step, int rem, int minVal) {\n    if (rem == 0) {\n        for (int i = 1; i < step; i++) {\n            if (i > 1) cout << ' ';\n            cout << x[i];\n        }\n        cout << '\\n';\n        return;\n    }\n    for (int v = minVal; v <= rem; v++) {\n        x[step] = v;\n        Try(step + 1, rem - v, v); // So hang sau >= v de giu thu tu khong giam\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cin >> N;\n    Try(1, N, 1);\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Ví dụ minh họa chạy tay"
+        },
+        {
+          "type": "prose",
+          "text": "Chạy Mẫu 2A với `n = 5, K = 3, m = 10, a = [1, 2, 3, 4, 5]`:"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bước",
+            "Lời gọi",
+            "Giới hạn vòng `j` (`start..end`)",
+            "Chỉ số chọn `j` (`a[j]`)",
+            "`curSum` mới",
+            "Ghi chú"
+          ],
+          "rows": [
+            [
+              "1",
+              "`Try(1, 0)`",
+              "`1 .. 5 - 3 + 1 = 3`",
+              "`j = 1` (`1`)",
+              "`1`",
+              "Không xét `j = 4, 5` ở bước 1 vì phía sau không đủ 2 số nữa"
+            ],
+            [
+              "2",
+              "`Try(2, 1)`",
+              "`2 .. 5 - 3 + 2 = 4`",
+              "`j = 2` (`2`)",
+              "`3`",
+              "Gọi `Try(3, 3)`: thử `j = 3, 4, 5` cho tổng `6, 7, 8` (đều < 10)"
+            ],
+            [
+              "3",
+              "`Try(2, 1)`",
+              "`2 .. 4`",
+              "`j = 3` (`3`)",
+              "`4`",
+              "Gọi `Try(3, 4)`: thử `j = 4, 5` cho tổng `8, 9` (đều < 10)"
+            ],
+            [
+              "4",
+              "`Try(2, 1)`",
+              "`2 .. 4`",
+              "`j = 4` (`4`)",
+              "`5`",
+              "Gọi `Try(3, 5)`: chỉ còn `j = 5` `→ 5 + 5 = 10` ⇒ **`ans = 1`** (`{1,4,5}`)"
+            ],
+            [
+              "5",
+              "`Try(1, 0)`",
+              "`1 .. 3`",
+              "`j = 2` (`2`)",
+              "`2`",
+              "Gọi `Try(2, 2)`: `j = 3` (`3`) → `j = 5` (`5`) cho tổng `10` ⇒ **`ans = 2`** (`{2,3,5}`)"
+            ],
+            [
+              "6",
+              "`Try(1, 0)`",
+              "`1 .. 3`",
+              "`j = 3` (`3`)",
+              "`3`",
+              "Gọi `Try(2, 3)`: chọn `j = 4` (`4`) và `j = 5` (`5`) cho tổng `3 + 4 + 5 = 12 > 10` (bị cắt!)"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Độ phức tạp"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Thời gian:** `O(C(n, K))` (nhỏ hơn `2^n`; với `n = 20, K = 10` thì `C(20, 10) = 184 756`). Với phân tích số nguyên N, số nghiệm là hàm phân hoạch `p(N)` (`p(20) = 627`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bộ nhớ:** `O(K)` hoặc `O(N)` cho ngăn xếp đệ quy.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perm-crypt",
+      "name": "Dạng 3: Sinh hoán vị (O(n!)) & Gán chữ số phân biệt",
+      "when": [
+        "Kích thước rất nhỏ (`n <= 10`) hoặc bài toán gán chữ số `0..9` cho tối đa 10 chữ cái khác nhau.",
+        "Đề yêu cầu sắp xếp tất cả phần tử theo mọi thứ tự có thể (hoán vị), hoặc hai biến khác nhau không được nhận cùng một giá trị."
+      ],
+      "idea": "Khác với Dạng 2 (chỉ số tăng dần), ở bài hoán vị thì **thứ tự vị trí là quan trọng**: `(1, 2, 3)` khác `(2, 1, 3)`. Vì vậy tại mỗi bước `k`, ta phải duyệt `v` lại từ đầu miền (`1..n` hoặc `0..9`), đồng thời dùng mảng đánh dấu `used[v]` để cấm dùng lại giá trị đã gán cho các vị trí `1..k-1`. Sau khi gọi `Try(k + 1)` trở về, bắt buộc phải hoàn tác `used[v] = false`.",
+      "steps": [
+        "Bước 1: Khai báo mảng kết quả `d[1..m]` và mảng đánh dấu `bool used[MAXV]` (toàn `false`).",
+        "Bước 2: Trong `Try(k)`, nếu `k > m` thì kiểm tra biểu thức/in nghiệm rồi `return`.",
+        "Bước 3: Xác định cận dưới của `v` (ví dụ `1` nếu chữ cái đứng đầu số như `H, S` hoặc hoán vị `1..n`; `0` với chữ số thông thường).",
+        "Bước 4: Với mỗi `v` mà `!used[v]`: đặt `used[v] = true; d[k] = v; Try(k + 1); used[v] = false;`.",
+        "Bước 5: Nếu bài có `T` truy vấn N (như `gk-digits-hust-soict`), chạy quay lui **đúng 1 lần** để tiền xử lý vào mảng đếm `cnt[sum]`."
+      ],
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MAX_SUM = 110000;\nint cnt[MAX_SUM + 5]; // Dem so nghiem cho moi gia tri tong\nbool used[10];        // Danh dau chu so 0..9 da duoc su dung\nint d[10];            // 1:H, 2:U, 3:S, 4:T, 5:O, 6:I, 7:C\n\n// Try(k): chon chu so cho ky tu thu k (1..7)\nvoid Try(int k) {\n    if (k > 7) {\n        int hust  = d[1] * 1000 + d[2] * 100 + d[3] * 10 + d[4];\n        int soict = d[3] * 10000 + d[5] * 1000 + d[6] * 100 + d[7] * 10 + d[4];\n        cnt[hust + soict]++;\n        return;\n    }\n    int startDigit = (k == 1 || k == 3) ? 1 : 0; // H != 0 va S != 0\n    for (int v = startDigit; v <= 9; v++) {\n        if (used[v]) continue;\n        used[v] = true;   // Ghi nhan da dung v\n        d[k] = v;\n        Try(k + 1);\n        used[v] = false;  // Hoan tac trang thai de thu nhanh khac\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    Try(1); // Tien xu ly 1 lan duy nhat\n    int T;\n    if (!(cin >> T)) return 0;\n    while (T--) {\n        long long n;\n        cin >> n;\n        cout << (n >= 0 && n <= MAX_SUM ? cnt[n] : 0) << '\\n';\n    }\n    return 0;\n}",
+      "trace": {
+        "title": "Chạy tay sinh hoán vị n = 3 bằng mảng used[]",
+        "input": "n = 3 (sinh các hoán vị của {1, 2, 3})",
+        "headers": [
+          "Bước",
+          "Lời gọi",
+          "used[1..3] trước chọn",
+          "Chọn v",
+          "x[1..3]",
+          "Hành động tiếp theo"
+        ],
+        "rows": [
+          [
+            "1",
+            "Try(1)",
+            "[F, F, F]",
+            "1",
+            "[1, _, _]",
+            "used[1]=T -> gọi Try(2)"
+          ],
+          [
+            "2",
+            "Try(2)",
+            "[T, F, F]",
+            "2",
+            "[1, 2, _]",
+            "used[2]=T -> gọi Try(3)"
+          ],
+          [
+            "3",
+            "Try(3)",
+            "[T, T, F]",
+            "3",
+            "[1, 2, 3]",
+            "used[3]=T -> Try(4) in '1 2 3', hoàn tác used[3]=F"
+          ],
+          [
+            "4",
+            "Try(2)",
+            "[T, F, F]",
+            "3",
+            "[1, 3, _]",
+            "Hoàn tác used[2]=F, chọn 3 -> Try(3) chọn 2 -> in '1 3 2'"
+          ],
+          [
+            "5",
+            "Try(1)",
+            "[F, F, F]",
+            "2",
+            "[2, _, _]",
+            "Hoàn tác used[1]=F, chọn 2 -> sinh '2 1 3', '2 3 1'"
+          ],
+          [
+            "6",
+            "Try(1)",
+            "[F, F, F]",
+            "3",
+            "[3, _, _]",
+            "Hoàn tác used[2]=F, chọn 3 -> sinh '3 1 2', '3 2 1'"
+          ]
+        ],
+        "note": "Mỗi hoán vị hoàn chỉnh in ra đều có đúng 1 lần đánh dấu `true` và 1 lần hoàn tác `false` tương ứng."
+      },
+      "pitfalls": [
+        "Quên dòng `used[v] = false;` sau lời gọi đệ quy làm chương trình chỉ sinh được đúng 1 hoán vị đầu tiên rồi dừng.",
+        "Quên điều kiện chữ số đứng đầu phải khác `0` trong bài toán điền chữ số.",
+        "Chạy lại hàm quay lui cho mỗi test case trong `while (T--)` thay vì tiền xử lý một lần."
+      ],
+      "problems": [
+        "hs-permutation-gen",
+        "gk-ctdlttud",
+        "gk-digits-hust-soict"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Bản chất bài toán"
+        },
+        {
+          "type": "prose",
+          "text": "Bài toán yêu cầu sắp xếp tất cả n phần tử theo mọi thứ tự có thể (hoán vị), hoặc gán các giá trị từ một tập hữu hạn (như chữ số `0..9`) cho m biến phân biệt sao cho **hai biến khác nhau không được nhận cùng một giá trị**, và **thứ tự vị trí là quan trọng**."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Mô hình tư duy"
+        },
+        {
+          "type": "prose",
+          "text": "Tại bước `k` (1 ≤ k ≤ m), ta chọn một giá trị v trong tập miền giá trị chung (ví dụ 1..n hoặc 0..9) để gán vào `x[k]`. Do không được dùng lại giá trị đã xuất hiện ở các vị trí 1..k-1, ta sử dụng một mảng boolean `used[v]` để đánh dấu trong `O(1)` xem giá trị `v` đã được sử dụng hay chưa."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Cách xây dựng thuật toán"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Biến trạng thái:** Mảng kết quả `x[1..m]` và mảng đánh dấu `bool used[MAXV]` (khởi tạo toàn `false`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Miền vòng lặp:** Duyệt `v` từ giá trị nhỏ nhất đến lớn nhất của miền (ví dụ `1..n` cho hoán vị, `0..9` cho chữ số — riêng các chữ cái đứng đầu số có nhiều chữ số thì `start = 1` để khác `0`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Kiểm tra hợp lệ:** `if (used[v]) continue;`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Cập nhật – Đệ quy – Hoàn tác:**",
+              "subitems": [],
+              "subcodes": [
+                {
+                  "lang": "cpp",
+                  "code": "used[v] = true;\nx[k] = v;\nTry(k + 1);\nused[v] = false; // Bat buoc tra lai trang thai chua dung!"
+                }
+              ]
+            },
+            {
+              "text": "**Điều kiện dừng:** Khi `k > m`, kiểm tra biểu thức/điều kiện toàn cục và ghi nhận kết quả.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 3 — Điền chữ số phân biệt cho phương trình `HUST + SOICT = N` (`gk-digits-hust-soict`):** Lưu ý kỹ thuật: đề cho `T <= 50` bộ test với `N ≤ 10^9`. Nếu mỗi test chạy lại quay lui `10! / 3! = 604 800` lần thì `50 × 604 800 ≈ 3 × 10^7` cấu hình vẫn có thể chậm. Nhận xét rằng giá trị `HUST + SOICT` tối đa không vượt quá `9999 + 99999 = 109 998`, nên ta **chạy Quay lui đúng 1 lần duy nhất** trước khi đọc `T` test để đếm sẵn vào mảng `cnt[tong]`, sau đó mỗi truy vấn N chỉ tra bảng trong `O(1)`!"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MAX_SUM = 110000;\nint cnt[MAX_SUM + 5]; // cnt[s] = so cach gan chu so de HUST + SOICT = s\nbool used[10];        // used[v] = true neu chu so v (0..9) da duoc gan\nint d[10];            // 1:H, 2:U, 3:S, 4:T, 5:O, 6:I, 7:C (7 bien, 1-based)\n\n// Try(k): chon chu so cho ky tu thu k (tu 1 den 7)\nvoid Try(int k) {\n    if (k > 7) {\n        int hust  = d[1] * 1000 + d[2] * 100 + d[3] * 10 + d[4];\n        int soict = d[3] * 10000 + d[5] * 1000 + d[6] * 100 + d[7] * 10 + d[4];\n        cnt[hust + soict]++;\n        return;\n    }\n\n    // d[1] la H, d[3] la S: chu so dau tien cua so phai khac 0\n    int startDigit = (k == 1 || k == 3) ? 1 : 0;\n\n    for (int v = startDigit; v <= 9; v++) {\n        if (used[v]) continue; // Chu so v da duoc dung cho ky tu truoc do\n\n        used[v] = true;        // 1. Danh dau da dung v\n        d[k] = v;              // 2. Gan v cho ky tu thu k\n        Try(k + 1);            // 3. Goi de quy cho ky tu tiep theo\n        used[v] = false;       // 4. Hoan tac danh dau de thu chu so khac\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    Try(1); // Tien xu ly 1 lan duy nhat cho tat ca cac test\n\n    int T;\n    if (!(cin >> T)) return 0;\n    while (T--) {\n        long long n;\n        cin >> n;\n        if (n < 0 || n > MAX_SUM) cout << 0 << '\\n';\n        else cout << cnt[n] << '\\n';\n    }\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Ví dụ minh họa chạy tay"
+        },
+        {
+          "type": "prose",
+          "text": "Minh họa cơ chế mảng `used[]` khi sinh hoán vị chuẩn của `{1, 2, 3}` (tức `n = 3`):"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bước",
+            "Gọi hàm",
+            "`used` trước khi chọn",
+            "Chọn `v`",
+            "`x` hiện tại",
+            "Hành động tiếp theo"
+          ],
+          "rows": [
+            [
+              "1",
+              "`Try(1)`",
+              "`[F, F, F, F]`",
+              "`1`",
+              "`[1, _, _]`",
+              "Đặt `used[1] = T`, gọi `Try(2)`"
+            ],
+            [
+              "2",
+              "`Try(2)`",
+              "`[F, T, F, F]`",
+              "`2`",
+              "`[1, 2, _]`",
+              "Đặt `used[2] = T`, gọi `Try(3)`"
+            ],
+            [
+              "3",
+              "`Try(3)`",
+              "`[F, T, T, F]`",
+              "`3`",
+              "`[1, 2, 3]`",
+              "Đặt `used[3] = T`, gọi `Try(4)` → In `1 2 3`, hoàn tác `used[3] = F`"
+            ],
+            [
+              "4",
+              "`Try(2)`",
+              "`[F, T, F, F]`",
+              "`3`",
+              "`[1, 3, _]`",
+              "Hoàn tác `used[2] = F`, giờ chọn `3`, gọi `Try(3)` → chọn `2` → In `1 3 2`"
+            ],
+            [
+              "5",
+              "`Try(1)`",
+              "`[F, F, F, F]`",
+              "`2`",
+              "`[2, _, _]`",
+              "Quay lui hoàn tác `used[1] = F`, bắt đầu nhánh đầu là `2` (`2 1 3`, `2 3 1`)"
+            ],
+            [
+              "6",
+              "`Try(1)`",
+              "`[F, F, F, F]`",
+              "`3`",
+              "`[3, _, _]`",
+              "Sinh tiếp `3 1 2`, `3 2 1`"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Độ phức tạp"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Thời gian:** Với sinh hoán vị độ dài n: `O(n · n!)` (gồm n! hoán vị, mỗi hoán vị mất `O(n)` để in). Với bài `DIGITS` chọn 7 chữ số khác nhau từ 10 chữ số: chỉnh hợp `A_10^7` (tối đa `8 × 9 × 8 × 7 × 6 × 5 × 4 = 483 840` trạng thái vì H, S ≠ 0), cộng `O(T)` trả lời truy vấn.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bộ nhớ:** `O(n)` cho đệ quy và `used[]` (thêm `O(MAX\\_SUM)` nếu tiền xử lý nhiều test).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grid-csp",
+      "name": "Dạng 4: Quay lui trên Lưới, Đồ thị nhỏ & Ràng buộc 2D (CSP)",
+      "when": [
+        "Bảng kích thước nhỏ (`M, N <= 15`, Sudoku `9 x 9`, bàn cờ `5 x 5`) cho phép **đi cả 4 hướng** (hoặc 8 hướng quân mã) không được lặp lại ô.",
+        "Đặt `n <= 10` hình chữ nhật vào tấm `H x W` có xoay 90 độ, xếp lịch học không trùng tiết, hoặc đồ thị nhỏ `n, m <= 20` đếm cây khung."
+      ],
+      "idea": "Các bài toán này đòi hỏi kiểm soát trạng thái trên mảng 2 chiều hoặc nhiều mảng ràng buộc cùng lúc (`vis[r][c]`, `row/col/box` của Sudoku, `grid[r][c]` của cắt tấm 2D).\n- Với **đường đi 4 hướng tìm tổng lớn nhất** (`ck-matrix-max-reward`): không dùng Quy hoạch động được vì đường đi có thể vòng lại; phải dùng Quay lui DFS kết hợp cắt nhánh bằng cận trên `cur + rem <= best` (với `rem` là tổng các ô dương chưa đi).\n- Với **xếp hình / Sudoku**: tách rõ 2 hàm phụ `canPlace(...)` và `setPlace(..., true/false)` để bảo đảm cập nhật và hoàn tác chính xác hàng loạt ô.",
+      "steps": [
+        "Bước 1: Đọc lưới/bảng `1-based` và tính sẵn giá trị hỗ trợ (như `totalPos` = tổng các ô dương trên toàn bảng).",
+        "Bước 2: Đánh dấu ô xuất phát `vis[xs][ys] = true` TRƯỚC khi gọi hàm `Try`.",
+        "Bước 3: Trong `Try(x, y, cur, rem)`, cắt nhánh ngay nếu `cur + rem <= best`. Nếu `(x, y) == (xt, yt)` thì cập nhật `best` rồi `return`.",
+        "Bước 4: Duyệt 4 hướng `dx[d], dy[d]`; kiểm tra biên `1..M, 1..N`, `!vis[nx][ny]` và không phải vật cản; đánh dấu -> gọi đệ quy -> hoàn tác `vis[nx][ny] = false`."
+      ],
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint M, N, xs, ys, xt, yt;\nlong long w[20][20], best = 0;\nbool vis[20][20];\nint dx[4] = {-1, 1, 0, 0};\nint dy[4] = {0, 0, -1, 1};\n\n// Try(x, y, cur, rem): dung o (x, y), tong da thu la cur, tong o duong con lai la rem\nvoid Try(int x, int y, long long cur, long long rem) {\n    if (cur + rem <= best) return; // Cat nhanh bang can tren\n    if (x == xt && y == yt) {\n        best = max(best, cur);\n        return;\n    }\n    for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx >= 1 && nx <= M && ny >= 1 && ny <= N && !vis[nx][ny] && w[nx][ny] > 0) {\n            vis[nx][ny] = true;                               // Danh dau o ke\n            Try(nx, ny, cur + w[nx][ny], rem - w[nx][ny]);\n            vis[nx][ny] = false;                              // Hoan tac sau khi quay lui\n        }\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> M >> N >> xs >> ys >> xt >> yt;\n    long long totalPos = 0;\n    for (int i = 1; i <= M; i++)\n        for (int j = 1; j <= N; j++) {\n            cin >> w[i][j];\n            if (w[i][j] > 0) totalPos += w[i][j];\n        }\n\n    if (w[xs][ys] > 0 && w[xt][yt] > 0) {\n        vis[xs][ys] = true; // Danh dau o xuat phat truoc khi bat dau\n        Try(xs, ys, w[xs][ys], totalPos - w[xs][ys]);\n    }\n    cout << best << '\\n';\n    return 0;\n}",
+      "trace": {
+        "title": "Chạy tay Robot 4 hướng với cắt nhánh cận trên",
+        "input": "3x3, từ (1,1) tới (3,3): hàng1=[5,2,4], hàng2=[3,0,7], hàng3=[6,3,8]; totalPos=38",
+        "headers": [
+          "Bước",
+          "Đường đi hiện tại",
+          "cur",
+          "rem",
+          "best",
+          "Hành động"
+        ],
+        "rows": [
+          [
+            "1",
+            "(1,1)",
+            "5",
+            "33",
+            "0",
+            "Đánh dấu vis[1][1]=T, thử xuống (2,1)"
+          ],
+          [
+            "2",
+            "(1,1)->(2,1)->(3,1)->(3,2)->(3,3)",
+            "25",
+            "13",
+            "25",
+            "Chạm đích (3,3), cập nhật best = 25"
+          ],
+          [
+            "3",
+            "(1,1)->(1,2)->(1,3)",
+            "11",
+            "27",
+            "25",
+            "11 + 27 = 38 > 25 -> tiếp tục đi xuống (2,3)"
+          ],
+          [
+            "4",
+            "(1,1)->(1,2)->(1,3)->(2,3)->(3,3)",
+            "26",
+            "12",
+            "26",
+            "Chạm đích (3,3), cập nhật best = 26"
+          ],
+          [
+            "5",
+            "(1,1)->(1,2)->(1,3)->(2,3)->(3,3)...",
+            "-",
+            "-",
+            "26",
+            "Mọi nhánh khác có cur + rem <= 26 bị cắt ngay"
+          ]
+        ],
+        "note": "Cận trên `cur + rem <= best` loại bỏ nhanh các nhánh đi vòng vèo kém hiệu quả."
+      },
+      "pitfalls": [
+        "Quên đánh dấu `vis[xs][ys] = true` trước khi gọi đệ quy khiến robot đi ngược lại ô xuất phát.",
+        "Nhầm bài đi 4 hướng (`ck-matrix-max-reward`) sang Quy hoạch động bảng `dp[i][j]`.",
+        "Lưu ý bài `hs-queen-large-multi`: với `n <= 10000`, Quay lui sẽ TLE nên phải dùng thuật toán tìm kiếm cục bộ Min-Conflicts."
+      ],
+      "problems": [
+        "gk-grid-paths-bounded-sum",
+        "ck-matrix-max-reward",
+        "hs-knight-move-score",
+        "hs-sudoku-count",
         "hs-material-cut",
         "hs-timetable-ict-count",
         "hs-count-spanning-trees-k",
-        "hs-queen-large-multi",
-        "hs-permutation-gen",
-        "hs-sum-int-partition",
-        "hs-sudoku-count",
-        "gk-ctdlttud",
-        "gk-digits-hust-soict",
-        "gk-grid-paths-bounded-sum"
+        "hs-queen-large-multi"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Bản chất bài toán"
+        },
+        {
+          "type": "prose",
+          "text": "Lời giải không còn nằm trên một dãy số một chiều đơn giản, mà phải tìm một đường đi đơn trên lưới/đồ thị nhỏ (`M, N <= 15`) hoặc xếp các đối tượng vào bảng/khung thời gian thỏa mãn đồng thời nhiều ràng buộc đa chiều (không giao nhau trên hàng/cột/ô, không chồng lấn hình chữ nhật, không tạo chu trình trên cây khung)."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Mô hình tư duy"
+        },
+        {
+          "type": "prose",
+          "text": "Tại mỗi bước, ta duy trì một **cấu trúc đánh dấu trạng thái 2 chiều hoặc đa chiều** (ví dụ `vis[r][c]` cho lưới ô vuông, `rowUsed[r][d]`, `colUsed[c][d]`, `boxUsed[b][d]` cho Sudoku, `grid[r][c]` cho cắt tấm chữ nhật). Khi chuyển trạng thái sang một lựa chọn hợp lệ, ta đánh dấu toàn bộ các ô/ràng buộc bị chiếm; sau khi gọi đệ quy trở về, ta xóa sạch đúng phần đã đánh dấu."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Cách xây dựng thuật toán"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Tách hai hàm phụ trợ rõ ràng: `canPlace(...)` (kiểm tra biên bảng và các mảng đánh dấu xem vị trí/lựa chọn mới có hợp lệ không) và `setPlace(..., bool val)` (cập nhật hoặc hoàn tác hàng loạt ô bị chiếm).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Với bài **tìm đường đi có tổng lớn nhất trên lưới đi 4 hướng** (`ck-matrix-max-reward`, `hs-knight-move-score`):",
+              "subitems": [
+                "Lưu mảng hướng `dr[4] = {-1, 1, 0, 0}`, `dc[4] = {0, 0, -1, 1}`.",
+                "Tính sẵn `rem` = tổng giá trị các ô dương chưa đi qua. Tại mỗi bước, nếu `cur + rem <= best` thì **cắt nhánh ngay** vì đi hết tất cả các ô dương còn lại cũng không thể vượt `best`."
+              ],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 4 — Robot tìm đường đi đơn trên ma trận 4 hướng đạt tổng thưởng lớn nhất (`ck-matrix-max-reward`):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint M, N, xs, ys, xt, yt;\nlong long w[20][20];\nbool vis[20][20];\nlong long best = 0; // Lenh bai dam bao in 0 neu khong co duong di\n\n// 4 huong di chuyen: len, xuong, trai, phai\nint dx[4] = {-1, 1, 0, 0};\nint dy[4] = {0, 0, -1, 1};\n\n// Try(x, y, cur, rem): dang dung tai o (x, y), tong thuong da an la cur,\n// tong tat ca cac o duong con lai chua tham tren toan bang la rem\nvoid Try(int x, int y, long long cur, long long rem) {\n    // Cat nhanh bang can tren: ngay ca khi an het cac o con lai van khong hon ky luc best\n    if (cur + rem <= best) return;\n\n    // Dieu kien dung: da cham toi o dich (xt, yt)\n    if (x == xt && y == yt) {\n        best = max(best, cur);\n        return;\n    }\n\n    for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d];\n        int ny = y + dy[d];\n        // Kiem tra trong bien 1..M, 1..N, chua di qua va khong phai vat can (w > 0)\n        if (nx >= 1 && nx <= M && ny >= 1 && ny <= N && !vis[nx][ny] && w[nx][ny] > 0) {\n            vis[nx][ny] = true; // Danh dau o moi\n            Try(nx, ny, cur + w[nx][ny], rem - w[nx][ny]);\n            vis[nx][ny] = false; // Hoan tac sau khi thu xong nhanh nay\n        }\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> M >> N >> xs >> ys >> xt >> yt;\n    long long totalPos = 0;\n    for (int i = 1; i <= M; i++) {\n        for (int j = 1; j <= N; j++) {\n            cin >> w[i][j];\n            if (w[i][j] > 0) totalPos += w[i][j];\n        }\n    }\n\n    if (w[xs][ys] > 0 && w[xt][yt] > 0) {\n        vis[xs][ys] = true; // Danh dau o xuat phat truoc khi goi Try\n        Try(xs, ys, w[xs][ys], totalPos - w[xs][ys]);\n    }\n\n    cout << best << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Ví dụ minh họa chạy tay"
+        },
+        {
+          "type": "prose",
+          "text": "Xét ma trận `3 x 3` từ ví dụ mẫu của `ck-matrix-max-reward`, xuất phát `(1, 1)`, đích `(3, 3)` (`0` là vật cản): `w = [[5, 2, 4], [3, 0, 7], [6, 3, 8]]`, tổng các ô dương ban đầu `totalPos = 5+2+4+3+7+6+3+8 = 38`."
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "Xuất phát tại `(1, 1)`: `vis[1][1] = true`, `cur = 5`, `rem = 33`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Hướng xuống `(2, 1)` (`w = 3`): `cur = 8, rem = 30` → `(3, 1)` (`w = 6`, `cur = 14, rem = 24`) → `(3, 2)` (`w = 3`, `cur = 17, rem = 21`) → `(3, 3)` (`w = 8`, `cur = 25`): cập nhật **`best = 25`**.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Quay lui về `(1, 1)`, thử hướng sang phải `(1, 2)` (`w = 2`, `cur = 7, rem = 31`) → `(1, 3)` (`w = 4`, `cur = 11, rem = 27`) → `(2, 3)` (`w = 7`, `cur = 18, rem = 20`) → `(3, 3)` (`w = 8`, `cur = 26`): cập nhật **`best = 26`**.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Nếu tại `(3, 3)` đi vòng tiếp hoặc xét các nhánh khác khi `cur + rem <= 26`: ví dụ đi qua `(3, 2)` để ăn thêm hay quay lui thử nhánh khác nếu không đủ `> 26` sẽ bị cắt ngay bởi `if (cur + rem <= best) return;`. Kết quả là `26`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Độ phức tạp"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Thời gian:** Trong trường hợp xấu nhất không cắt nhánh là `O(3^(M · N))` (mỗi ô có tối đa 3 hướng mới trừ hướng vừa đi tới), thực tế với `M*N <= 25` hoặc có vật cản và cận trên `cur + rem <= best` chạy trong vài mili-giây. Với Sudoku 9 × 9, nếu luôn chọn ô trống có ít lựa chọn hợp lệ nhất (heuristic MRV), số bước giảm từ hàng triệu xuống còn vài trăm.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bộ nhớ:** `O(M · N)` cho lưới và ngăn xếp đệ quy.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
       ]
     },
     {
       "id": "group-partition",
-      "name": "Dạng 3: Phân hoạch nhóm & Chia tải cân bằng (Phá đối xứng)",
+      "name": "Dạng 5: Nhánh và Cận — Phân hoạch nhóm & Phân công cân bằng (BCA, BACP)",
       "when": [
-        "Chia `n <= 20` phần tử vào `2` hoặc `3` nhóm sao cho `max - min` nhỏ nhất.",
-        "Phân công `n` môn học / công việc cho `m` giảng viên / nhân viên / phòng học để **tải lớn nhất là nhỏ nhất** (Min-Max Load).",
-        "Có kèm ràng buộc: cặp môn xung đột (BCA), môn tiên quyết (BACP), giới hạn số việc tối đa `D`."
+        "Chia `n <= 20` phần tử vào 2 hoặc 3 nhóm sao cho độ chênh lệch `max - min` nhỏ nhất.",
+        "Phân công `n <= 30` môn học / công việc cho `m <= 10` giảng viên / nhân viên / kỳ học sao cho **tải lớn nhất là nhỏ nhất** (Min-Max Load).",
+        "Có ràng buộc xung đột cặp môn (BCA), môn tiên quyết (BACP), hoặc giới hạn số việc tối đa `D`."
       ],
-      "idea": "Mỗi bước `k` chọn nhóm `g` (hoặc giảng viên `v`) cho phần tử thứ `k`.\nĐể tránh chạy `3^20` hoặc `m^n` bị TLE, ta dùng **3 kỹ thuật tăng tốc cực mạnh**:\n1. **Sắp xếp phần tử giảm dần** theo trọng số trước khi quay lui để nhánh cận sớm đạt kỷ lục `best` nhỏ.\n2. **Cắt nhánh ngay lập tức**: nếu `load[g] + w[k] >= best` (đã tệ hơn hoặc bằng kỷ lục) thì bỏ qua.\n3. **Phá đối xứng (Symmetry Breaking)**: khi các nhóm giống hệt nhau (bài chia 2, 3 nhóm), nếu nhóm `g` đang rỗng (`cnt[g] == 0`), sau khi thử đặt vào nhóm `g` rồi thì **`break`**, không thử đặt vào các nhóm rỗng phía sau nữa!",
+      "idea": "Mỗi bước `k` thử gán đối tượng `k` vào từng nhóm/người `v`. Để không chạy `m^n` bị TLE, áp dụng 3 kỹ thuật tăng tốc cốt lõi:\n1. **Cắt nhánh theo kỷ lục `best`:** Nếu `load[v] + w[k] >= best`, nhánh đó không bao giờ tạo ra `max < best` -> bỏ qua ngay.\n2. **Sắp xếp đối tượng giảm dần theo trọng số** trước khi chạy (hoặc thứ tự Topo với BACP) để sớm đạt kỷ lục `best` nhỏ.\n3. **Phá đối xứng (Symmetry Breaking):** Khi các nhóm giống hệt nhau (chia 2, 3 nhóm hoặc xếp ngày `gk-schedule`), nếu nhóm `g` đang rỗng (`cnt[g] == 0`), sau khi thử đặt vào `g` xong thì `break`, không thử các nhóm rỗng phía sau nữa.",
       "steps": [
-        "Bước 1: Đọc dữ liệu và lưu các ràng buộc (ma trận `conflict[u][v]`, danh sách giảng viên dạy được `D[k]`).",
-        "Bước 2: Sắp xếp đối tượng theo trọng số giảm dần (hoặc tạo mảng `best` khởi tạo bằng `1e9`).",
-        "Bước 3: Viết hàm `check(v, k)` kiểm tra xung đột với các phần tử `1..k-1` đã gán cho `v`.",
-        "Bước 4: Trong `Try(k)`, thử gán `k` cho từng `v`; nếu `load[v] + w[k] >= best` thì bỏ qua luôn.",
-        "Bước 5: Cập nhật `load[v] += w[k]`, gọi `Try(k + 1)` (hoặc cập nhật `best` khi `k == n`), rồi `load[v] -= w[k]`."
+        "Bước 1: Đọc danh sách ứng viên hợp lệ `teach[k]` và ma trận xung đột `conf[u][v]` (dùng chỉ số `1-based`).",
+        "Bước 2: Viết hàm `check(v, k)` kiểm tra `load_gv[v] + crd[k] < best` và không xung đột với các môn `1..k-1` đã gán cho `v`.",
+        "Bước 3: Trong `Try(k, curMax)`, cắt ngay khi `curMax >= best`; khi `k > n` thì cập nhật `best = curMax`.",
+        "Bước 4: Cập nhật `x[k] = v; load_gv[v] += crd[k];`, gọi `Try(k + 1, max(curMax, load_gv[v]))`, rồi hoàn tác `load_gv[v] -= crd[k];`."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint m, n;\nvector<int> can_teach[35]; // Danh sach giang vien day duoc mon k\nint crd[35], load_gv[15], x[35];\nbool conflict[35][35];\nint best = 1e9;\n\n// Kiem tra giao mon k cho giang vien v co trung voi mon i < k nao khong\nbool check(int v, int k) {\n    for (int i = 1; i < k; i++) {\n        if (conflict[i][k] && x[i] == v) return false;\n    }\n    return true;\n}\n\n// Try(k): dang phan cong mon thu k (1..n)\nvoid Try(int k) {\n    for (int v : can_teach[k]) {\n        if (!check(v, k)) continue;         // Vi pham xung dot -> bo qua\n        if (load_gv[v] + crd[k] >= best) continue; // Nhanh can: vuot ky luc thi cat!\n\n        x[k] = v;\n        load_gv[v] += crd[k];               // Ghi nhan tai cua giang vien v\n\n        if (k == n) {\n            int mx = 0;\n            for (int i = 1; i <= m; i++) mx = max(mx, load_gv[i]);\n            best = min(best, mx);           // Cap nhat ky luc moi\n        } else {\n            Try(k + 1);                     // Phan cong mon tiep theo\n        }\n\n        load_gv[v] -= crd[k];               // Hoan tac tai de thu giang vien khac\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> m >> n;\n    for (int i = 1; i <= m; i++) {\n        int k; cin >> k;\n        while (k--) { int c; cin >> c; can_teach[c].push_back(i); }\n    }\n    for (int i = 1; i <= n; i++) cin >> crd[i];\n    int K; cin >> K;\n    while (K--) { int u, v; cin >> u >> v; conflict[u][v] = conflict[v][u] = true; }\n\n    Try(1);\n    cout << (best == 1e9 ? -1 : best) << '\\n';\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint m, n;\nvector<int> teach[35]; // Danh sach giang vien day duoc mon k\nint crd[35], load_gv[15], x[35];\nbool conf[35][35];\nint best = 1e9;\n\n// Kiem tra giao mon k cho giang vien v co hop le va con co hoi giam best khong\nbool check(int v, int k) {\n    if (load_gv[v] + crd[k] >= best) return false; // Nhanh can: vuot ky luc thi cat!\n    for (int i = 1; i < k; i++) {\n        if (conf[i][k] && x[i] == v) return false; // Trung mon xung dot\n    }\n    return true;\n}\n\n// Try(k, curMax): dang phan cong mon thu k (1..n), tai lon nhat hien tai la curMax\nvoid Try(int k, int curMax) {\n    if (curMax >= best) return;\n    if (k > n) {\n        best = curMax;\n        return;\n    }\n    for (int v : teach[k]) {\n        if (!check(v, k)) continue;\n\n        x[k] = v;\n        load_gv[v] += crd[k];               // Ghi nhan tai cua giang vien v\n        Try(k + 1, max(curMax, load_gv[v]));\n        load_gv[v] -= crd[k];               // Hoan tac tai de thu giang vien khac\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> m >> n;\n    for (int i = 1; i <= m; i++) {\n        int k, c; cin >> k;\n        while (k--) { cin >> c; teach[c].push_back(i); }\n    }\n    for (int i = 1; i <= n; i++) cin >> crd[i];\n    int K, u, v; cin >> K;\n    while (K--) { cin >> u >> v; conf[u][v] = conf[v][u] = true; }\n\n    Try(1, 0);\n    cout << (best == 1e9 ? -1 : best) << '\\n';\n    return 0;\n}",
       "trace": {
         "title": "Chạy tay phá đối xứng khi chia 3 nhóm",
         "input": "n = 4, a = [5, 4, 3, 2] (đã sort giảm dần)",
         "headers": [
           "Bước",
           "Đặt số",
-          "Nhóm 0",
           "Nhóm 1",
           "Nhóm 2",
+          "Nhóm 3",
           "Hành động cắt tỉa"
         ],
         "rows": [
           [
             "1",
-            "a[0] = 5",
+            "a[1] = 5",
             "[5]",
             "[]",
             "[]",
-            "Nhóm 0 rỗng -> đặt 5 vào nhóm 0 rồi BREAK (không thử nhóm 1, 2)"
+            "Nhóm 1 rỗng -> đặt 5 vào nhóm 1 rồi BREAK (không thử nhóm 2, 3)"
           ],
           [
             "2",
-            "a[1] = 4",
-            "[5,4]",
+            "a[2] = 4",
+            "[5, 4]",
             "[]",
             "[]",
-            "Thử đặt 4 vào nhóm 0 (tổng 9)"
+            "Thử đặt 4 vào nhóm 1 (tổng 9)"
           ],
           [
             "3",
-            "a[1] = 4",
+            "a[2] = 4",
             "[5]",
             "[4]",
             "[]",
-            "Nhóm 1 rỗng -> đặt 4 vào nhóm 1 rồi BREAK (không thử nhóm 2)"
+            "Nhóm 2 rỗng -> đặt 4 vào nhóm 2 rồi BREAK (không thử nhóm 3)"
           ],
           [
             "4",
-            "a[2] = 3",
+            "a[3] = 3",
             "[5]",
             "[4]",
             "[3]",
-            "Đặt 3 vào nhóm 2 (nhóm rỗng duy nhất còn lại)"
+            "Đặt 3 vào nhóm 3 (nhóm rỗng duy nhất còn lại)"
           ],
           [
             "5",
-            "a[3] = 2",
+            "a[4] = 2",
             "[5]",
             "[4]",
-            "[3,2]",
-            "Đặt 2 vào nhóm 2 -> tổng [5, 4, 5] -> max-min = 1!"
+            "[3, 2]",
+            "Tổng 3 nhóm là [5, 4, 5] -> best = max-min = 1"
           ],
           [
             "6",
@@ -332,48 +1116,207 @@
             "-",
             "-",
             "-",
-            "Mọi nhánh có max >= min + còn_lại + best đều bị cắt"
+            "Mọi nhánh có mx - (mn + suf[k]) >= best đều bị cắt"
           ]
         ],
-        "note": "Nhờ phá đối xứng ở nhóm rỗng, số cấu hình giảm ít nhất `3! = 6` lần ngay ở những tầng đầu tiên."
+        "note": "Phá đối xứng ở nhóm rỗng giúp giảm ít nhất `3! = 6` lần số cấu hình ngay từ 2 tầng đầu tiên."
       },
       "pitfalls": [
         "Quên `if (best == 1e9)` in `-1` khi không có lời giải hợp lệ.",
-        "Khi chia thành `k` nhóm khác rỗng (như `gk-partition-3-groups`), quên kiểm tra còn đủ phần tử để lấp các nhóm đang rỗng hay không (`n - idx < empty_groups`).",
-        "Lưu ý bài `hs-balanced-set-partition`: `n <= 10000` nên không quay lui được mà dùng Tham lam LPT (đưa vào thùng nhỏ nhất bằng `priority_queue`)."
+        "Khi chia thành 3 nhóm khác rỗng (`gk-partition-3-groups`), quên kiểm tra `n - k + 1 < empty_groups`.",
+        "Lưu ý bài `hs-balanced-set-partition`: `n <= 10000` nên không quay lui được mà dùng Tham lam LPT (`priority_queue`)."
       ],
       "problems": [
         "gk-partition-2-groups",
-        "gk-partition-3-groups",
-        "gk-task-assignment",
         "gk-bca-credit",
+        "gk-task-assignment",
+        "gk-partition-3-groups",
         "hs-bacp",
-        "hs-timetable-min-max-load",
-        "hs-balanced-set-partition",
         "hs-bca-credit-lb",
-        "gk-schedule"
+        "gk-schedule",
+        "hs-timetable-min-max-load",
+        "hs-balanced-set-partition"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Bản chất bài toán"
+        },
+        {
+          "type": "prose",
+          "text": "Có n đối tượng (phần tử, môn học, công việc) cần chia vào m thùng/nhóm/giảng viên/ngày sao cho thỏa mãn các ràng buộc (xung đột không cùng nhóm, môn tiên quyết phải xếp kỳ trước, giới hạn số việc tối đa) và **tối ưu hóa một đại lượng cân bằng hoặc tổng chi phí** — điển hình nhất là:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Giảm thiểu độ chênh lệch `max_load - min_load` (chia 2 hoặc 3 nhóm cân bằng).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Giảm thiểu tải lớn nhất `min(max(load[1..m]))` (bài toán Min-Max Load như BCA, BACP, Timetable Min-Max).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Giảm thiểu số nhóm/ngày cần dùng (như `gk-schedule`).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Mô hình tư duy"
+        },
+        {
+          "type": "prose",
+          "text": "Ở bước `k` (1 ≤ k ≤ n), ta xét đối tượng thứ `k` và thử gán nó vào từng nhóm/giảng viên `v` (1 ≤ v ≤ m) hợp lệ. Vì không gian tìm kiếm thô lên tới `m^n` (ví dụ `4^(30)` quá lớn), thành công của Dạng 5 phụ thuộc quyết định vào **3 kỹ thuật tăng tốc**:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Cắt nhánh bằng kỷ lục `best`:** Trong bài toán Min-Max Load, nếu hiện tại tải của người `v` sau khi nhận thêm đối tượng `k` đã lớn hơn hoặc bằng kỷ lục `best` (`load[v] + w[k] >= best`) thì chắc chắn nhánh này không thể tạo ra đáp án tốt hơn `best` ⇒ bỏ qua luôn `v`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Sắp xếp các đối tượng theo trọng số giảm dần trước khi quay lui:** Xử lý các phần tử nặng/nhiều tín chỉ trước giúp sớm hình thành một nghiệm đầy đủ khá tốt (tạo ra giá trị `best` nhỏ từ sớm) và nhanh chóng chặn các nhánh thừa phía sau. *(Chú ý: nếu có ràng buộc chỉ số môn như xung đột `u, v` ở BCA, phải ánh xạ hoặc đổi lại mảng tương ứng; hoặc với BACP có thứ tự tiên quyết thì sắp xếp theo thứ tự Topo).*",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Phá đối xứng (Symmetry Breaking) khi các nhóm giống hệt nhau:** Khi chia n số vào 2 hoặc 3 nhóm không phân biệt nhãn nhóm (như `gk-partition-2-groups`, `gk-partition-3-groups`, `gk-schedule`), nếu tại bước `k` có nhiều nhóm đang rỗng (`cnt[g] == 0`), việc đặt phần tử `k` vào nhóm rỗng thứ nhất hay nhóm rỗng thứ hai cho hai cây tìm kiếm giống hệt nhau. Do đó, ngay sau khi thử đặt vào một nhóm đang rỗng, ta **`break` vòng lặp** và không thử các nhóm rỗng còn lại nữa (giảm ít nhất m! lần số nhánh!).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Cách xây dựng thuật toán"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Lưu tải hiện tại của mỗi nhóm/giảng viên trong `load[1..m]` và phương án gán `x[1..n]`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Duy trì thêm `curMax` (tải lớn nhất hiện có trong `1..m`) dưới dạng tham số của `Try(k, curMax)`. Nếu `curMax >= best` thì dừng ngay.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Viết hàm `check(v, k)` kiểm tra xung đột với các đối tượng 1..k-1 đã gán cho `v` (`if (conflict[i][k] && x[i] == v) return false;`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Cập nhật `x[k] = v; load[v] += crd[k];`, gọi `Try(k + 1, max(curMax, load[v]))`, sau đó hoàn tác `load[v] -= crd[k];`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 5 — Phân công giảng dạy cân bằng tín chỉ BCA (`gk-bca-credit`):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint m, n;\nvector<int> teach[35]; // teach[k]: danh sach giang vien day duoc mon k\nint crd[35];           // crd[k]: so tin chi cua mon k\nint load_gv[15];       // load_gv[v]: tong tin chi hien tai cua giang vien v\nint x[35];             // x[k]: giang vien duoc giao mon k\nbool conf[35][35];     // conf[i][j] = true neu mon i va j xung dot thoi khoa bieu\nint best = 1e9;        // Ky luc tai lon nhat nho nhat tim duoc\n\n// Kiem tra giao mon k cho giang vien v co bi xung dot voi mon nao truoc do khong\nbool check(int v, int k) {\n    // Cat nhanh ngay lap tuc neu tai moi da >= ky luc tot nhat hien tai\n    if (load_gv[v] + crd[k] >= best) return false;\n    for (int i = 1; i < k; i++) {\n        if (conf[i][k] && x[i] == v) return false;\n    }\n    return true;\n}\n\n// Try(k, curMax): dang phan cong mon thu k (1..n), tai lon nhat hien tai la curMax\nvoid Try(int k, int curMax) {\n    if (curMax >= best) return; // Cat nhanh\n    if (k > n) {\n        best = curMax; // Vi da kiem tra curMax < best o tren, day chac chan la ky luc moi\n        return;\n    }\n\n    for (int v : teach[k]) {\n        if (!check(v, k)) continue;\n\n        x[k] = v;                               // 1. Ghi nhan phan cong\n        load_gv[v] += crd[k];\n        Try(k + 1, max(curMax, load_gv[v]));    // 2. Goi de quy cho mon tiep theo\n        load_gv[v] -= crd[k];                   // 3. Hoan tac tai cua giang vien v\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> m >> n;\n    for (int i = 1; i <= m; i++) {\n        int k; cin >> k;\n        while (k--) {\n            int c; cin >> c;\n            teach[c].push_back(i);\n        }\n    }\n    for (int i = 1; i <= n; i++) cin >> crd[i];\n    int K; cin >> K;\n    while (K--) {\n        int u, v; cin >> u >> v;\n        conf[u][v] = conf[v][u] = true;\n    }\n\n    Try(1, 0);\n    cout << (best == 1e9 ? -1 : best) << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Ví dụ minh họa chạy tay (Phá đối xứng khi chia 3 nhóm `gk-partition-3-groups`)"
+        },
+        {
+          "type": "prose",
+          "text": "Giả sử cần chia `n = 4` số `a = [5, 4, 3, 2]` (đã sắp xếp giảm dần) vào 3 nhóm `G1, G2, G3` khác rỗng để `max - min` nhỏ nhất:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "Đặt `a[1] = 5` vào `G1` (`[5], [], []`). Vì `G1, G2, G3` đang rỗng giống nhau, sau khi thử nhánh `5` vào `G1`, ta **`break`** không cần thử đặt `5` vào `G2` hay `G3`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Đặt `a[2] = 4`: thử vào `G1` (`[5,4], [], []`), sau đó thử vào `G2` (`[5], [4], []`) rồi **`break`** (vì `G2` và `G3` đều đang rỗng!).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Xét nhánh `([5], [4], [])`, đặt `a[3] = 3`: còn 1 nhóm rỗng `G3`, thử `G1`, `G2`, `G3` (khi thử `G3` được `([5], [4], [3])`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Đặt `a[4] = 2`: kiểm tra cả 3 nhóm đều khác rỗng → đặt vào `G3` được tổng `(5, 4, 5)` cho `max - min = 1` (`best = 1`). Nhờ phá đối xứng ở nhóm rỗng, số nhánh phải xét giảm đi hơn 6 lần ngay từ hai tầng đầu tiên.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Độ phức tạp"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Thời gian:** Trường hợp xấu nhất `O(m^n)` (với chia 3 nhóm là `O(3^n / 3!)` nhờ phá đối xứng). Nhờ cắt tỉa nhánh cận `load[v] + crd[k] >= best`, với dữ liệu thi n ≤ 30, m ≤ 10 thực tế chạy trong vài mili-giây đến vài chục mili-giây.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bộ nhớ:** `O(n^2 + m · n)` cho ma trận xung đột và độ sâu đệ quy `O(n)`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
       ]
     },
     {
       "id": "bnb-routing",
-      "name": "Dạng 4: Nhánh và Cận trên hành trình & lưới (TSP, CBUS, CVRP)",
+      "name": "Dạng 6: Nhánh và Cận — Tìm hành trình tối ưu (TSP, CBUS, CVRP)",
       "when": [
-        "Tìm **hành trình ngắn nhất** đi qua mọi thành phố đúng 1 lần rồi quay về điểm xuất phát (`n <= 20`).",
-        "Xe buýt **đón khách `i` rồi mới được trả tại `i + n`**, sức chứa tối đa `k` (`n <= 11`).",
-        "Robot đi **4 hướng** trên lưới nhỏ (`M, N <= 15`) tìm tổng thưởng lớn nhất không lặp ô."
+        "Tìm hành trình khép kín ngắn nhất xuất phát từ `0`, đi qua mọi điểm đúng 1 lần rồi quay về `0` (`n <= 20`).",
+        "Xe buýt đón khách tại `i` và trả tại `i + n` với sức chứa tối đa `cap` (`n <= 11`).",
+        "Đội `K` xe tải giao hàng từ kho `0` có tải trọng `Q` (CVRP)."
       ],
-      "idea": "Đây là quay lui hoán vị (mỗi bước chọn đỉnh kế tiếp `v` chưa thăm), nhưng bắt buộc có **hàm cận (Bound)** để không bị TLE:\n- Tìm `cmin` = cạnh nhỏ nhất trong toàn ma trận (hoặc tổng `min_out[v]` của các đỉnh chưa đi).\n- Tại bước `k` với chi phí hiện tại `f`, vẫn còn `(so_dinh_con_lai)` bước nữa mới về đích `0`.\n- Cận dưới chắc chắn là `f + so_buoc_con_lai * cmin`. Nếu giá trị này **`>= f_best`**, cắt nhánh ngay lập tức!",
+      "idea": "Đây là quay lui hoán vị có gắn thêm biến tích lũy quãng đường `f`. Nếu ở bước `k` (`1..M`, với `M = 2n` trong CBUS), ta đã đi `k` chặng và còn `(M + 1 - k)` chặng nữa mới về tới `0` (tính cả chặng quay về `0`), trong khi mọi cạnh khác nhau đều dài ít nhất `cmin`, thì tổng lộ trình chắc chắn không nhỏ hơn `lower_bound = f + (M + 1 - k) * cmin`. Nếu `lower_bound >= best`, ta cắt nhánh ngay lập tức. Để cắt chặt hơn khi `cmin` quá nhỏ, dùng mảng `min_out[v]` = cạnh nhỏ nhất xuất phát từ `v`.",
       "steps": [
-        "Bước 1: Đọc ma trận chi phí `c[][]` và đồng thời tìm `cmin` (cạnh dương nhỏ nhất với `i != j`).",
-        "Bước 2: Đặt đỉnh xuất phát `x[0] = 0` (hoặc `1`), đánh dấu `vis[0] = true`, `f = 0`, `f_best = 1e9`.",
-        "Bước 3: Trong `Try(k)`, duyệt các đỉnh `v` chưa thăm (`!vis[v]`) thỏa điều kiện bài toán (với CBUS: đón `v <= n` cần `load < cap`; trả `v > n` cần đã đón `vis[v - n]`).",
-        "Bước 4: Nếu là bước cuối cùng, cập nhật `f_best = min(f_best, f + c[x[k-1]][v] + c[v][0])`.",
-        "Bước 5: Ngược lại, kiểm tra `if (f + c[x[k-1]][v] + (con_lai) * cmin < f_best)` thì mới cập nhật trạng thái, gọi `Try(k + 1)`, rồi hoàn tác."
+        "Bước 1: Đọc ma trận khoảng cách `c[0..2n][0..2n]` và tìm `cmin` (cạnh nhỏ nhất với `i != j`).",
+        "Bước 2: Đặt `x[0] = 0`, `load = 0`, `f = 0`, `best = 1e9`.",
+        "Bước 3: Trong `Try(k)`, duyệt `v = 1..2n`: kiểm tra `!vis[v]`, đón `v <= n` cần `load < cap`, trả `v > n` cần `vis[v - n]`.",
+        "Bước 4: Nếu `k == 2 * n`: cập nhật `best = min(best, f + c[x[k-1]][v] + c[v][0])`. Ngược lại kiểm tra `f + c[x[k-1]][v] + (2*n + 1 - k) * cmin < best` mới gọi `Try(k + 1)`.",
+        "Bước 5: Hoàn tác `load`, `f`, `vis[v]` ngay sau đó."
       ],
-      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, cap, cmin = 1e9;\nint c[30][30], x[30];\nbool vis[30];\nint load = 0, f = 0, f_best = 1e9;\n\n// Kiem tra co the di toi diem v o buoc hien tai hay khong\nbool check(int v) {\n    if (vis[v]) return false;             // Da di qua roi\n    if (v <= n) return load < cap;        // Diem don khach: xe phai con cho\n    return vis[v - n];                    // Diem tra khach: phai da don khach (v - n)\n}\n\n// Try(k): chon diem thu k trong lo trinh (k = 1 .. 2*n)\nvoid Try(int k) {\n    for (int v = 1; v <= 2 * n; v++) {\n        if (!check(v)) continue;\n\n        int step_cost = c[x[k - 1]][v];   // Chi phi di tu diem truoc toi v\n        x[k] = v;\n        vis[v] = true;\n        f += step_cost;\n        load += (v <= n ? 1 : -1);        // Don khach tang tai, tra khach giam tai\n\n        if (k == 2 * n) {\n            f_best = min(f_best, f + c[v][0]); // Du 2n diem -> cong them quang duong ve 0\n        } else {\n            // Can duoi: con (2*n + 1 - k) doan nua moi ve toi 0\n            int lower_bound = f + (2 * n + 1 - k) * cmin;\n            if (lower_bound < f_best) {\n                Try(k + 1);               // Chi di tiep neu van co hy vong tot hon ky luc\n            }\n        }\n\n        // Hoan tac tat ca bien trang thai\n        load -= (v <= n ? 1 : -1);\n        f -= step_cost;\n        vis[v] = false;\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> cap;\n    for (int i = 0; i <= 2 * n; i++) {\n        for (int j = 0; j <= 2 * n; j++) {\n            cin >> c[i][j];\n            if (i != j) cmin = min(cmin, c[i][j]); // Luu canh nho nhat de tinh can duoi\n        }\n    }\n    x[0] = 0;                             // Xuat phat tu ben 0\n    Try(1);\n    cout << f_best << '\\n';\n    return 0;\n}",
+      "template_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, cap, cmin = 1e9;\nint c[30][30], x[30];\nbool vis[30];\nint load = 0, f = 0, best = 1e9;\n\n// Kiem tra co the di toi diem v o buoc hien tai hay khong\nbool check(int v) {\n    if (vis[v]) return false;\n    if (v <= n) return load < cap; // Diem don khach: xe phai con cho\n    return vis[v - n];             // Diem tra khach: phai da don khach (v - n)\n}\n\n// Try(k): chon diem dung thu k trong lo trinh (k = 1 .. 2*n)\nvoid Try(int k) {\n    for (int v = 1; v <= 2 * n; v++) {\n        if (!check(v)) continue;\n\n        int stepCost = c[x[k - 1]][v];\n        x[k] = v;\n        vis[v] = true;\n        f += stepCost;\n        load += (v <= n ? 1 : -1);\n\n        if (k == 2 * n) {\n            best = min(best, f + c[v][0]); // Cong them chang quay ve ben 0\n        } else {\n            // Con (2*n + 1 - k) chang nua (tinh ca chang ve 0)\n            int lowerBound = f + (2 * n + 1 - k) * cmin;\n            if (lowerBound < best) Try(k + 1);\n        }\n\n        load -= (v <= n ? 1 : -1); // Hoan tac toan bo trang thai\n        f -= stepCost;\n        vis[v] = false;\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> cap;\n    for (int i = 0; i <= 2 * n; i++) {\n        for (int j = 0; j <= 2 * n; j++) {\n            cin >> c[i][j];\n            if (i != j) cmin = min(cmin, c[i][j]);\n        }\n    }\n    x[0] = 0;\n    Try(1);\n    cout << best << '\\n';\n    return 0;\n}",
       "trace": {
         "title": "Chạy tay CBUS cắt nhánh bằng cận dưới",
-        "input": "n = 2, cap = 1, cmin = 2, f_best hiện tại = 14",
+        "input": "n = 2, cap = 1, cmin = 2, kỷ lục hiện có best = 14",
         "headers": [
           "Bước k",
           "Lộ trình x[]",
@@ -397,7 +1340,7 @@
             "-",
             "-",
             "-",
-            "Bị chặn vì load=1 == cap (không đón thêm 2)"
+            "Loại ngay vì load = 1 == cap (hết chỗ đón thêm 2)"
           ],
           [
             "2",
@@ -413,7 +1356,7 @@
             "1",
             "11",
             "11 + 2*2 = 15 >= 14",
-            "CẮT NHÁNH! (không thể < 14)"
+            "CẮT NHÁNH ngay vì chắc chắn >= 14"
           ],
           [
             "1",
@@ -421,28 +1364,850 @@
             "1",
             "2",
             "2 + 4*2 = 10 < 14",
-            "Thử nhánh khác tốt hơn -> tìm được f_best mới"
+            "Thử nhánh khác tốt hơn để giảm best"
           ]
         ],
-        "note": "Chú ý công thức số cạnh còn lại: tại bước `k`, đã đi `k` cạnh, tổng cộng có `2n + 1` cạnh nên còn `2n + 1 - k` cạnh nữa."
+        "note": "Công thức số chặng còn lại là `2n + 1 - k` vì cả hành trình có `2n + 1` chặng (gồm chặng cuối về `0`)."
       },
       "pitfalls": [
-        "Đếm sai số cạnh còn lại trong công thức cận dưới (`2n - k` thay vì `2n + 1 - k`, thiếu cạnh quay về `0`).",
-        "Với `n = 20` (bài `hs-tsp`), quay lui + `cmin` có thể chậm nếu các cạnh gần bằng nhau -> dùng `min_out[v]` hoặc Bitmask DP (`O(n^2 2^n)`).",
-        "Với `n = 1000` (`hs-tsp-large`), không thể dùng quay lui mà phải dùng Nearest Neighbor + 2-opt."
+        "Quên cộng `c[v][0]` (quãng đường quay về `0`) tại bước cuối `k == 2 * n`.",
+        "Đếm thiếu chặng cuối trong công thức cận dưới (`2n - k` thay vì `2n + 1 - k`).",
+        "Với `n = 20` trong `hs-tsp`, cận dưới `cmin` có thể chậm nếu cạnh bằng nhau -> chuyển sang `min_out[v]` hoặc Bitmask DP `O(n^2 2^n)`.",
+        "Với `hs-tsp-large` (`n = 1000`), không thể chạy Nhánh cận mà phải dùng Nearest Neighbor + 2-opt."
       ],
       "problems": [
+        "gk-manhattan-cycles",
+        "hs-tsp",
         "hs-cbus",
         "gk-cbus-stops",
-        "ck-matrix-max-reward",
-        "hs-tsp",
-        "hs-cvrp",
-        "hs-tsp-large",
-        "hs-knight-move-score",
         "gk-cbus-min-distance",
+        "hs-cvrp",
         "gk-cvrp-conflict",
-        "gk-manhattan-cycles",
-        "gk-postman-minmax-vrp"
+        "gk-postman-minmax-vrp",
+        "hs-tsp-large"
+      ],
+      "deep_blocks": [
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Bản chất bài toán"
+        },
+        {
+          "type": "prose",
+          "text": "Tìm một lộ trình khép kín xuất phát từ bến `0`, đi qua tất cả các điểm cần phục vụ (mỗi điểm đúng 1 lần) rồi quay về `0` sao cho **tổng độ dài quãng đường là nhỏ nhất**, đồng thời thỏa mãn các ràng buộc thứ tự đón–trả (CBUS) hoặc chia cho nhiều xe tải có tải trọng giới hạn (CVRP)."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Mô hình tư duy và Công thức Cận dưới (theo đúng bài giảng `lec4` và `lec5`)"
+        },
+        {
+          "type": "prose",
+          "text": "Lộ trình của một xe là một hoán vị `x_1, x_2, ..., x_M` của các điểm 1..M (với TSP thì `M = n - 1` điểm còn lại sau điểm đầu; với CBUS thì `M = 2n` điểm). Tổng số đoạn đường (cạnh) của cả vòng khép kín `0 → x_1 → x_2 → ... → x_M → 0` là **M + 1 cạnh** (tính cả cạnh quay về `0`)."
+        },
+        {
+          "type": "prose",
+          "text": "Giả sử đang ở bước thứ k (1 ≤ k ≤ M), ta đã đi được k cạnh với tổng độ dài hiện tại là f. Vậy còn lại **`(M + 1 - k)` cạnh chưa đi** (gồm M - k cạnh nối tới các điểm còn lại và 1 cạnh cuối quay về `0`). Gọi `c_min = min_i ≠ j c[i][j]` là độ dài cạnh nhỏ nhất giữa hai điểm bất kỳ trên toàn bản đồ. Khi đó, mỗi cạnh trong số `(M + 1 - k)` cạnh còn lại đều có độ dài ít nhất là `c_min`. Do đó, tổng độ dài hoàn chỉnh của mọi hành trình đi tiếp từ bước k chắc chắn thỏa mãn:"
+        },
+        {
+          "type": "formula",
+          "text": "Tổng độ dài ≥ g = f + (M + 1 - k) · c_min"
+        },
+        {
+          "type": "prose",
+          "text": "Nếu `g ≥ f^*` (với `f^*` là kỷ lục tốt nhất đã biết), ta **cắt bỏ toàn bộ nhánh này**."
+        },
+        {
+          "type": "prose",
+          "text": "**Cận dưới mạnh hơn (`min_out` — dùng khi `c_min` quá nhỏ làm cắt chậm):** Thay vì dùng một số `c_min` chung cho cả bảng, với mỗi điểm u, gọi `min\\_out[u] = min_j ≠ u c[u][j]` là chi phí cạnh nhỏ nhất xuất phát từ (hoặc đi vào) u. Tổng các `min\\_out[v]` của mọi đỉnh chưa thăm (cộng thêm `min\\_out[0]` hoặc đỉnh hiện tại) cho cận dưới chặt hơn nhiều so với `(M + 1 - k) · c_min`."
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Cách xây dựng thuật toán (với CBUS chuẩn trong `lec4`)"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Xe xuất phát tại `x[0] = 0`, `vis[0] = true`, `load = 0`, `f = 0`, `best = 1e9`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Tại bước `k` (1 ≤ k ≤ 2n), duyệt `v` từ `1` đến `2n`:",
+              "subitems": [
+                "Kiểm tra `check(v)`:",
+                "Nếu `vis[v]` thì loại (đã ghé qua rồi).",
+                "Nếu v ≤ n (điểm đón khách v): phải còn chỗ trống trên xe (`load < cap`).",
+                "Nếu v > n (điểm trả khách v - n): phải đã đón khách v - n trước đó (`vis[v - n] == true`).",
+                "Cập nhật `x[k] = v; vis[v] = true; f += c[x[k - 1]][v]; load += (v <= n ? 1 : -1);`.",
+                "Nếu `k == 2 * n`: cập nhật `best = min(best, f + c[v][0]);` (nhớ cộng chặng quay về `0`!).",
+                "Ngược lại (`k < 2 * n`): kiểm tra nếu `f + (2 * n + 1 - k) * cmin < best` thì mới gọi `Try(k + 1)`.",
+                "Hoàn tác toàn bộ `load`, `f`, `vis[v]`."
+              ],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Mở rộng sang CVRP (`K` xe tải, theo bài giảng `lec5`):** Khi có K xe giống nhau cùng xuất phát từ kho `0`, ta tách thành 2 hàm đệ quy lồng nhau:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "`TRY_Y(k)` (`k = 1..K`): chọn điểm giao **đầu tiên** `y[k]` cho mỗi xe thứ k (`y[k] = 0` nghĩa là xe k không chạy). Để phá đối xứng giữa K xe giống nhau, ép điều kiện tăng dần `y[k] > y[k-1]` nếu `y[k-1] > 0` (hoặc xe không dùng `0` xếp trước).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Sau khi chốt xong `(y[1], ..., y[K])` (tức khi `k == K`), gọi `TRY_X(y[1], 1)` để lần lượt xây dựng tiếp đường đi `x[s]` cho từng xe từ xe `1` đến xe `K`: nếu chọn `v = 0` (xe k quay về kho) thì chuyển sang xây dựng lộ trình cho xe k + 1 bắt đầu từ `y[k + 1]`. Khi `k == K` và đã đi qua đủ `n + nbR` chặng (`nbR` là số xe có chạy) thì cập nhật `best`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Mẫu 6 — Tuyến xe buýt đón trả khách CBUS (`hs-cbus`, dùng `cmin` chuẩn theo `lec4`):**"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, cap;\nint c[30][30];     // Ma tran khoang cach kich thuoc (2n+1) x (2n+1), chi so 0..2n\nint x[30];         // x[k] la diem dung thu k (k = 1..2n), x[0] = 0\nbool vis[30];      // vis[v] = true neu diem v da duoc tham\nint load = 0;      // So khach hien dang ngoi tren xe\nint f = 0;         // Tong quang duong da di tu 0 den x[k-1]\nint best = 1e9;    // Ky luc quang duong ngan nhat\nint cmin = 1e9;    // Canh duong nho nhat giua 2 diem khac nhau\n\n// Kiem tra co the di toi diem v o buoc hien tai hay khong\nbool check(int v) {\n    if (vis[v]) return false;       // Moi diem chi qua dung 1 lan\n    if (v <= n) return load < cap;  // Diem don khach v: xe phai con cho (< cap)\n    return vis[v - n];              // Diem tra khach v: phai da don khach (v - n)\n}\n\n// Try(k): chon diem dung thu k trong lo trinh (k = 1 .. 2*n)\nvoid Try(int k) {\n    for (int v = 1; v <= 2 * n; v++) {\n        if (!check(v)) continue;\n\n        int stepCost = c[x[k - 1]][v];\n        x[k] = v;\n        vis[v] = true;\n        f += stepCost;\n        load += (v <= n ? 1 : -1); // Don khach (+1), tra khach (-1)\n\n        if (k == 2 * n) {\n            // Da di het 2n diem -> cong them quang duong quay ve ben 0\n            best = min(best, f + c[v][0]);\n        } else {\n            // Can duoi: con (2*n + 1 - k) chang nua (tinh ca chang ve 0)\n            int lowerBound = f + (2 * n + 1 - k) * cmin;\n            if (lowerBound < best) {\n                Try(k + 1);\n            }\n        }\n\n        // Hoan tac toan bo trang thai theo thu tu nguoc lai\n        load -= (v <= n ? 1 : -1);\n        f -= stepCost;\n        vis[v] = false;\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin >> n >> cap;\n    for (int i = 0; i <= 2 * n; i++) {\n        for (int j = 0; j <= 2 * n; j++) {\n            cin >> c[i][j];\n            if (i != j) cmin = min(cmin, c[i][j]);\n        }\n    }\n\n    x[0] = 0; // Xe xuat phat tu diem 0\n    Try(1);\n    cout << best << '\\n';\n    return 0;\n}"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Ví dụ minh họa chạy tay"
+        },
+        {
+          "type": "prose",
+          "text": "Giả sử `n = 2` (khách 1: đón `1`, trả `3`; khách 2: đón `2`, trả `4`), sức chứa `cap = 1`, `cmin = 2`, và giả sử ta đã tìm được kỷ lục ban đầu `best = 14`. Tại các bước thử đầu:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "`Try(1)`: thử `v = 1` (đón khách 1), giả sử `c[0][1] = 3`. Khi đó `load = 1`, `f = 3`. Số chặng còn lại là `2*2 + 1 - 1 = 4`. Cận dưới là `3 + 4 * 2 = 11 < 14` ⇒ đi tiếp `Try(2)`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`Try(2)`: thử `v = 2` (đón khách 2) ⇒ bị `check(2)` loại ngay vì `load = 1 == cap`. Thử `v = 3` (trả khách 1, hợp lệ vì `vis[1] == true`), giả sử `c[1][3] = 4`. Khi đó `load = 0`, `f = 7`. Cận dưới `7 + (5 - 2) * 2 = 13 < 14` ⇒ đi tiếp `Try(3)`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`Try(3)`: thử `v = 2` (đón khách 2), giả sử `c[3][2] = 4`, nên `f = 11`. Cận dưới lúc này là `11 + (5 - 3) * 2 = 15 >= 14` ⇒ **Cắt nhánh ngay lập tức**, không cần gọi `Try(4)`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Độ phức tạp"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "**Thời gian:** Không có cận là `O((2n)!)` cho CBUS và `O((n-1)!)` cho TSP. Nhờ kiểm tra điều kiện đón/trả và cắt cận dưới `cmin` (hoặc `min_out[v]`), với `n <= 11` (CBUS) thực tế chỉ duyệt vài nghìn đến vài chục nghìn trạng thái, chạy dưới `0.1s`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bộ nhớ:** `O(n^2)` cho ma trận chi phí và `O(n)` cho độ sâu đệ quy.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pre_sections": [
+    {
+      "id": "bt-overview",
+      "title": "A. Tổng quan & Phân biệt Sinh cố định · Quay lui · Nhánh cận",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "**Quay lui (Backtracking)** là phương pháp thiết kế thuật toán dùng để tìm tất cả các phương án hợp lệ (bài toán liệt kê, bài toán đếm) hoặc tìm phương án tối ưu (bài toán tìm giá trị nhỏ nhất, lớn nhất) bằng cách xây dựng lời giải theo từng bước một. Tại mỗi bước, thuật toán thử lần lượt từng lựa chọn khả dĩ; nếu đi tiếp mà gặp bế tắc hoặc hoàn thành một phương án, thuật toán quay trở lại bước trước đó, hoàn tác lựa chọn vừa thực hiện rồi thử lựa chọn kế tiếp."
+        },
+        {
+          "type": "prose",
+          "text": "Khi áp dụng Quay lui cho bài toán tối ưu và bổ sung thêm cơ chế **loại bỏ sớm những nhánh chắc chắn không thể cải thiện kỷ lục tốt nhất hiện có**, thuật toán được gọi là **Nhánh và Cận (Branch and Bound)**."
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Điều kiện áp dụng và vị trí trong lập trình thi đấu TTUD"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Vì Quay lui duyệt qua không gian các tổ hợp lựa chọn, số lượng phương án có thể tăng theo cấp số mũ (`2^n`) hoặc giai thừa (n!). Với giới hạn thời gian chạy 1 giây (máy chấm thực hiện được khoảng `10^7` đến `10^8` phép tính đơn giản), Quay lui thuần chỉ phù hợp khi kích thước dữ liệu đầu vào nhỏ:",
+              "subitems": [
+                "n ≤ 20 ... 25 đối với bài toán mỗi phần tử có 2 lựa chọn (`2^20 = 1 048 576`).",
+                "n ≤ 10 ... 12 đối với bài toán sinh hoán vị (`10! = 3 628 800`; `11! ≈ 3.99 × 10^7`).",
+                "n ≤ 15 ... 30 đối với bài toán Nhánh và Cận có hàm cắt tỉa tốt (như BCA, CBUS, CVRP)."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "Trong đề thi **Thuật toán ứng dụng (TTUD)**, Quay lui gần như chắc chắn xuất hiện ở **Câu 3** (2,0 điểm, cả Giữa kỳ và Cuối kỳ), và Nhánh cận là dạng kinh điển của **Câu 5** (2,0 điểm, Giữa kỳ). Nếu không biết kỹ thuật này, bạn sẽ bỏ lỡ trực tiếp 2–4 điểm trong đề thi.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Phân biệt: Sinh cố định · Quay lui · Nhánh và Cận"
+        },
+        {
+          "type": "prose",
+          "text": "Để người học dễ nhận diện bản chất, các bài Quay lui được hệ thống hóa theo **cấu trúc không gian trạng thái** và **quy tắc sinh nhánh**, thay vì gộp rời rạc theo tên bài tập."
+        },
+        {
+          "type": "prose",
+          "text": "Về mặt thuật toán, mọi bài Quay lui và Nhánh cận đều mô hình hóa lời giải bằng dãy biến quyết định `X = (x_1, x_2, ..., x_m)` và giải bằng hàm đệ quy `Try(k)`. Vì vậy, tiêu chí phân loại chuẩn xác nhất là phân chia theo **cách xác định tập ứng viên `A_k` ở bước k**, **tính chất thứ tự/lặp lại của các phần tử**, và **cơ chế cắt tỉa nhánh (Pruning / Bounding)**:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Dạng 1:** Sinh dãy nhị phân, dãy có điều kiện cục bộ và Liệt kê tập con (`O(2^n)`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Dạng 2:** Sinh tổ hợp `C_n^k` và Phân tích tổng (duyệt ứng viên theo thứ tự không giảm).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Dạng 3:** Sinh hoán vị (`O(n!)`) và Gán nhãn/Chữ số khác nhau (kiểm soát trùng lặp bằng `used[]`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Dạng 4:** Quay lui trên lưới, đồ thị nhỏ và Thỏa mãn ràng buộc đa chiều (CSP).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Dạng 5:** Nhánh và Cận phân hoạch nhóm và Phân công tài nguyên cân bằng tải (Cắt cận tải + Phá đối xứng).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Dạng 6:** Nhánh và Cận tìm hành trình tối ưu (TSP, CBUS, CVRP — Cận dưới khoảng cách còn lại).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "info",
+          "text": "**Lưu ý về cách phân nhóm theo bản chất thuật toán:**\n- Nhóm *\"Sinh dãy nhị phân\"* và *\"Liệt kê tập con và bài toán chọn phần tử\"* được **gộp thành Dạng 1**, bởi vì về mặt thuật toán, chọn hay không chọn từng phần tử `a_1, ..., a_n` chính là sinh một vector nhị phân `(x_1, ..., x_n) ∈ {0, 1}^n`.\n- Nhóm *\"Tìm đường đi trên lưới/đồ thị nhỏ\"* và *\"Ràng buộc bảng 2D (Sudoku, Cut Material, Xếp lịch)\"* được xếp vào **Dạng 4** vì cùng đặc trưng là bước chuyển phụ thuộc trạng thái đánh dấu đa chiều (`vis[r][c]`, `row/col/box`, `occ[t]`).\n- Nhóm *\"Quay lui kết hợp cắt nhánh\"* không tách thành một dạng riêng lẻ, bởi **cắt nhánh (Pruning)** là kỹ thuật nâng cấp áp dụng lên mọi dạng từ 1 đến 6 khi bài toán có điều kiện dừng sớm hoặc tối ưu hàm mục tiêu (đạt đỉnh cao nhất ở Dạng 5 và Dạng 6 dưới tên **Nhánh và Cận**)."
+        }
+      ]
+    },
+    {
+      "id": "bt-foundations",
+      "title": "B. Cơ sở lý thuyết cho người mất gốc (Đệ quy · Call Stack · Search Tree · Cắt nhánh)",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Để tự viết được thuật toán Quay lui mà không phải học thuộc lòng, bạn cần hiểu rõ 4 khái niệm nền tảng dưới đây theo đúng trình tự phụ thuộc."
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "1. Đệ quy (Recursion) và Ngăn xếp lời gọi hàm (Call Stack)"
+        },
+        {
+          "type": "prose",
+          "text": "**Đệ quy** là kỹ thuật một hàm tự gọi lại chính nó để giải quyết một phiên bản có kích thước nhỏ hơn của cùng bài toán. Mọi hàm đệ quy đúng đều phải có hai thành phần:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Điều kiện dừng (Base Case):** Trường hợp đơn giản nhất mà hàm trả về kết quả ngay, không gọi tiếp chính nó nữa. Nếu thiếu điều kiện dừng, hàm sẽ gọi vô hạn và gây lỗi tràn bộ nhớ (Stack Overflow / Runtime Error).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước gọi đệ quy (Recursive Step):** Gọi lại chính hàm đó với tham số tiến gần hơn về điều kiện dừng.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "Khi chương trình chạy, máy tính quản lý các lời gọi hàm bằng một cấu trúc ngăn xếp gọi là **Ngăn xếp lời gọi hàm (Call Stack)** theo quy tắc *vào sau ra trước (LIFO)*: mỗi lần gọi một hàm mới, hệ thống cấp phát một khung nhớ riêng cho các tham số và biến cục bộ của lần gọi đó đặt lên đỉnh ngăn xếp; chỉ khi hàm con kết thúc (`return` hoặc chạy hết thân hàm), quyền điều khiển mới quay trở về đúng dòng lệnh ngay sau chỗ đã gọi trong hàm cha."
+        },
+        {
+          "type": "prose",
+          "text": "Xét ví dụ hàm đệ quy đơn giản in các số từ `k` đến `n`:"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Ví dụ Call Stack: Chạy thử printFrom(1, 3)",
+          "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid printFrom(int k, int n) {\n    if (k > n) return;              // Dieu kien dung (Base case)\n    cout << \"Vao k = \" << k << '\\n';\n    printFrom(k + 1, n);            // Goi ham con voi k + 1\n    cout << \"Ra  k = \" << k << '\\n'; // Chi chay sau khi ham con ket thuc\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    printFrom(1, 3);\n    return 0;\n}"
+        },
+        {
+          "type": "prose",
+          "text": "Nếu gọi `printFrom(1, 3)`, trình tự thực thi thực tế trên Call Stack là:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "`printFrom(1, 3)` in `\"Vao k = 1\"`, tạm dừng tại dòng gọi `printFrom(2, 3)`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`printFrom(2, 3)` in `\"Vao k = 2\"`, tạm dừng tại dòng gọi `printFrom(3, 3)`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`printFrom(3, 3)` in `\"Vao k = 3\"`, gọi `printFrom(4, 3)`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`printFrom(4, 3)` gặp `4 > 3`, kết thúc ngay (`return`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Điều khiển quay lại `printFrom(3, 3)` và chạy tiếp dòng phía dưới: in `\"Ra k = 3\"`, rồi kết thúc.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Điều khiển quay lại `printFrom(2, 3)`: in `\"Ra k = 2\"`, rồi kết thúc.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Điều khiển quay lại `printFrom(1, 3)`: in `\"Ra k = 1\"`, rồi kết thúc.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "**Điểm mấu chốt rút ra:**"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Tham số truyền vào hàm (như `k` ở trên) là **biến cục bộ riêng của từng tầng**. Tầng `k = 2` thay đổi gì không làm biến `k` ở tầng `k = 1` thay đổi.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Ngược lại, các **biến toàn cục (Global Variables)** (như mảng phương án `x[]`, mảng đánh dấu `used[]`, biến tổng `sum`) dùng chung cho mọi tầng. Do đó, mọi câu lệnh làm thay đổi biến toàn cục *trước* dòng gọi đệ quy **bắt buộc phải có câu lệnh khôi phục ngược lại** *sau* dòng gọi đệ quy để khi quay về tầng cha, trạng thái dùng chung trở về đúng như ban đầu. Hành động khôi phục này chính là **quay lui (backtrack)**.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "2. Mô hình bài toán tổ hợp và Cây tìm kiếm (Search Tree)"
+        },
+        {
+          "type": "prose",
+          "text": "Một bài toán tổ hợp được mô hình hóa bằng dãy biến quyết định `X = (x_1, x_2, ..., x_n)`, trong đó mỗi biến `x_k` cần chọn một giá trị v thuộc tập các lựa chọn khả dĩ `A_k` sao cho các ràng buộc của bài toán được thỏa mãn."
+        },
+        {
+          "type": "prose",
+          "text": "Quá trình chọn lần lượt `x_1`, rồi `x_2`, ..., đến `x_n` tạo thành một **Cây tìm kiếm (Search Tree)**:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            {
+              "text": "Nút gốc (tầng 0) là trạng thái ban đầu chưa chọn biến nào.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Tầng k ứng với lời gọi `Try(k)`: mỗi nhánh tỏa ra từ một nút ở tầng k-1 tương ứng với việc thử gán một giá trị hợp lệ `v ∈ A_k` cho biến `x_k`.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "Các nút lá ở tầng n là một phương án đầy đủ `(x_1, x_2, ..., x_n)`.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "Quay lui thực chất là phép **duyệt theo chiều sâu (Depth-First Search — DFS)** trên cây tìm kiếm này: đi thẳng từ gốc xuống một nhánh tới lá (hoặc tới khi gặp ngõ cụt không có giá trị hợp lệ), ghi nhận kết quả nếu hợp lệ, rồi lùi lên nút cha gần nhất để rẽ sang nhánh anh em tiếp theo."
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "3. Hai kỹ thuật nâng cao biến Quay lui thành Nhánh và Cận"
+        },
+        {
+          "type": "prose",
+          "text": "Trong cây tìm kiếm kích thước lớn, nếu luôn đi hết xuống tận tầng lá rồi mới kiểm tra điều kiện thì số nút phải thăm là quá lớn. Ta dùng hai cơ chế cắt tỉa ngay tại nút trung gian ở tầng k:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Cắt nhánh theo tính hợp lệ (Constraint Pruning):** Nếu cấu hình bộ phận `(x_1, ..., x_k)` đã vi phạm ràng buộc (ví dụ tổng các số dương đã vượt ngưỡng B, hoặc số phần tử còn lại không đủ để chọn đủ K phần tử), ta dừng ngay không gọi `Try(k + 1)` vì mọi mở rộng phía dưới nhánh này đều vô nghiệm.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Cắt nhánh bằng cận (Bounding — Nhánh và Cận):** Xét bài toán tìm giá trị nhỏ nhất (Min) của hàm mục tiêu `f(X)`. Gọi `f^*` (biến `best` trong code) là giá trị tốt nhất của một phương án đầy đủ đã tìm thấy từ trước tới hiện tại. Tại bước k đang có chi phí bộ phận là `f(x_1, ..., x_k)`, ta ước lượng một **cận dưới (lower bound)** `g(x_1, ..., x_k)` sao cho: `g(x_1, ..., x_k) ≤ giá trị thực tế của mọi phương án đầy đủ mở rộng từ (x_1, ..., x_k)` Khi đó, nếu `g(x_1, ..., x_k) ≥ f^*`, mọi phương án nằm trong cây con hiện tại chắc chắn có chi phí `≥ f^*`, không bao giờ cải thiện được kỷ lục `f^*`. Ta **cắt bỏ toàn bộ cây con đó ngay lập tức** (không gọi `Try(k + 1)`). *(Tương tự với bài toán tìm giá trị lớn nhất Max: ta tính **cận trên (upper bound)** `h(x_1, ..., x_k) ≥ mọi mở rộng`, và cắt nhánh ngay khi `h ≤ f^*`).*",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bt-workflow",
+      "title": "C. Quy trình 5 bước, Khung Try(k) chung & Các bài dễ nhầm",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "Khi gặp một đề bài có n ≤ 25 ... 30, hãy thực hiện tuần tự 5 bước sau trên giấy nháp trước khi gõ code:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Bước 1 — Xác định các biến quyết định `(x_1, x_2, ..., x_m)`:** Ở mỗi bước `k`, chương trình cần quyết định điều gì? (Ví dụ: phần tử thứ `k` mang giá trị `0` hay `1`? Điểm dừng thứ `k` của xe buýt là thành phố nào? Môn học thứ `k` giao cho giảng viên nào?). Xác định luôn tổng số bước `m` (khi nào coi là đủ một phương án).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 2 — Xác định miền lựa chọn `A_k` ở bước `k`:** Biến `x_k` được phép thử những giá trị `v` nào? (Từ `0..1`, từ `x[k-1] + 1 .. n`, từ `1..n`, hay 4 hướng xung quanh ô hiện tại?).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 3 — Xác định các biến trạng thái toàn cục D và hàm kiểm tra `check(v, k)`:** Để kiểm tra `v` có hợp lệ không trong `O(1)` (thay vì duyệt lại từ `x_1` đến `x_k-1`), ta cần duy trì thêm biến phụ nào? (Mảng `used[v]`, biến `sum`, biến `load[g]`, mảng `vis[r][c]`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 4 — Thiết kế điều kiện dừng và cắt nhánh:** Khi `k == m` (hoặc `k > m`) thì xử lý nghiệm thế nào (in ra, tăng biến đếm, hay cập nhật `best`)? Khi chưa đủ nghiệm, có công thức cận nào giúp dừng sớm không?",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Bước 5 — Cài đặt cặp lệnh \"Cập nhật – Đệ quy – Hoàn tác\" đối xứng:** Mọi thay đổi trên cấu trúc D trước `Try(k + 1)` đều phải được đảo ngược theo thứ tự ngược lại ngay sau `Try(k + 1)`. (Hoặc nếu truyền một biến trạng thái đơn giản như `sum` dưới dạng tham số trị `Try(k + 1, sum + a[k])`, ta không cần lệnh trừ hoàn tác vì mỗi tầng giữ bản sao `sum` riêng).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "text": "Toàn bộ các bước này gói gọn trong **bộ khung `Try(k)` theo chỉ số `1-based`**:"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "// Quy uoc chung: cac mang du lieu danh chi so tu 1 den n, goi bat dau Try(1)\nvoid Try(int k) {\n    for (/* moi ung vien v thuoc mien A_k */) {\n        if (!check(v, k)) continue;         // Buoc kiem tra rang buoc\n        x[k] = v;                           // Ghi nhan lua chon cho x[k]\n        /* Cap nhat trang thai toan cuc D */\n\n        if (k == m) {\n            /* Ghi nhan phuong an hoan chinh hoac cap nhat ky luc best */\n        } else {\n            if (/* dieu kien cat nhanh / can thoa man */) {\n                Try(k + 1);                 // Xet tiep bien thu k + 1\n            }\n        }\n\n        /* Hoan tac trang thai toan cuc D ve dung nhu truoc khi chon v */\n    }\n}"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "2. Bảng tổng hợp 6 dạng Quay lui và Nhánh cận"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Dạng",
+            "Bản chất quyết định tại bước k",
+            "Miền giá trị `A_k`",
+            "Cách tránh trùng / kiểm tra hợp lệ",
+            "Khi nào ưu tiên học",
+            "Bài tiêu biểu trong kho TTUD"
+          ],
+          "rows": [
+            [
+              "**Dạng 1: Nhị phân & Tập con**",
+              "Quyết định cho phần tử thứ k: lấy 0 hay 1 (hoặc +/-)",
+              "`{0, 1}` (đúng 2 nhánh)",
+              "Kiểm tra điều kiện cục bộ (không `11`) hoặc tổng tích lũy ≤ B",
+              "**[BẮT BUỘC]** (Nền tảng)",
+              "`hs-binary-seq-gen`, `hs-binary-no-11`, `hs-binary-contains-111`, `gk-subset-sum-ab`, `gk-insert-plus-minus`"
+            ],
+            [
+              "**Dạng 2: Tổ hợp `C_n^k` & Phân tích tổng**",
+              "Chọn giá trị đứng ở vị trí thứ k trong tập chọn",
+              "`v ∈ [start..n]` (tăng dần) hoặc `[minVal..rem]`",
+              "Ép chỉ số sau lớn hơn chỉ số trước nên tự động không trùng hoán vị",
+              "**[BẮT BUỘC]** (Câu 3 GK)",
+              "`gk-k-comb-sum-m`, `hs-sum-int-partition`"
+            ],
+            [
+              "**Dạng 3: Hoán vị & Gán chữ số**",
+              "Chọn giá trị chưa dùng đặt vào vị trí k",
+              "`v ∈ {1..n}` hoặc `{0..9}`",
+              "Mảng `used[v]` đảm bảo mỗi giá trị dùng tối đa 1 lần",
+              "**[NÊN NẮM]** (Câu 3 GK)",
+              "`hs-permutation-gen`, `gk-digits-hust-soict`, `gk-ctdlttud`"
+            ],
+            [
+              "**Dạng 4: Lưới, Đồ thị nhỏ & Ràng buộc 2D**",
+              "Chọn ô kế tiếp, tọa độ đặt mảnh, hoặc nhãn cho ô/cạnh k",
+              "Ô kề `(nr, nc)` hoặc mọi vị trí hợp lệ",
+              "Mảng đánh dấu 2D `vis[][]`, bitmask hàng/cột/ô, `occ[t]`, DSU",
+              "**[BẮT BUỘC]** (lưới) / **[NÊN NẮM]** (2D)",
+              "`ck-matrix-max-reward`, `gk-grid-paths-bounded-sum`, `hs-knight-move-score`, `hs-sudoku-count`, `hs-material-cut`, `hs-timetable-ict-count`, `hs-count-spanning-trees-k`, `ck-min-vertex-cover`"
+            ],
+            [
+              "**Dạng 5: Phân hoạch & Phân công cân bằng**",
+              "Gán đối tượng k cho nhóm / giảng viên / nhân viên / ngày v",
+              "`v ∈ {1..m}` (hoặc danh sách hợp lệ `teach[k]`)",
+              "Kiểm tra xung đột + cắt nhánh `load[v] + w[k] >= best` + phá đối xứng nhóm rỗng",
+              "**[NÊN NẮM]** (BCA, 2 nhóm) / **[NÂNG CAO]** (BACP, 3 nhóm, Schedule)",
+              "`gk-partition-2-groups`, `gk-partition-3-groups`, `gk-bca-credit`, `hs-bca-credit-lb`, `gk-task-assignment`, `hs-bacp`, `gk-schedule`, `hs-timetable-min-max-load`"
+            ],
+            [
+              "**Dạng 6: Hành trình tối ưu (TSP, CBUS, CVRP)**",
+              "Chọn điểm dừng tiếp theo v sau điểm `x[k-1]`",
+              "`v ∈ {1..N}` (hoặc 1..2n)",
+              "`!vis[v]`, điều kiện tải `load < K`, đã đón mới trả, và cắt cận dưới `f + còn lại · c_min < f^*`",
+              "**[NÂNG CAO]** (Câu 5 GK)",
+              "`hs-tsp`, `gk-manhattan-cycles`, `hs-cbus`, `gk-cbus-stops`, `gk-cbus-min-distance`, `hs-cvrp`, `gk-cvrp-conflict`, `gk-postman-minmax-vrp`"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "3. Phân tích mối liên hệ khung `Try(k)` giữa các dạng"
+        },
+        {
+          "type": "prose",
+          "text": "Điều giúp người mới không phải học thuộc nhiều đoạn code rời rạc là nhận ra tất cả 6 dạng trên đều dùng **một bộ khung duy nhất**:"
+        },
+        {
+          "type": "code",
+          "lang": "cpp",
+          "title": "Code C++17 mẫu (1-based)",
+          "code": "void Try(int k) {\n    for (mỗi ứng viên v thuộc miền lựa chọn A_k) {\n        if (!check(v, k)) continue;         // 1. Kiểm tra tính hợp lệ\n        ghi_nhan_trang_thai(v, k);          // 2. Cập nhật x[k], tổng, used[]...\n        if (da_du_cau_hinh(k)) {            // 3. Kiểm tra điều kiện dừng\n            cap_nhat_ket_qua();\n        } else if (co_the_di_tiep(k)) {     // 4. Cắt nhánh / Cận (nếu có)\n            Try(k + 1);\n        }\n        hoan_tac_trang_thai(v, k);          // 5. Trả lại trạng thái cũ\n    }\n}"
+        },
+        {
+          "type": "prose",
+          "text": "Từ bộ khung này, bạn chỉ cần thay đổi **3 thành phần** để chuyển từ dạng này sang dạng khác:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Thay đổi miền vòng lặp `for` ở bước `k`:**",
+              "subitems": [
+                "**Dạng 1 (Nhị phân / Tập con):** Vòng lặp cố định 2 giá trị `v = 0` và `v = 1` (thường viết tách thành 2 lệnh gọi đệ quy liên tiếp cho gọn).",
+                "**Dạng 2 (Tổ hợp):** Vòng lặp chạy từ `x[k - 1] + 1` đến `n` (với quy ước `x[0] = 0`). Nhờ cận dưới `x[k - 1] + 1`, mọi phần tử sinh ra luôn tăng ngặt, loại bỏ hoàn toàn các hoán vị trùng nhau mà không cần mảng `used[]`.",
+                "**Dạng 3 (Hoán vị):** Vòng lặp chạy lại từ đầu `v = 1` đến `n`, nhưng thêm mảng `used[v]` để cấm dùng lại giá trị đã xuất hiện ở các bước `1 .. k-1`.",
+                "**Dạng 4 (Lưới / Đồ thị):** Vòng lặp chạy qua 4 hoặc 8 hướng di chuyển `(dr[d], dc[d])`, hoặc các vị trí đặt hợp lệ trên bảng.",
+                "**Dạng 5 (Phân công):** Vòng lặp chạy qua các người/nhóm `v = 1..m`, còn chỉ số `k` chạy qua các công việc/môn học `1..n`.",
+                "**Dạng 6 (Hành trình):** Giống Hoán vị (vòng lặp `v = 1..2n` kèm `vis[v]`), nhưng bước `k` gắn với điểm trước đó `x[k-1]` để cộng khoảng cách `c[x[k-1]][v]`."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Thay đổi điều kiện hợp lệ `check(v, k)`:**",
+              "subitems": [
+                "Ở Dạng 1: kiểm tra chuỗi có vi phạm cấm `'11'` không, hoặc tổng có vượt B không.",
+                "Ở Dạng 2: kiểm tra còn đủ phần tử phía sau để chọn đủ K phần tử không.",
+                "Ở Dạng 3: kiểm tra `!used[v]` và các chữ cái đứng đầu khác `0`.",
+                "Ở Dạng 4: kiểm tra tọa độ trong biên bảng, không phải vật cản, chưa thăm (`!vis[nr][nc]`) hoặc chưa bị chiếm trên hàng/cột/ô `3x3`.",
+                "Ở Dạng 5: kiểm tra giảng viên `v` dạy được môn `k`, không xung đột với các môn trước đó gán cho `v`, và tải không vượt giới hạn.",
+                "Ở Dạng 6 (CBUS): kiểm tra nếu v ≤ n (đón khách) thì xe còn chỗ (`load < cap`); nếu v > n (trả khách) thì khách v - n phải đã được đón (`vis[v - n]`)."
+              ],
+              "subcodes": []
+            },
+            {
+              "text": "**Thay đổi điều kiện cắt nhánh `co_the_di_tiep(k)`:**",
+              "subitems": [
+                "Với bài liệt kê thuần (Dạng 1, 2, 3): thường không cần cận dưới, chỉ cần kiểm tra không vượt giới hạn tổng hoặc còn đủ phần tử.",
+                "Với bài tối ưu `min` (Dạng 5, 6): giữ biến kỷ lục `best` tốt nhất đã tìm thấy, ước lượng giá trị nhỏ nhất có thể đạt được từ nhánh hiện tại (ví dụ `load[v] + crd[k]` ở Dạng 5, hoặc `f + (2n + 1 - k) * cmin` ở Dạng 6). Hễ ước lượng này **≥ `best`** thì không gọi `Try(k + 1)`.",
+                "Với bài tối ưu `max` (ví dụ `ck-matrix-max-reward`, `hs-knight-move-score`): cộng giá trị hiện tại `cur` với tổng tất cả các giá trị dương còn lại chưa thăm (`rem`); nếu `cur + rem <= best` thì cắt nhánh."
+              ],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "4. Năm bài dễ nhầm sang Quay lui (cần giải bằng thuật toán tối ưu hơn)"
+        },
+        {
+          "type": "prose",
+          "text": "Khi luyện tập trên hệ thống, 5 bài sau có phát biểu gần giống bài sinh cấu hình hoặc xếp bảng nhưng **không giải bằng Quay lui thuần** (vì giới hạn dữ liệu vượt xa ngưỡng n ≤ 20):"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "`gk-insert-plus-minus` (`n <= 30`, `|a[i]| <= 1000`): Nếu `n <= 20` thì Quay lui `O(2^n)` chạy tốt, nhưng với `n = 30` thì `2^30 ≈ 10^9` sẽ bị quá thời gian (TLE). Cần chuyển sang Quy hoạch động theo tổng hoặc Chia đôi tập (Meet-in-the-Middle).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`hs-binary-no-substr` (`n <= 20`, `|s| <= 5`): Nếu chỉ **đếm** mà không liệt kê, có thể dùng Quy hoạch động trên tiền tố khớp xâu (KMP + DP) chạy trong `O(n · |s|)` thay vì `O(2^n)`. Tuy nhiên khi `n <= 20`, Quay lui đếm vẫn qua test.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`hs-queen-large-multi` (`n <= 10000`): Bắt buộc dùng thuật toán tìm kiếm cục bộ Min-Conflicts `O(n)`, không thể Quay lui.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`hs-balanced-set-partition` (`n <= 10000`): Bắt buộc dùng Tham lam sắp xếp giảm dần + Min-Heap (LPT), không thể Quay lui.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "`hs-tsp-large` (`n <= 1000`): Bắt buộc dùng thuật toán xấp xỉ Nearest Neighbor + 2-opt, không thể Quay lui hay Bitmask DP.",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "problems",
+          "title": "5 bài trong kho dễ nhầm sang Quay lui (mở xem để tự kiểm chứng)",
+          "ids": [
+            "gk-insert-plus-minus",
+            "hs-binary-no-substr",
+            "hs-queen-large-multi",
+            "hs-balanced-set-partition",
+            "hs-tsp-large"
+          ]
+        }
+      ]
+    }
+  ],
+  "post_sections": [
+    {
+      "id": "bt-exam-summary",
+      "title": "E. Sơ đồ quyết định 30 giây & 5 lỗi mất điểm oan phòng thi",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "1. Sơ đồ quyết định chọn dạng Quay lui trong 30 giây"
+        },
+        {
+          "type": "prose",
+          "text": "Khi thấy đề bài có kích thước nhỏ (n ≤ 20 ... 30), hãy trả lời 3 câu hỏi sau:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Đề yêu cầu chọn hay không chọn / đặt bit / đặt dấu `+,-` trên n vị trí?** ⇒ **Dạng 1** (`Try(1)` 2 nhánh).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Đề yêu cầu chọn đúng K phần tử (không lặp, không tính thứ tự) hoặc phân tích số?** ⇒ **Dạng 2** (duyệt chỉ số tăng dần `x[step-1]+1 .. n-K+step`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Đề yêu cầu thứ tự sắp xếp, gán chữ số khác nhau, đi trên lưới 4 hướng, hay chia nhóm / tìm hành trình có ràng buộc?**",
+              "subitems": [
+                "Xếp thứ tự / gán giá trị phân biệt ⇒ **Dạng 3** (`used[]`).",
+                "Lưới 4 hướng / xếp hình / Sudoku ⇒ **Dạng 4** (`vis[][]`, `can_place`/`set_place`).",
+                "Chia nhóm / giao việc cân bằng tải ⇒ **Dạng 5** (`load[v] + w[k] < best` + phá đối xứng).",
+                "Đi qua mọi điểm quay về `0` ⇒ **Dạng 6** (`f + rem * cmin < best`)."
+              ],
+              "subcodes": []
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "2. Năm lỗi hay mất điểm oan nhất khi làm bài Quay lui"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            {
+              "text": "**Quên hoàn tác biến toàn cục** sau lời gọi `Try(k + 1)` (`vis`, `used`, `load`, `f`).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Dùng kiểu `int` cho tổng/đếm** khi số cách hoặc tổng có thể vượt `2 × 10^9` (ví dụ tổng các ô hoặc số cấu hình ở bài đếm lớn).",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Cắt nhánh khi mảng còn số âm** mà vẫn giả định tổng chỉ tăng thêm.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Cắt cận bằng ước lượng lớn hơn thực tế**, làm cắt mất nghiệm tối ưu thực sự. Nguyên tắc an toàn: với bài tìm Min, cận dưới g **tuyệt đối không bao giờ được lớn hơn** giá trị thực tế nhỏ nhất có thể đạt được của nhánh đó.",
+              "subitems": [],
+              "subcodes": []
+            },
+            {
+              "text": "**Không kiểm tra trường hợp vô nghiệm** (ví dụ quên in `-1` khi `best` giữ nguyên giá trị khởi tạo `1e9`, hoặc quên in `0` khi không có đường đi).",
+              "subitems": [],
+              "subcodes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bt-supplemental",
+      "title": "Bài tập bổ sung cho người mới (Tách riêng Đề · Gợi ý · Code C++17)",
+      "blocks": [
+        {
+          "type": "details",
+          "summary": "Bài tập bổ sung [BT-2.1 — Cơ bản] [Bổ sung] Liệt kê tổ hợp chập `k` của `n` (Kèm gợi ý & lời giải tách riêng)",
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                {
+                  "text": "**Dạng thuật toán:** Quay lui Dạng 2 (Sinh tổ hợp theo chỉ số tăng ngặt).",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Kiến thức cần sử dụng:** Vòng lặp `for (int v = x[step - 1] + 1; v <= n - k + step; v++)`, quy ước `x[0] = 0`.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Đề bài:** Cho hai số nguyên dương n và k. Hãy liệt kê tất cả các tập con gồm đúng k phần tử từ tập `{1, 2, ..., n}` theo thứ tự từ điển tăng dần (mỗi tập con in các phần tử tăng dần).",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Giới hạn:** 1 ≤ k ≤ n ≤ 20.",
+                  "subitems": [],
+                  "subcodes": []
+                },
+                {
+                  "text": "**Ví dụ:**",
+                  "subitems": [
+                    "*Input:* `4 2`",
+                    "*Output:*"
+                  ],
+                  "subcodes": [
+                    {
+                      "lang": "text",
+                      "code": "1 2\n1 3\n1 4\n2 3\n2 4\n3 4"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Gợi ý từng bước (chỉ mở khi bí)",
+              "blocks": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    {
+                      "text": "**BT-2.1 (Tổ hợp `C_n^k`):**",
+                      "subitems": [
+                        "Dùng `x[0] = 0`, ở bước `step` (`1..k`) cho `v` chạy từ `x[step - 1] + 1` đến `n - k + step`.",
+                        "Khi `step > k` thì in `x[1..k]`."
+                      ],
+                      "subcodes": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Lời giải chi tiết & Code C++17 (1-based)",
+              "blocks": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    {
+                      "text": "**Phân tích:** Dùng mảng `x[1..k]` với `x[0] = 0`. Tại bước `step`, thử `v` từ `x[step - 1] + 1` đến `n - k + step`.",
+                      "subitems": [],
+                      "subcodes": []
+                    },
+                    {
+                      "text": "**Độ phức tạp:** Thời gian `O(k · C(n, k))`, bộ nhớ `O(k)`.",
+                      "subitems": [],
+                      "subcodes": []
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "lang": "cpp",
+                  "title": "Code C++17 mẫu (1-based)",
+                  "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, k;\nint x[25];\n\nvoid Try(int step) {\n    if (step > k) {\n        for (int i = 1; i <= k; i++) {\n            if (i > 1) cout << ' ';\n            cout << x[i];\n        }\n        cout << '\\n';\n        return;\n    }\n    for (int v = x[step - 1] + 1; v <= n - k + step; v++) {\n        x[step] = v;\n        Try(step + 1);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cin >> n >> k;\n    x[0] = 0;\n    Try(1);\n    return 0;\n}"
+                }
+              ]
+            }
+          ]
+        }
       ]
     }
   ]

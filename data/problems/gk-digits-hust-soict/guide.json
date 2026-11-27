@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "perm-crypt",
   "recognize": "Bài toán gán chữ số `0..9` đôi một khác nhau cho 7 chữ cái (`H, U, S, T, O, I, C`). Tổng số cấu hình chỉ là `P(10, 7) = 604800`, rất phù hợp để quay lui vét cạn kết hợp tiền xử lý.",
   "idea": "Viết hàm quay lui `backtrack(idx)` gán giá trị cho 7 chữ cái (ràng buộc `H != 0` và `S != 0`, không trùng chữ số nhờ mảng `used[10]`). Khi đủ 7 chữ cái, tính `sum = HUST + SOICT` và tăng `cnt[sum]++`. Chỉ cần gọi `backtrack(0)` một lần duy nhất rồi trả lời `T` truy vấn trong `O(1)`.",
   "pseudocode": "backtrack(idx):\n  Nếu idx == 7:\n    hust = H*1000 + U*100 + S*10 + T\n    soict = S*10000 + O*1000 + I*100 + C*10 + T\n    cnt[hust + soict]++\n    return\n  start = (idx là H hoặc S) ? 1 : 0\n  Với val = start .. 9:\n    Nếu !used[val]:\n      used[val] = true; d[idx] = val\n      backtrack(idx + 1)\n      used[val] = false\n\nTrong main: gọi backtrack(0), đọc T và trả lời từng N",

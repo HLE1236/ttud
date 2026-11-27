@@ -1,5 +1,5 @@
 {
-  "pattern": "bnb-routing",
+  "pattern": "grid-csp",
   "recognize": "Bàn cờ nhỏ `N <= 5`, đi theo nước quân mã không lặp ô để tối đa tổng điểm -> **Quay lui / Nhánh cận trên bàn cờ**.",
   "idea": "Mỗi bước thử 8 nước đi hợp lệ chưa thăm `(nr, nc)`, cập nhật `best = max(best, curSum)` tại mọi trạng thái, đồng thời cắt nhánh nếu `curSum + tong_so_duong_con_lai <= best`.",
   "pseudocode": "dfs(r, c, sum, posRem):\n  best = max(best, sum)\n  if sum + posRem <= best: return\n  for 8 hướng (nr, nc):\n    if valid(nr, nc) && !vis[nr][nc]:\n      vis[nr][nc] = true\n      dfs(nr, nc, sum + G[nr][nc], posRem - max(0, G[nr][nc]))\n      vis[nr][nc] = false",

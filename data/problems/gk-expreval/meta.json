@@ -9,7 +9,7 @@
   "theory_chapter": "chap1",
   "difficulty": "Trung bình",
   "elo": 1100,
-  "midterm_slot": null,
+  "midterm_slot": 2,
   "subtags": [
     "stl-sim",
     "math-mod"

@@ -9,7 +9,7 @@
   "theory_chapter": "chap2",
   "difficulty": "Khá",
   "elo": 1300,
-  "midterm_slot": 2,
+  "midterm_slot": 4,
   "subtags": [
     "prefix-sum",
     "binary-search"

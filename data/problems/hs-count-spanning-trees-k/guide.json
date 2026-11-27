@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "grid-csp",
   "recognize": "Cho đồ thị `n, m <= 20`, đếm số cây khung có tổng trọng số `<= K`.\n- `m <= 20` + *đếm cấu hình* → **Quay lui chọn `n - 1` cạnh kết hợp DSU kiểm tra chu trình & cận dưới**.",
   "idea": "Sắp xếp `m` cạnh tăng dần theo trọng số `w`.\nDùng quay lui `Try(idx, taken, cur_w, parent)`:\n- Nếu `taken == n - 1`: `ans++`, `return`.\n- Cắt nhánh: số cạnh còn lại `m - idx < need` hoặc tổng `need` cạnh nhỏ nhất tiếp theo cộng vào `cur_w` vượt `K` → `return`.\n- Nhánh 1: nếu 2 đầu cạnh `idx` khác thành phần liên thông trong `parent` (không tạo chu trình), gộp rồi gọi `Try(idx + 1, taken + 1, cur_w + w, parent_mới)`.\n- Nhánh 2: bỏ qua cạnh `idx`.",
   "pseudocode": "sắp xếp E[] theo w tăng dần\nhàm Try(idx, taken, cur_w, parent):\n    nếu cur_w > K: return\n    nếu taken == n - 1: ans++; return\n    need = (n - 1) - taken\n    nếu m - idx < need: return\n    nếu cur_w + tổng w của need cạnh kế tiếp > K: return\n    nếu find(u) != find(v):\n        tạo bản sao parent, nối u với v\n        Try(idx + 1, taken + 1, cur_w + E[idx].w, parent_mới)\n    Try(idx + 1, taken, cur_w, parent)",

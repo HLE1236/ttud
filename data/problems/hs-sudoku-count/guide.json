@@ -1,5 +1,5 @@
 {
-  "pattern": "comb-constraint",
+  "pattern": "grid-csp",
   "recognize": "Bảng `9x9` cố định, điền số thỏa ràng buộc hàng/cột/khối `3x3` và đếm số nghiệm -> **Quay lui có đánh dấu O(1)**.",
   "idea": "Duy trì `row[9][10]`, `col[9][10]`, `box[3][3][10]`. Với danh sách các ô `0`, hàm `Try(idx)` thử từng giá trị `v = 1..9` hợp lệ, đánh dấu, đệ quy `Try(idx + 1)` rồi hoàn tác.",
   "pseudocode": "Try(idx):\n  if idx == empties.size(): ans++; return\n  (r, c) = empties[idx]\n  for v = 1..9:\n    if !row[r][v] && !col[c][v] && !box[r/3][c/3][v]:\n      mark(r, c, v, true)\n      Try(idx + 1)\n      mark(r, c, v, false)",
