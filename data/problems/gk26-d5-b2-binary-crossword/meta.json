@@ -1,0 +1,35 @@
+{
+  "id": "gk26-d5-b2-binary-crossword",
+  "title": "Ô chữ nhị phân trên bảng NxN (Mã hóa Bit 64-bit)",
+  "track": "midterm",
+  "topic": "hash-prefix",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 5 (Bài 2)",
+    "GK 2021.2 (Bài 3 - Ô chữ nhị phân)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho bảng kích thước `N x N`, mỗi ô chứa một ký tự `'0'` hoặc `'1'`. Cho một tập từ điển `D` gồm `M` xâu nhị phân (mỗi xâu có độ dài từ `1` đến `50`).\n\nMột **từ trên bảng** được định nghĩa là một dãy các ký tự liên tiếp nằm trên **cùng một hàng** (đọc từ trái sang phải), xác định bởi bộ ba `(hàng i, cột đầu l, cột cuối r)` với `1 <= i <= N` và `1 <= l <= r <= N`.\n\nHãy đếm xem có bao nhiêu từ trên bảng xuất hiện trong tập từ điển `D` (hai vị trí `(i, l, r)` khác nhau trên bảng được đếm riêng, kể cả khi tạo thành cùng một xâu; nếu đầu vào `D` có xâu lặp lại thì vẫn coi là một phần tử của tập `D`).",
+  "input_spec": "- Dòng 1: Số nguyên dương `N` (`1 <= N <= 100`).\n- `N` dòng tiếp theo: Mỗi dòng là một xâu nhị phân độ dài `N`.\n- Dòng tiếp theo: Số nguyên dương `M` (`1 <= M <= 10^5`).\n- `M` dòng tiếp theo: Mỗi dòng là một xâu nhị phân độ dài từ `1` đến `50` của tập `D`.",
+  "output_spec": "Một số nguyên duy nhất là số từ trên bảng xuất hiện trong tập `D`.",
+  "samples": [
+    {
+      "input": "3\n101\n010\n110\n3\n10\n101\n111",
+      "output": "4"
+    }
+  ],
+  "theory_chapter": "chap2",
+  "mindset": "Bài 3 rất thú vị từ đề Giữa kỳ 2021.2 (`Ô chữ nhị phân`):\n- Nhận xét then chốt: Mọi từ trong `D` chỉ có **độ dài `<= 50`**! Vì vậy trên bảng ta chỉ cần xét các đoạn con độ dài tối đa `50` → chỉ có tối đa `100 * 100 * 50 = 500,000` đoạn con!\n- **Mẹo mã hóa 64-bit không đụng độ (100% chính xác)**: Với xâu nhị phân độ dài `L <= 50` có giá trị nhị phân `val`, ta ghép thêm bit `1` dẫn đầu ở vị trí `L`: `code = (1ULL << L) | val`!\n  Ví dụ: `\"01\"` (`L=2, val=1`) → `101_2 = 5`, còn `\"001\"` (`L=3, val=1`) → `1001_2 = 9` — hoàn toàn phân biệt được các chữ số `0` ở đầu!\n- Đưa toàn bộ `code` của tập `D` vào `vector<uint64_t>`, `sort` + `unique`, rồi duyệt từng đoạn `(i, l, r)` với `r - l + 1 <= 50`, dùng `binary_search` để đếm!",
+  "hints": [
+    "Nếu lưu `unordered_set<string>` và cắt `substr` 500,000 lần có thể tốn nhiều bộ nhớ và thời gian cấp phát chuỗi; mã hóa `(1ULL << len) | val` chạy trong vài mili-giây!",
+    "Khi tăng `r` thêm 1 cột trên hàng `i`, cập nhật `val = (val << 1) | (row[i][r] - '0')` trong `O(1)`."
+  ],
+  "complexity": {
+    "time": "O((M + N^2 * 50) log M)",
+    "space": "O(M)"
+  },
+  "test_count": 10
+}

@@ -178,8 +178,8 @@ function renderRoadmap() {
       <div class="progress-bar"><div class="progress-fill" style="width:${pctAll}%"></div></div>
     </div>
     <div class="sum-box">
-      <div class="sum-box-label">Số ngày đã hoàn thành</div>
-      <div class="sum-box-val">${checkedDays} / ${roadmap.days.length} ngày</div>
+      <div class="sum-box-label">Mục lộ trình &amp; Đề thi thử</div>
+      <div class="sum-box-val">${checkedDays} / ${roadmap.days.length} mục</div>
       <div class="progress-bar"><div class="progress-fill" style="width:${roadmap.days.length ? Math.round((checkedDays * 100) / roadmap.days.length) : 0}%"></div></div>
     </div>
   `;

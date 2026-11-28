@@ -1,0 +1,7 @@
+{
+  "pattern": "prefix-sum-1d",
+  "recognize": "`M <= 5 * 10^5` truy vấn tổng đoạn tĩnh `[u, v]` trên mảng `N <= 2 * 10^5`.\n- **Mảng cộng dồn 1D** `pref[v] - pref[u - 1]`.",
+  "idea": "Tính `pref[i] = pref[i-1] + d[i]`.\nVới mỗi truy vấn `(u, v)`: `S = pref[v] - pref[u - 1]`. Nếu `S < L` tăng `under++`; nếu `S > H` tăng `over++`.",
+  "pseudocode": "pref[0] = 0\ncho i = 1..N: pref[i] = pref[i-1] + d[i]\nunder = 0, over = 0\nlặp M lần:\n    đọc u, v\n    S = pref[v] - pref[u - 1]\n    nếu S < L: under++\n    ngược lại nếu S > H: over++\nin under, over",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    long long L, H;\n    if (!(cin >> n >> L >> H)) return 0;\n    vector<long long> pref(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        pref[i] = pref[i - 1] + x;\n    }\n    int m;\n    cin >> m;\n    int under = 0, over = 0;\n    while (m--) {\n        int u, v;\n        cin >> u >> v;\n        // TODO: Tính tổng đoạn [u, v] từ pref và phân loại theo L, H\n    }\n    cout << under << ' ' << over << '\\n';\n    return 0;\n}\n"
+}

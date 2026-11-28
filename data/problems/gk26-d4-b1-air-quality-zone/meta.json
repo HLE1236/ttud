@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d4-b1-air-quality-zone",
+  "title": "Phân tích chỉ số không khí hai ngưỡng (PM2.5)",
+  "track": "midterm",
+  "topic": "array-basic",
+  "difficulty": "Cơ bản",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 4 (Bài 1)",
+    "GK 2022.2 (Bài 1 - PM2.5)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một trạm quan trắc ghi nhận chỉ số bụi mịn PM2.5 trong `N` ngày liên tiếp là `p[1], p[2], ..., p[N]`. Cho hai ngưỡng chuẩn `A` và `B` (`A < B`):\n- Ngày thứ `i` ở mức **Tốt** nếu `p[i] < A`.\n- Ngày thứ `i` ở mức **Nguy hiểm** nếu `p[i] > B`.\n- Ngày thứ `i` ở mức **Bình thường** nếu `A <= p[i] <= B`.\n\nHãy thống kê số ngày ở mức **Tốt**, số ngày ở mức **Nguy hiểm**, và tổng số ngày thuộc một trong hai mức này.",
+  "input_spec": "- Dòng 1: Ba số nguyên dương `N, A, B` (`1 <= N <= 5 * 10^5`, `1 <= A < B <= 10^9`).\n- Dòng 2: `N` số nguyên không âm `p[1], ..., p[N]` (`0 <= p[i] <= 10^9`).",
+  "output_spec": "In ra trên một dòng 3 số nguyên cách nhau bởi dấu cách: `<số_ngày_tốt> <số_ngày_nguy_hiểm> <tổng_hai_nhóm>`.",
+  "samples": [
+    {
+      "input": "6 50 150\n30 60 120 180 40 200",
+      "output": "2 2 4"
+    },
+    {
+      "input": "5 10 20\n10 15 20 12 18",
+      "output": "0 0 0"
+    }
+  ],
+  "theory_chapter": "chap1",
+  "mindset": "Bài khởi động sát đề Giữa kỳ 2022.2 (Phân tích chất lượng không khí): duyệt 1 vòng `O(N)` và lưu ý dấu bất đẳng thức nghiêm ngặt (`< A` và `> B`; các giá trị đúng bằng `A` hoặc `B` thuộc mức Bình thường).",
+  "hints": [
+    "Vì `A < B`, hai tập ngày Tốt và Nguy hiểm hoàn toàn rời nhau nên tổng hai nhóm chính là `good + danger`.",
+    "Không cần lưu mảng, đọc từng số `x` và phân loại ngay."
+  ],
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "test_count": 10
+}

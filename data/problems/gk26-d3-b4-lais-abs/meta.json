@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d3-b4-lais-abs",
+  "title": "Dãy con đan dấu có trị tuyệt đối tăng ngặt dài nhất (LAIS)",
+  "track": "midterm",
+  "topic": "dp-midterm",
+  "difficulty": "Nâng cao",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 3 (Bài 4)",
+    "GK 2020.2 (Bài 3 - LAIS)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho dãy gồm `N` số nguyên `a[1], a[2], ..., a[N]`. Một dãy con `a[i_1], a[i_2], ..., a[i_m]` (`1 <= i_1 < i_2 < ... < i_m <= N`) được gọi là **dãy con đan dấu tăng ngặt về trị tuyệt đối** nếu:\n- Không có phần tử nào bằng `0` (`a[i_t] != 0`).\n- Hai phần tử liên tiếp trong dãy con luôn **trái dấu** nhau (`a[i_t]` và `a[i_{t+1}]` một âm, một dương).\n- Trị tuyệt đối tăng ngặt: `|a[i_1]| < |a[i_2]| < ... < |a[i_m]|`.\n\nHãy tìm độ dài lớn nhất của một dãy con như vậy (dãy con gồm 1 phần tử khác `0` cũng được tính là hợp lệ với độ dài `1`; nếu toàn bộ dãy đều bằng `0` thì in `0`).",
+  "input_spec": "- Dòng 1: Số nguyên dương `N` (`1 <= N <= 2 * 10^5`).\n- Dòng 2: `N` số nguyên `a[1], ..., a[N]` (`-10^9 <= a[i] <= 10^9`).",
+  "output_spec": "Một số nguyên duy nhất là độ dài dãy con dài nhất tìm được.",
+  "samples": [
+    {
+      "input": "14\n2 34 4 -3 4 5 42 -6 45 7 9 10 11 12",
+      "output": "5"
+    },
+    {
+      "input": "5\n0 -5 -2 0 -9",
+      "output": "1"
+    }
+  ],
+  "theory_chapter": "chap4b",
+  "mindset": "Bài 3 phân loại điểm 10 trong đề Giữa kỳ 2020.2 (`LAIS`):\n- Với `N <= 1000` (80% điểm): QHĐ `O(N^2)` tương tự LIS nhưng thêm điều kiện trái dấu và `|a[j]| < |a[i]|`.\n- Để đạt 100% điểm với `N <= 2 * 10^5`: **Nén tọa độ (Coordinate Compression)** các giá trị `|a[i]|` (`a[i] != 0`) về khoảng `1..M`, rồi dùng **2 cây Fenwick (BIT)** quản lý `max`:\n  - `bit_pos[r]`: độ dài dãy con dài nhất kết thúc bởi một số **dương** có thứ hạng trị tuyệt đối `r`.\n  - `bit_neg[r]`: độ dài dãy con dài nhất kết thúc bởi một số **âm** có thứ hạng trị tuyệt đối `r`.\n- Khi xét `a[i] > 0` (hạng `r`): nó nối sau một số **âm** có hạng `< r` → `len = bit_neg.query(r - 1) + 1`, rồi cập nhật `bit_pos.update(r, len)`!\n- Ngược lại khi `a[i] < 0` (hạng `r`): `len = bit_pos.query(r - 1) + 1`, rồi cập nhật `bit_neg.update(r, len)`!",
+  "hints": [
+    "Bỏ qua ngay mọi phần tử `a[i] == 0` vì đề cấm phần tử `0` trong dãy con.",
+    "Nhớ truy vấn đến `r - 1` (không phải `r`) để đảm bảo trị tuyệt đối tăng **ngặt** `|a[j]| < |a[i]|`!"
+  ],
+  "complexity": {
+    "time": "O(N log N)",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}

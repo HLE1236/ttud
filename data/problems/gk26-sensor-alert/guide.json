@@ -1,0 +1,7 @@
+{
+  "pattern": "array-scan",
+  "recognize": "`N <= 10^6`, chỉ cần đếm số phần tử thỏa điều kiện `a[i] > T` và tìm đoạn liên tiếp dài nhất thỏa điều kiện đó.\n- Duyệt 1 lượt `O(N)` với biến đếm đoạn liên tiếp `cur_run`.",
+  "idea": "Dùng 3 biến: `total = 0`, `cur_run = 0`, `max_run = 0`.\nVới mỗi phần tử `x` đọc vào:\n- Nếu `x > T`: `total++`, `cur_run++`, `max_run = max(max_run, cur_run)`.\n- Ngược lại: `cur_run = 0`.",
+  "pseudocode": "đọc N, T\ntotal = 0, cur_run = 0, max_run = 0\nlặp N lần:\n    đọc x\n    nếu x > T:\n        total = total + 1\n        cur_run = cur_run + 1\n        max_run = max(max_run, cur_run)\n    ngược lại:\n        cur_run = 0\nin total, max_run",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    long long T;\n    if (!(cin >> n >> T)) return 0;\n\n    int total = 0, cur_run = 0, max_run = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        // TODO: Nếu x > T thì cập nhật total, cur_run, max_run; ngược lại reset cur_run = 0\n    }\n\n    cout << total << ' ' << max_run << '\\n';\n    return 0;\n}\n"
+}

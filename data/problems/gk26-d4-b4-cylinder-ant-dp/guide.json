@@ -1,0 +1,7 @@
+{
+  "pattern": "dp-grid-column",
+  "recognize": "Đi từ cột `1` sang cột `N` trên lưới `M x N <= 1000`, hàng đầu và hàng cuối nối vòng.\n- **QHĐ theo từng cột** `j = 1..N-1` với chỉ số hàng lấy dư theo `M`.",
+  "idea": "Dùng 2 mảng 1D `dp[0..M-1]` (cột `j-1`) và `ndp[0..M-1]` (cột `j`).\n- Khởi tạo `dp[i] = a[i][0]`.\n- Với mỗi cột `j = 1..N-1`:\n  Với mỗi hàng `i = 0..M-1`:\n  `up = (i - 1 + M) % M`, `dn = (i + 1) % M`\n  `ndp[i] = max({dp[up], dp[i], dp[dn]}) + a[i][j]`\n  `dp.swap(ndp)`.",
+  "pseudocode": "cho i = 0..M-1: dp[i] = a[i][0]\ncho j = 1..N-1:\n    cho i = 0..M-1:\n        up = (i - 1 + M) % M\n        dn = (i + 1) % M\n        ndp[i] = max(dp[up], dp[i], dp[dn]) + a[i][j]\n    dp = ndp\nin max(dp[0..M-1])",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int M, N;\n    if (!(cin >> M >> N)) return 0;\n    vector<vector<long long>> a(M, vector<long long>(N));\n    for (int i = 0; i < M; i++) {\n        for (int j = 0; j < N; j++) cin >> a[i][j];\n    }\n\n    vector<long long> dp(M), ndp(M);\n    for (int i = 0; i < M; i++) dp[i] = a[i][0];\n    // TODO: Duyệt từng cột j = 1..N-1 và cập nhật ndp[i] từ 3 hàng (i-1+M)%M, i, (i+1)%M\n\n    cout << *max_element(dp.begin(), dp.end()) << '\\n';\n    return 0;\n}\n"
+}

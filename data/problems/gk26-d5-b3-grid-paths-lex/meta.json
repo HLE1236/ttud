@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d5-b3-grid-paths-lex",
+  "title": "Liệt kê đường đi trên lưới không vượt ngưỡng E (Thứ tự từ điển)",
+  "track": "midterm",
+  "topic": "backtracking",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 5 (Bài 3)",
+    "GK 2022.2 (Bài 3 - Liệt kê đường đi)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho lưới ô vuông kích thước `M x N` (`0`-based từ `(0, 0)` đến `(M - 1, N - 1)`), mỗi ô `(i, j)` có mức tiêu hao năng lượng là số nguyên dương `a[i][j]`. Xuất phát tại `(0, 0)`, mỗi bước chỉ được đi **xuống dưới** (`D`: sang `(i + 1, j)`) hoặc **sang phải** (`R`: sang `(i, j + 1)`) để tới `(M - 1, N - 1)`.\n\nHãy liệt kê tất cả các đường đi có tổng năng lượng các ô đi qua (tính cả ô đầu và ô cuối) **không vượt quá `E`**, sắp xếp theo **thứ tự từ điển tăng dần** của chuỗi hướng đi (`'D'` đứng trước `'R'`).",
+  "input_spec": "- Dòng 1: Ba số nguyên dương `M, N, E` (`2 <= M, N <= 10`, `1 <= E <= 10000`).\n- `M` dòng tiếp theo: Mỗi dòng gồm `N` số nguyên dương `a[i][j]` (`1 <= a[i][j] <= 100`).",
+  "output_spec": "- Dòng 1: Số lượng đường đi hợp lệ `K`.\n- `K` dòng tiếp theo: Mỗi dòng in `<tổng_năng_lượng> <chuỗi_hướng_đi>` theo thứ tự từ điển tăng dần của chuỗi hướng đi.",
+  "samples": [
+    {
+      "input": "3 3 15\n1 3 1\n2 5 3\n4 2 1",
+      "output": "6\n10 DDRR\n11 DRDR\n12 DRRD\n12 RDDR\n13 RDRD\n9 RRDD"
+    },
+    {
+      "input": "2 2 3\n2 2\n2 2",
+      "output": "0"
+    }
+  ],
+  "theory_chapter": "chap3",
+  "mindset": "Bài 3 trong đề Giữa kỳ 2022.2:\n- Vì `'D' < 'R'` trong bảng mã ASCII, trong hàm quay lui `dfs(r, c, cur_sum)` bạn chỉ cần **thử nhánh đi xuống `'D'` trước, rồi mới thử nhánh sang phải `'R'` sau** → các đường đi thu được tự động theo đúng thứ tự từ điển mà không cần `sort`!\n- **Cắt nhánh thông minh**: Tính trước bảng `min_to_end[r][c]` là tổng nhỏ nhất từ `(r, c)` về `(M-1, N-1)`. Nếu `cur_sum_trước_đó + min_to_end[nr][nc] > E` thì cắt nhánh ngay!\n- Lưu kết quả vào `vector<pair<int, string>> res` vì dòng đầu tiên cần in tổng số lượng `res.size()` trước!",
+  "hints": [
+    "Chú ý phải đếm hết để in `res.size()` ở dòng 1, sau đó mới in từng dòng `sum path`.",
+    "Vì mọi `a[i][j] > 0`, riêng cắt nhánh `cur_sum > E` đã loại được rất nhiều nhánh, kết hợp `min_to_end` thì chỉ duyệt đúng các nhánh dẫn tới nghiệm!"
+  ],
+  "complexity": {
+    "time": "O(M * N + K * (M + N)) với cắt nhánh min_to_end",
+    "space": "O(K * (M + N))"
+  },
+  "test_count": 10
+}

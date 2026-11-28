@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d5-b4-insert-signs-dp",
+  "title": "Đếm cách điền dấu + hoặc - cỡ lớn (Offset DP n <= 50)",
+  "track": "midterm",
+  "topic": "dp-midterm",
+  "difficulty": "Nâng cao",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 5 (Bài 4)",
+    "GK 2021.2 (Bài 4 - Điền phép toán N<=50)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho dãy gồm `N` số nguyên `a[1], a[2], ..., a[N]` và một số nguyên mục tiêu `B`. Giữ nguyên số hạng đầu tiên `a[1]`, bạn cần đặt một dấu `'+'` hoặc `'-'` vào giữa mỗi cặp số liên tiếp `a[i-1]` và `a[i]` (`2 <= i <= N`) sao cho giá trị biểu thức thu được đúng bằng `B`.\n\nHãy đếm số cách điền dấu thỏa mãn theo **modulo `10^9 + 7`**.",
+  "input_spec": "- Dòng 1: Hai số nguyên `N` và `B` (`2 <= N <= 50`, `-50000 <= B <= 50000`).\n- Dòng 2: `N` số nguyên `a[1], a[2], ..., a[N]` (`-1000 <= a[i] <= 1000`).",
+  "output_spec": "Một số nguyên duy nhất là số cách điền dấu theo modulo `10^9 + 7`.",
+  "samples": [
+    {
+      "input": "6 12\n3 2 7 5 2 3",
+      "output": "3"
+    },
+    {
+      "input": "3 0\n0 0 0",
+      "output": "4"
+    }
+  ],
+  "theory_chapter": "chap4b",
+  "mindset": "Trong đề Giữa kỳ 2021.2 (Bài 4), giới hạn được nâng từ `N <= 30` lên **`N <= 50`** với `|a[i]| <= 1000`!\n- Với `N = 50`, quay lui `2^49` chắc chắn TLE.\n- Nhưng chú ý tổng tuyệt đối tại mọi bước luôn nằm trong đoạn `[-50000, 50000]` (chỉ có `100,001` giá trị tổng khả dĩ)!\n- Áp dụng **Quy hoạch động dịch trục (Offset DP)**:\n  - Đặt `OFFSET = 50000`, mảng `dp[0..100000]` trong đó `dp[s + OFFSET]` là số cách tạo ra tổng `s`.\n  - Cơ sở: `dp[a[1] + OFFSET] = 1`.\n  - Với mỗi `a[i]` (`i = 2..N`): tạo mảng `ndp` toàn `0`; với mỗi `idx` có `dp[idx] > 0`, cộng `dp[idx]` vào `ndp[idx + a[i]]` và `ndp[idx - a[i]]` (modulo `10^9 + 7`).\n- **Cẩn thận bẫy `a[i] = 0`**: Khi `a[i] = 0`, dấu `+0` và `-0` là **2 cách điền dấu khác nhau** (ví dụ `0 + 0 + 0`, `0 + 0 - 0`, `0 - 0 + 0`, `0 - 0 - 0` cho 4 cách)! Công thức cộng vào cả `idx + a[i]` và `idx - a[i]` xử lý tự động chính xác trường hợp này!",
+  "hints": [
+    "Nếu `|B| > 50000` thì in `0` ngay.",
+    "Tổng số phép tính tối đa chỉ là `50 * 100,001 ~ 5 * 10^6`, chạy dưới 20ms!"
+  ],
+  "complexity": {
+    "time": "O(N * MAX_SUM)",
+    "space": "O(MAX_SUM)"
+  },
+  "test_count": 10
+}

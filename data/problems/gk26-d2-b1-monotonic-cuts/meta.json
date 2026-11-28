@@ -1,0 +1,38 @@
+{
+  "id": "gk26-d2-b1-monotonic-cuts",
+  "title": "Cắt dãy thành ít đoạn tăng có bước nhảy giới hạn (RUN-D)",
+  "track": "midterm",
+  "topic": "array-basic",
+  "difficulty": "Cơ bản",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 2 (Bài 1)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho dãy số nguyên `a[1], a[2], ..., a[N]` và ngưỡng chênh lệch `D`. Bạn cần cắt dãy `a` thành các đoạn con gồm các phần tử liên tiếp sao cho trong mỗi đoạn, hai phần tử đứng kề nhau bất kỳ `a[i-1]` và `a[i]` đều thỏa mãn đồng thời:\n- Tăng ngặt: `a[i-1] < a[i]`.\n- Bước nhảy không vượt quá `D`: `a[i] - a[i-1] <= D`.\n\nHãy tính **số đoạn ít nhất** cần cắt.",
+  "input_spec": "- Dòng 1: Hai số nguyên `N` và `D` (`1 <= N <= 10^6`, `0 <= D <= 10^9`).\n- Dòng 2: `N` số nguyên `a[1], a[2], ..., a[N]` (`0 <= a[i] <= 10^9`).",
+  "output_spec": "Một số nguyên duy nhất là số đoạn ít nhất thỏa mãn.",
+  "samples": [
+    {
+      "input": "6 4\n3 6 1 5 8 2",
+      "output": "3"
+    },
+    {
+      "input": "5 2\n1 4 5 5 7",
+      "output": "3"
+    }
+  ],
+  "theory_chapter": "chap1",
+  "mindset": "Mở rộng từ bài `RUN` (Giữa kỳ 2020.1): tham lam kéo dài đoạn hiện tại sang phải chừng nào điều kiện `a[i] > a[i-1]` và `a[i] - a[i-1] <= D` còn đúng. Ngay khi gặp vị trí `i` vi phạm một trong hai điều kiện, bắt buộc phải cắt và mở một đoạn mới (`ans++`).",
+  "hints": [
+    "Khởi tạo `ans = 1` (vì `N >= 1` luôn có ít nhất 1 đoạn).",
+    "Duyệt `i` từ `2` đến `N`: nếu `a[i] <= a[i-1]` hoặc `a[i] - a[i-1] > D` thì `ans++`."
+  ],
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "test_count": 10
+}

@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d4-b3-manhattan-cycles",
+  "title": "Đếm chu trình tuần tra Manhattan giới hạn nhiên liệu L",
+  "track": "midterm",
+  "topic": "backtracking",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 4 (Bài 3)",
+    "GK 2024.1 Kíp 1 (Bài 3)"
+  ],
+  "time_limit_ms": 1500,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Trên mặt phẳng tọa độ có `N` trạm quan trắc đánh số từ `1` đến `N`, trạm `i` có tọa độ nguyên `(x[i], y[i])`. Khoảng cách di chuyển giữa hai trạm `i` và `j` được tính theo khoảng cách Manhattan: `d(i, j) = |x[i] - x[j]| + |y[i] - y[j]|`.\n\nMột drone xuất phát từ trạm `1`, đi qua tất cả `N - 1` trạm còn lại (mỗi trạm đúng 1 lần) rồi quay trở về trạm `1`. Hai hành trình có thứ tự thăm khác nhau (kể cả đi ngược chiều nhau) được tính là hai chu trình khác nhau.\n\nCho giới hạn quãng đường tối đa `L`. Hãy đếm có bao nhiêu chu trình có tổng độ dài **nhỏ hơn hoặc bằng `L`**.",
+  "input_spec": "- Dòng 1: Hai số nguyên `N` và `L` (`3 <= N <= 11`, `1 <= L <= 10^6`).\n- `N` dòng tiếp theo: Dòng thứ `i` gồm hai số nguyên `x[i], y[i]` (`0 <= x[i], y[i] <= 10^4`).",
+  "output_spec": "Một số nguyên duy nhất là số chu trình hợp lệ có tổng độ dài `<= L`.",
+  "samples": [
+    {
+      "input": "4 12\n0 0\n0 3\n3 3\n3 0",
+      "output": "2"
+    },
+    {
+      "input": "5 222\n41 67\n34 0\n69 24\n78 58\n62 64",
+      "output": "2"
+    }
+  ],
+  "theory_chapter": "chap3",
+  "mindset": "Bài 3 trong đề Giữa kỳ 2024.1 Kíp 1:\n- Tính trước ma trận khoảng cách Manhattan `dist[i][j]` và cạnh nhỏ nhất khác 0 (hoặc `d_min = min_{i != j} dist[i][j]`).\n- Cố định điểm xuất phát là `0` (trạm 1), dùng **Quay lui + Cắt nhánh** sinh thứ tự `N - 1` trạm còn lại:\n  - Tại bước `step` đang ở `u` với tổng quãng đường `cur_len`: còn `rem = N - step` cạnh nữa mới khép kín chu trình về `0` (bao gồm cả cạnh quay về `0`).\n  - Cắt nhánh mạnh: thậm chí bất đẳng thức tam giác cho ta `cur_len + dist[v][0] > L` → cắt ngay không cần đi tiếp vào `v`! Bởi vì đi từ `v` qua các đỉnh khác rồi mới về `0` luôn tốn quãng đường `>= dist[v][0]` (do Manhattan thỏa bất đẳng thức tam giác!).",
+  "hints": [
+    "**Cắt nhánh vàng bằng bất đẳng thức tam giác**: Nếu `cur_len + dist[u][v] + dist[v][0] > L` thì chắc chắn không thể về `0` với tổng `<= L`, bỏ qua nhánh `v` ngay lập tức!",
+    "Chú ý hai điểm khác nhau có thể trùng tọa độ (`dist = 0`), nhưng cắt nhánh tam giác `cur_len + dist[u][v] + dist[v][0] > L` vẫn **luôn đúng 100%** kể cả khi `dist = 0`!"
+  ],
+  "complexity": {
+    "time": "Quay lui O((N-1)!) với cắt nhánh bất đẳng thức tam giác",
+    "space": "O(N^2)"
+  },
+  "test_count": 10
+}

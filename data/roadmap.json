@@ -280,6 +280,102 @@
         "hs-warehouse",
         "hs-drone-pickup"
       ]
+    },
+    {
+      "day": 12,
+      "date": "Đề số 1 · 90 phút",
+      "track": "midterm",
+      "phase": "mock",
+      "title": "Đề thi Giữa kỳ 2026.1 — Đề số 1 (Chuẩn cấu trúc 2025.1)",
+      "goal": "**Bài 1** Cảnh báo cảm biến vượt ngưỡng (`O(N)`) → **Bài 2** Cửa sổ trượt tổng chẵn trong `[L, R]` (`long long`) → **Bài 3** Nhánh cận triển khai dịch vụ trên cụm máy chủ có xung đột → **Bài 4** QHĐ thu hoạch năng lượng có hồi chiêu `D` & giới hạn `K` lượt.",
+      "theory_chapters": ["chap1", "chap2", "chap3", "chap4b"],
+      "problems": [
+        "gk26-sensor-alert",
+        "gk26-subarray-sum-range",
+        "gk26-server-deploy",
+        "gk26-energy-plan"
+      ],
+      "extra_hustack": []
+    },
+    {
+      "day": 13,
+      "date": "Đề số 2 · 90 phút",
+      "track": "midterm",
+      "phase": "mock",
+      "title": "Đề thi Giữa kỳ 2026.1 — Đề số 2 (Mô phỏng STL, Mật mã chữ số & Chặt nhị phân)",
+      "goal": "Lấy cảm hứng từ GK 2020.1 (`RUN`, `DINO`, `DIGITS`, `SEQMX`): **Bài 1** Cắt đoạn tăng giới hạn bước nhảy → **Bài 2** Mô phỏng Stack & Queue nhà ga → **Bài 3** Quay lui giải mật mã `BKIT + HUSTI = N` → **Bài 4** Chặt nhị phân trung bình cộng lớn nhất (`SEQMX`).",
+      "theory_chapters": ["chap1", "chap3", "chap4a"],
+      "problems": [
+        "gk26-d2-b1-monotonic-cuts",
+        "gk26-d2-b2-rail-yard",
+        "gk26-d2-b3-crypt-hust",
+        "gk26-d2-b4-max-avg-subarray"
+      ],
+      "extra_hustack": []
+    },
+    {
+      "day": 14,
+      "date": "Đề số 3 · 90 phút",
+      "track": "midterm",
+      "phase": "mock",
+      "title": "Đề thi Giữa kỳ 2026.1 — Đề số 3 (Biểu thức Stack, CBUS khoảng cách D & LAIS)",
+      "goal": "Lấy cảm hứng từ GK 2017, 2020.2 & 2023.2: **Bài 1** Đoạn con liên tiếp chẵn lẻ xen kẽ → **Bài 2** Tính biểu thức `+`, `-`, `*` modulo `10^9+7` → **Bài 3** Xe buýt CBUS có quãng đường khách ngồi `>= D` → **Bài 4** Dãy con đan dấu trị tuyệt đối tăng ngặt (`LAIS` — Fenwick Tree).",
+      "theory_chapters": ["chap1", "chap3", "chap4b"],
+      "problems": [
+        "gk26-d3-b1-alt-parity-subarray",
+        "gk26-d3-b2-expr-eval-mod",
+        "gk26-d3-b3-cbus-min-dist",
+        "gk26-d3-b4-lais-abs"
+      ],
+      "extra_hustack": []
+    },
+    {
+      "day": 15,
+      "date": "Đề số 4 · 90 phút",
+      "track": "midterm",
+      "phase": "mock",
+      "title": "Đề thi Giữa kỳ 2026.1 — Đề số 4 (Hai con trỏ, Chu trình Manhattan & DP Ống trụ)",
+      "goal": "Lấy cảm hứng từ GK 2024.1 & 2022.2: **Bài 1** Phân tích chỉ số PM2.5 hai ngưỡng → **Bài 2** Hai con trỏ đếm đoạn doanh thu `>= D` → **Bài 3** Đếm chu trình tuần tra Manhattan `<= L` → **Bài 4** QHĐ kiến thu thức ăn trên ống hình trụ cuộn vòng.",
+      "theory_chapters": ["chap1", "chap2", "chap3", "chap4b"],
+      "problems": [
+        "gk26-d4-b1-air-quality-zone",
+        "gk26-d4-b2-count-subarray-ge-d",
+        "gk26-d4-b3-manhattan-cycles",
+        "gk26-d4-b4-cylinder-ant-dp"
+      ],
+      "extra_hustack": []
+    },
+    {
+      "day": 16,
+      "date": "Đề số 5 · 90 phút",
+      "track": "midterm",
+      "phase": "mock",
+      "title": "Đề thi Giữa kỳ 2026.1 — Đề số 5 (Ô chữ nhị phân, Liệt kê đường đi & Offset DP)",
+      "goal": "Lấy cảm hứng từ GK 2021.2 & 2022.2: **Bài 1** Prefix Sum truy vấn lưu lượng mạng → **Bài 2** Ô chữ nhị phân mã hóa bit 64-bit → **Bài 3** Quay lui liệt kê đường đi thứ tự từ điển `<= E` → **Bài 4** QHĐ dịch trục đếm cách điền dấu `+`/`-` với `N <= 50`.",
+      "theory_chapters": ["chap2", "chap3", "chap4b"],
+      "problems": [
+        "gk26-d5-b1-network-overload-queries",
+        "gk26-d5-b2-binary-crossword",
+        "gk26-d5-b3-grid-paths-lex",
+        "gk26-d5-b4-insert-signs-dp"
+      ],
+      "extra_hustack": []
+    },
+    {
+      "day": 17,
+      "date": "Đề số 6 · 90 phút",
+      "track": "midterm",
+      "phase": "mock",
+      "title": "Đề thi Giữa kỳ 2026.1 — Đề số 6 (Lập lịch Bin Packing, CVRP xung đột & DP Lưới 3D)",
+      "goal": "Lấy cảm hứng từ GK 2017, 2020.2, 2023.1 & 2024.1: **Bài 1** Mảng tần suất trùng màu áo chủ–khách → **Bài 2** Nhánh cận xếp môn học ít ngày nhất (`Schedule`) → **Bài 3** Giao vận nhiều xe tải có cặp khách xung đột (`CVRP`) → **Bài 4** QHĐ 3 chiều đếm đường đi tránh vật cản & giới hạn `K` ô ngập.",
+      "theory_chapters": ["chap1", "chap3", "chap4b"],
+      "problems": [
+        "gk26-d6-b1-team-uniforms",
+        "gk26-d6-b2-course-day-packing",
+        "gk26-d6-b3-cvrp-conflict",
+        "gk26-d6-b4-grid-obstacle-paths"
+      ],
+      "extra_hustack": []
     }
   ]
 }

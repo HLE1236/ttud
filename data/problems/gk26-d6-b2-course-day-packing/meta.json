@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d6-b2-course-day-packing",
+  "title": "Xếp môn học vào ít ngày nhất (Schedule Bin Packing)",
+  "track": "midterm",
+  "topic": "backtracking",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 6 (Bài 2)",
+    "GK 2020.2 (Bài 2 - Schedule)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Có `N` môn học cần được tổ chức trong một đợt tập huấn. Mỗi ngày có tối đa `C` tiết học. Môn học thứ `i` kéo dài liên tục `d[i]` tiết (`1 <= d[i] <= C`), phải diễn ra trọn vẹn trong cùng một ngày và hai môn học xếp cùng ngày không được trùng tiết.\n\nHãy tìm **số lượng ngày ít nhất** cần dùng để xếp hết cả `N` môn học.",
+  "input_spec": "- Dòng 1: Hai số nguyên dương `N` và `C` (`1 <= N <= 16`, `1 <= C <= 20`).\n- Dòng 2: `N` số nguyên dương `d[1], d[2], ..., d[N]` (`1 <= d[i] <= C`).",
+  "output_spec": "Một số nguyên duy nhất là số ngày ít nhất cần dùng.",
+  "samples": [
+    {
+      "input": "5 6\n4 3 2 3 2",
+      "output": "3"
+    },
+    {
+      "input": "6 10\n5 5 5 5 5 5",
+      "output": "3"
+    }
+  ],
+  "theory_chapter": "chap3",
+  "mindset": "Bài 2 kinh điển trong đề Giữa kỳ 2020.2 (`Schedule` — Bin Packing):\n- **Bẫy Tham lam**: Nhiều bạn dùng tham lam First-Fit Decreasing (FFD) nhưng với bộ như `C = 10`, `[6, 6, 5, 5, 4, 4]` nếu ghép nhầm hoặc các bộ kiểu `[4, 4, 3, 3, 3, 3]` với `C = 10` (`4+3+3=10` x 2 ngày, trong khi ghép `4+4` trước mất 3 ngày!) thì tham lam sẽ **WA**!\n- **Cách chuẩn 100% điểm (Nhánh & Cận)**:\n  1. Sắp xếp `d[i]` giảm dần.\n  2. Cận dưới `lb = (sum(d) + C - 1) / C`. Nếu `best == lb` dừng ngay!\n  3. Khi xét môn `idx` với `days_used` ngày đang mở: thử nhét vào từng ngày `j = 0..days_used-1` còn đủ chỗ (`rem[j] >= d[idx]`), chú ý **bỏ qua các ngày có cùng dung lượng trống `rem[j]`** để tránh lặp trạng thái đối xứng! Sau đó thử mở thêm ngày mới `days_used + 1` nếu `days_used + 1 < best`.",
+  "hints": [
+    "Mẹo chống lặp trạng thái cực mạnh: trong vòng `for j = 0..days_used-1`, nếu `j > 0` và `rem[j]` đã xuất hiện ở một ngày `j' < j` trong cùng bước thử thì `continue`!",
+    "Thêm cận dưới ở giữa chừng: `days_used` hiện tại không đủ chứa phần tổng tiết còn lại thì số ngày tối thiểu cần dùng là `max(days_used, (total_sum + C - 1) / C)`."
+  ],
+  "complexity": {
+    "time": "Nhánh cận (N <= 16) chạy dưới 5ms nhờ cắt đối xứng",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}

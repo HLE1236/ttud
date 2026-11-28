@@ -1,0 +1,7 @@
+{
+  "pattern": "sliding-window",
+  "recognize": "Đếm số đoạn liên tiếp độ dài **cố định `k`** có tổng nằm trong `[L, R]` và thỏa tính chất chẵn/lẻ, với `N <= 10^6`.\n- Cửa sổ trượt độ dài cố định `k` chạy `O(N)` + lưu tổng bằng `long long`.",
+  "idea": "1. Lưu mảng `a[0..N-1]`.\n2. Tính tổng `k` phần tử đầu tiên `long long sum = 0`.\n3. Kiểm tra cửa sổ đầu tiên; sau đó với `i` từ `k` đến `N - 1`, cập nhật `sum += a[i] - a[i - k]` và kiểm tra `L <= sum && sum <= R && sum % 2 == 0`.",
+  "pseudocode": "đọc N, k, L, R và mảng a[0..N-1]\nsum = tổng a[0..k-1]\nans = 0\nnếu L <= sum <= R và sum % 2 == 0: ans++\ncho i từ k đến N - 1:\n    sum = sum + a[i] - a[i - k]\n    nếu L <= sum <= R và sum % 2 == 0: ans++\nin ans",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, k;\n    long long L, R;\n    if (!(cin >> n >> k >> L >> R)) return 0;\n    vector<long long> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    long long sum = 0;\n    long long ans = 0;\n    // TODO: Tính tổng k phần tử đầu tiên, kiểm tra, rồi trượt cửa sổ từ i = k đến n - 1\n\n    cout << ans << '\\n';\n    return 0;\n}\n"
+}

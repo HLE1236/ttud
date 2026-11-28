@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d6-b3-cvrp-conflict",
+  "title": "Giao vận đội xe tải có cặp khách hàng xung đột (CVRP Conflict)",
+  "track": "midterm",
+  "topic": "backtracking",
+  "difficulty": "Nâng cao",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 6 (Bài 3)",
+    "GK 2023.1 (Bài 4 - Giao vận)"
+  ],
+  "time_limit_ms": 1500,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một đội gồm `K` xe tải giống hệt nhau (mỗi xe có tải trọng tối đa `Q`) xuất phát từ kho trung tâm `0` để giao hàng cho `N` khách hàng `1, 2, ..., N`. Khách hàng `i` yêu cầu `d[i]` kiện hàng. Ma trận khoảng cách di chuyển từ điểm `i` tới điểm `j` là `c[i][j]` (`0 <= i, j <= N`).\n\nMỗi khách hàng phải được giao đúng 1 lần bởi đúng 1 xe tải; tổng số kiện hàng trên mỗi xe không vượt quá `Q`; xe tải nào có đi giao hàng sẽ bắt đầu từ `0`, đi qua danh sách khách hàng được phân công rồi quay về `0` (có thể có xe tải không phục vụ khách hàng nào và đứng yên tại kho với chi phí `0`).\n\nNgoài ra có danh sách `M` cặp khách hàng `(u, v)` **không được phép** phục vụ trên cùng một xe tải. Hãy tìm tổng quãng đường di chuyển nhỏ nhất của cả đội xe, hoặc in `-1` nếu không tồn tại phương án.",
+  "input_spec": "- Dòng 1: Ba số nguyên dương `N, K, Q` (`1 <= N <= 10`, `1 <= K <= 4`, `1 <= Q <= 50`).\n- Dòng 2: `N` số nguyên dương `d[1], ..., d[N]` (`1 <= d[i] <= Q`).\n- `N + 1` dòng tiếp theo: Dòng thứ `i + 1` (`0 <= i <= N`) gồm `N + 1` số nguyên không âm `c[i][0..N]`.\n- Dòng tiếp theo: Số nguyên không âm `M` (`0 <= M <= N*(N-1)/2`).\n- `M` dòng tiếp theo: Mỗi dòng gồm hai số nguyên `u, v` (`1 <= u, v <= N`, `u != v`) là cặp khách hàng xung đột.",
+  "output_spec": "Một số nguyên duy nhất là tổng quãng đường nhỏ nhất của cả đội xe, hoặc `-1` nếu không có phương án.",
+  "samples": [
+    {
+      "input": "3 2 7\n3 2 3\n0 2 3 1\n4 0 1 3\n2 3 0 4\n3 2 4 0\n1\n1 2",
+      "output": "12"
+    },
+    {
+      "input": "3 2 10\n2 2 2\n0 1 1 1\n1 0 1 1\n1 1 0 1\n1 1 1 0\n3\n1 2\n2 3\n1 3",
+      "output": "-1"
+    }
+  ],
+  "theory_chapter": "chap3",
+  "mindset": "Bài 4 trong đề Giữa kỳ 2023.1 (`GIAO VẬN`):\nKhung chuẩn **CVRP 2 tầng (`Try_Y` + `Try_X`)** hoặc kết hợp **Phân hoạch tập khách hàng vào `K` xe + TSP nhỏ cho từng xe**:\n- Với `N <= 10, K <= 4`, cách cài đặt **Bitmask TSP + Phân hoạch tập con** (hoặc Nhánh cận CVRP chuẩn) cực kỳ sạch và nhanh như chớp:\n  1. Với mỗi tập con khách hàng `mask` (`1 .. (1<<N)-1`): kiểm tra nhanh xem tổng `d` có `<= Q` và không chứa cặp xung đột nào không. Nếu hợp lệ, tính `tsp[mask]` = hành trình ngắn nhất `0 -> các đỉnh trong mask -> 0` bằng DP Bitmask (với `N <= 10`, `2^10 * 10^2 = 102,400` phép tính mất chưa tới 1ms!).\n  2. Sau đó tìm cách chia tập đầy đủ `(1<<N) - 1` thành tối đa `K` tập con hợp lệ rời nhau có tổng `tsp[mask]` nhỏ nhất (DP qua `K` xe trong `3^N = 59,049` phép tính!).\n- Cả hai cách (Nhánh cận `Try_Y/Try_X` hoặc Bitmask `3^N`) đều đạt điểm tuyệt đối trong < 5ms!",
+  "hints": [
+    "Ở Ví dụ 1: Xe 1 đi `0 -> 2 -> 0` (chi phí `3 + 2 = 5`), Xe 2 đi `0 -> 3 -> 1 -> 0` (chi phí `1 + 2 + 4 = 7`, tải `3 + 3 = 6 <= 7`, không vi phạm xung đột `(1, 2)`), tổng = `5 + 7 = 12`.",
+    "Nếu bạn quen viết Nhánh cận `Try_Y` / `Try_X` trong slide thầy: chỉ cần thêm mảng `truck_mask[k]` và kiểm tra `(truck_mask[k] & conf[v]) == 0` trước khi gán khách `v` cho xe `k`!"
+  ],
+  "complexity": {
+    "time": "O(N^2 * 2^N + K * 3^N) ~ 3 * 10^5 phép toán",
+    "space": "O(2^N)"
+  },
+  "test_count": 10
+}

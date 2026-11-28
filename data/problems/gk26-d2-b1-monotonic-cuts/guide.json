@@ -1,0 +1,7 @@
+{
+  "pattern": "greedy-cut-scan",
+  "recognize": "Cắt dãy thành ít đoạn liên tiếp nhất sao cho mọi cặp kề nhau trong cùng đoạn thỏa điều kiện cục bộ, `N <= 10^6`.\n- Duyệt tuyến tính 1 lượt, cứ vi phạm điều kiện thì cắt đoạn mới.",
+  "idea": "Bắt đầu với `ans = 1` và giữ giá trị phần tử trước đó `prev`.\nVới mỗi `cur` đọc vào từ vị trí thứ 2 trở đi: nếu `cur <= prev` hoặc `cur - prev > D`, tăng `ans++`. Sau đó gán `prev = cur`.",
+  "pseudocode": "đọc N, D\nđọc prev\nans = 1\nlặp N - 1 lần:\n    đọc cur\n    nếu cur <= prev hoặc cur - prev > D:\n        ans = ans + 1\n    prev = cur\nin ans",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    long long D;\n    if (!(cin >> n >> D)) return 0;\n    long long prev;\n    cin >> prev;\n    int ans = 1;\n    for (int i = 1; i < n; i++) {\n        long long cur;\n        cin >> cur;\n        // TODO: Kiểm tra nếu cur không nối tiếp được vào đoạn của prev thì tăng ans\n        prev = cur;\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n"
+}

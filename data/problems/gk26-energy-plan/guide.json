@@ -1,0 +1,7 @@
+{
+  "pattern": "dp-1d-cooldown-k",
+  "recognize": "Chọn tập con các vị trí trên dãy `N <= 2000` để tối đa hóa tổng, có ràng buộc khoảng cách `j - i >= D` và tối đa `K <= 500` phần tử.\n- `N * K <= 10^6` → **Quy hoạch động `O(N * K)`** với 2 mảng lăn `O(N)`.",
+  "idea": "Đặt `dp[j][i]` = tổng lớn nhất trong `i` ngày đầu với tối đa `j` lần kích hoạt.\n- Cơ sở: `dp[0][*] = 0`, `dp[*][0] = 0`.\n- Truy hồi: `dp[j][i] = max(dp[j][i-1], (i >= D ? dp[j-1][i-D] : 0) + a[i])`.\n- Dùng 2 mảng `prev_dp` (tầng `j-1`) và `cur_dp` (tầng `j`) để tối ưu bộ nhớ.",
+  "pseudocode": "prev_dp[0..N] = 0\ncho j từ 1 đến K:\n    cur_dp[0] = 0\n    cho i từ 1 đến N:\n        before = (i >= D ? prev_dp[i - D] : 0)\n        cur_dp[i] = max(cur_dp[i - 1], before + a[i])\n    prev_dp = cur_dp\nin prev_dp[N]",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n, K, D;\n    if (!(cin >> n >> K >> D)) return 0;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    vector<long long> prev_dp(n + 1, 0), cur_dp(n + 1, 0);\n    // TODO: Lặp j = 1..K và i = 1..n để tính cur_dp[i], sau đó gán prev_dp.swap(cur_dp)\n\n    cout << prev_dp[n] << '\\n';\n    return 0;\n}\n"
+}

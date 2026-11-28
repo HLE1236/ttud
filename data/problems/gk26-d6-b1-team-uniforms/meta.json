@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d6-b1-team-uniforms",
+  "title": "Đếm trận đấu trùng màu áo chủ – khách (Mảng tần suất)",
+  "track": "midterm",
+  "topic": "hash-prefix",
+  "difficulty": "Cơ bản",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 6 (Bài 1)",
+    "GK 2017 (Bài A - games N<=2e5)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Giải vô địch quốc gia có `N` đội bóng tham dự, đánh số từ `1` đến `N`. Đội thứ `i` có màu áo sân nhà là `h[i]` và màu áo sân khách là `g[i]` (`h[i] != g[i]`).\n\nGiải gồm `N * (N - 1)` trận đấu lượt đi – lượt về: mỗi đội `i` mời từng đội `j != i` đến thi đấu trên sân của đội `i` đúng một trận. Thông thường đội chủ nhà `i` mặc áo sân nhà `h[i]` và đội khách `j` mặc áo sân khách `g[j]`. Tuy nhiên, nếu `h[i] == g[j]`, đội chủ nhà `i` bắt buộc phải chuyển sang mặc áo sân khách.\n\nHãy đếm tổng số trận đấu trong cả mùa giải mà đội chủ nhà phải mặc áo sân khách.",
+  "input_spec": "- Dòng 1: Số nguyên `N` (`2 <= N <= 2 * 10^5`).\n- `N` dòng tiếp theo: Dòng thứ `i` gồm hai số nguyên `h[i]` và `g[i]` (`1 <= h[i], g[i] <= 10^6`, `h[i] != g[i]`).",
+  "output_spec": "Một số nguyên duy nhất là số trận đấu đội chủ nhà phải mặc áo sân khách.",
+  "samples": [
+    {
+      "input": "3\n1 2\n2 4\n3 4",
+      "output": "1"
+    },
+    {
+      "input": "4\n100 42\n42 100\n5 42\n100 5",
+      "output": "5"
+    }
+  ],
+  "theory_chapter": "chap1",
+  "mindset": "Nâng cấp từ `N <= 30` lên `N <= 2 * 10^5` của bài `games` (Giữa kỳ 2017):\n- Thay vì 2 vòng lặp `O(N^2)`, ta đếm mảng tần suất `cnt_guest[color]` là số đội có áo sân khách màu `color`.\n- Với mỗi đội chủ nhà `i`, số đội khách `j != i` có `g[j] == h[i]` chính là `cnt_guest[h[i]]` (vì đề cho `h[i] != g[i]` nên chính đội `i` không bao giờ tự trùng với mình!).\n- **Bẫy tràn số**: Khi `N = 2 * 10^5`, đáp án có thể đạt `10^10` → biến tổng phải là `long long`!",
+  "hints": [
+    "Khai báo `vector<int> cnt_guest(1000001, 0);`.",
+    "Cộng dồn `long long ans = 0; for (int i = 0; i < N; ++i) ans += cnt_guest[h[i]];`."
+  ],
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(MAX_COLOR)"
+  },
+  "test_count": 10
+}

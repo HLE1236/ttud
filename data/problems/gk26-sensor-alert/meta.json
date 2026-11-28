@@ -1,0 +1,38 @@
+{
+  "id": "gk26-sensor-alert",
+  "title": "Cảnh báo cảm biến vượt ngưỡng liên tiếp (Sensor Alert)",
+  "track": "midterm",
+  "topic": "array-basic",
+  "difficulty": "Cơ bản",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 1 (Bài 1)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một trạm quan trắc môi trường ghi lại chỉ số nhiệt độ `a[1], a[2], ..., a[N]` trong `N` giờ liên tiếp. Hệ thống phát ra cảnh báo tại mỗi giờ `i` mà nhiệt độ **lớn hơn nghiêm ngặt** ngưỡng `T` (`a[i] > T`).\n\nMột dãy các giờ liên tiếp đều vượt ngưỡng `T` được gọi là một **đợt nóng**. Hãy tính:\n- Tổng số giờ có nhiệt độ vượt ngưỡng `T`.\n- Độ dài của đợt nóng dài nhất (số giờ liên tiếp lớn nhất đều có `a[i] > T`; nếu không có giờ nào vượt ngưỡng thì độ dài bằng `0`).",
+  "input_spec": "- Dòng 1: Hai số nguyên `N` và `T` (`1 <= N <= 10^6`, `-10^9 <= T <= 10^9`).\n- Dòng 2: `N` số nguyên `a[1], a[2], ..., a[N]` (`-10^9 <= a[i] <= 10^9`).",
+  "output_spec": "In ra trên một dòng hai số nguyên cách nhau bởi một dấu cách: tổng số giờ vượt ngưỡng `T` và độ dài đợt nóng dài nhất.",
+  "samples": [
+    {
+      "input": "10 30\n28 31 35 30 32 33 34 29 36 31",
+      "output": "7 3"
+    },
+    {
+      "input": "4 10\n5 10 8 10",
+      "output": "0 0"
+    }
+  ],
+  "theory_chapter": "chap1",
+  "mindset": "Bài khởi động kiểm tra đọc dữ liệu lớn (`N <= 10^6` cần Fast I/O) và duyệt tuyến tính 1 lượt:\n- Duy trì `total` (tổng số giờ `a[i] > T`), `cur_run` (độ dài đợt nóng đang kéo dài kết thúc tại `i`) và `max_run`.\n- Nếu `a[i] > T`: tăng `total++`, `cur_run++`, cập nhật `max_run = max(max_run, cur_run)`.\n- Ngược lại (`a[i] <= T`): đặt lại `cur_run = 0`.\n- **Lưu ý bẫy**: Điều kiện là **lớn hơn nghiêm ngặt** (`>`), không phải `>=`!",
+  "hints": [
+    "Không cần lưu cả mảng `a[]` vào bộ nhớ: vừa đọc từng số `x`, vừa cập nhật `total`, `cur_run`, `max_run`.",
+    "Nhớ dùng `ios::sync_with_stdio(false); cin.tie(nullptr);` để đọc `10^6` phần tử trong dưới 0.1 giây."
+  ],
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "test_count": 10
+}

@@ -1,0 +1,38 @@
+{
+  "id": "gk26-d2-b2-rail-yard",
+  "title": "Điều phối toa tàu Ga cụt – Hành lang (Stack & Queue)",
+  "track": "midterm",
+  "topic": "array-basic",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 2 (Bài 2)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một nhà ga có một **đường ray cụt** (chỉ có một cửa ra vào duy nhất: toa vào trước phải ra sau — LIFO) và một **đường ray hành lang** (vào một đầu, ra đầu kia — FIFO). Ban đầu có `N` toa tàu đánh số là hoán vị `p[1], p[2], ..., p[N]` nằm trong đường ray cụt, liệt kê theo thứ tự **từ cửa ga đi sâu vào trong** (tức `p[1]` nằm ngay sát cửa ga, `p[N]` nằm trong cùng).\n\nNhân viên điều độ thực hiện lần lượt chuỗi thao tác `S` gồm 3 loại ký tự:\n- `'C'`: Nếu đường ray cụt còn toa, đưa 1 toa sát cửa ga sang cuối hành lang.\n- `'H'`: Nếu hành lang còn toa, đưa 1 toa ở đầu ra của hành lang vào sát cửa ga cụt.\n- `'S'`: Nếu đường ray cụt có **ít nhất 2 toa**, bàn xoay ở cửa ga đổi chỗ **2 toa gần cửa ga nhất** cho nhau.\n\nHãy xác định thứ tự các toa đang nằm trong đường ray cụt (từ cửa ga vào trong) sau khi thực hiện hết chuỗi lệnh `S`. Nếu đường ray cụt không còn toa nào, in `-1`.",
+  "input_spec": "- Dòng 1: Số nguyên dương `N` (`1 <= N <= 10^5`).\n- Dòng 2: `N` số nguyên dương `p[1], p[2], ..., p[N]` (`1 <= p[i] <= N`).\n- Dòng 3: Xâu ký tự `S` (`1 <= |S| <= 10^6`) chỉ gồm `'C'`, `'H'`, `'S'`.",
+  "output_spec": "In trên một dòng các số hiệu toa trong đường ray cụt theo thứ tự từ cửa ga vào trong (cách nhau bởi dấu cách), hoặc `-1` nếu rỗng.",
+  "samples": [
+    {
+      "input": "4\n3 1 4 2\nCCHSCHH",
+      "output": "4 1 3 2"
+    },
+    {
+      "input": "4\n3 1 4 2\nCCHCCHHH",
+      "output": "4 3 1 2"
+    }
+  ],
+  "theory_chapter": "chap1",
+  "mindset": "Phát triển từ bài `DINO` (Giữa kỳ 2020.1):\n- **Cẩn thận thứ tự nạp Stack ban đầu**: Vì `p[1]` ở ngay cửa ga (đỉnh Stack) còn `p[N]` ở đáy ga, bạn phải đẩy `p[N], p[N-1], ..., p[1]` vào `stack` (hoặc `vector` dùng `back()` làm đỉnh) để `p[1]` nằm ở đỉnh!\n- Hành lang là `queue<int>`.\n- Thao tác `'S'` chỉ việc lấy 2 phần tử ở đỉnh `stack` ra rồi đẩy ngược thứ tự lại (hoặc `swap(st[st.size()-1], st[st.size()-2])` nếu dùng `vector<int> st`).",
+  "hints": [
+    "Dùng `vector<int> st` đóng vai trò Stack rất tiện: nạp từ `i = N - 1` về `0` để `st.back() == p[0]`.",
+    "Khi in kết quả từ cửa vào trong, duyệt `st` từ `back()` ngược về đầu (hoặc `pop` dần đến khi rỗng)."
+  ],
+  "complexity": {
+    "time": "O(N + |S|)",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}

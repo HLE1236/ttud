@@ -1,0 +1,38 @@
+{
+  "id": "gk26-subarray-sum-range",
+  "title": "Đếm dãy con liên tiếp k phần tử ổn định (Sliding Window)",
+  "track": "midterm",
+  "topic": "hash-prefix",
+  "difficulty": "Cơ bản",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 1 (Bài 2)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho dãy gồm `N` số nguyên dương `a[1], a[2], ..., a[N]` biểu diễn lượng điện năng tiêu thụ mỗi giờ của một tòa nhà.\n\nMột khoảng `k` giờ liên tiếp `a[i], a[i+1], ..., a[i+k-1]` (`1 <= i <= N - k + 1`) được gọi là **ổn định** nếu tổng điện năng tiêu thụ `S` của `k` giờ đó thỏa mãn đồng thời hai điều kiện:\n- `L <= S <= R`.\n- `S` là một **số chẵn** (`S % 2 == 0`).\n\nHãy đếm có bao nhiêu khoảng `k` giờ liên tiếp ổn định.",
+  "input_spec": "- Dòng 1: Bốn số nguyên `N, k, L, R` (`1 <= k <= N <= 10^6`, `1 <= L <= R <= 10^15`).\n- Dòng 2: `N` số nguyên dương `a[1], ..., a[N]` (`1 <= a[i] <= 10^9`).",
+  "output_spec": "Một số nguyên duy nhất là số khoảng `k` giờ liên tiếp ổn định.",
+  "samples": [
+    {
+      "input": "7 3 10 16\n4 3 5 2 6 4 1",
+      "output": "3"
+    },
+    {
+      "input": "5 2 5 9\n1 2 3 4 5",
+      "output": "0"
+    }
+  ],
+  "theory_chapter": "chap2",
+  "mindset": "Đây là bài toán **Cửa sổ trượt (Sliding Window)** độ dài cố định `k` kinh điển trong đề Giữa kỳ:\n- Vì `a[i] <= 10^9` và `k <= 10^6`, tổng cửa sổ `S` có thể lên tới `10^15` → **BẮT BUỘC dùng `long long`** cho `S`, `L`, `R`.\n- Tính tổng cửa sổ đầu tiên `S = a[0] + ... + a[k-1]`.\n- Với mỗi vị trí `i` từ `k` đến `N - 1`, trượt cửa sổ sang phải 1 bước trong `O(1)`: `S += a[i] - a[i - k]`.\n- Tại mỗi cửa sổ, kiểm tra `S >= L && S <= R && (S % 2 == 0)` rồi tăng biến đếm `ans`.",
+  "hints": [
+    "Ở Ví dụ 1 (`k = 3`, `[10, 16]`): các tổng cửa sổ lần lượt là `12` (chẵn, hợp lệ), `10` (chẵn, hợp lệ), `13` (lẻ), `12` (chẵn, hợp lệ), `11` (lẻ) → đáp án là `3`.",
+    "Tránh tính lại tổng từ đầu bằng vòng lặp lồng nhau `O(N * k)` vì với `N = 10^6, k = 5*10^5` sẽ bị TLE."
+  ],
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}

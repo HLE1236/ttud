@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d4-b2-count-subarray-ge-d",
+  "title": "Đếm đoạn con liên tiếp có tổng doanh thu đạt ít nhất D (Hai con trỏ)",
+  "track": "midterm",
+  "topic": "greedy-2ptr",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 4 (Bài 2)",
+    "GK 2024.1 Kíp 2 (Bài 2 - Mở rộng N=5e5)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Doanh thu của một chuỗi cửa hàng trong ngày thứ `i` (`1 <= i <= N`) là số nguyên dương `a[i]`. Cho ngưỡng doanh thu mục tiêu `D`. Hãy đếm số đoạn ngày liên tiếp `[l, r]` (`1 <= l <= r <= N`) có tổng doanh thu `a[l] + a[l+1] + ... + a[r] >= D`.",
+  "input_spec": "- Dòng 1: Hai số nguyên dương `N` và `D` (`1 <= N <= 5 * 10^5`, `1 <= D <= 10^15`).\n- Dòng 2: `N` số nguyên dương `a[1], a[2], ..., a[N]` (`1 <= a[i] <= 10^9`).",
+  "output_spec": "Một số nguyên duy nhất là số đoạn con liên tiếp có tổng `>= D`.",
+  "samples": [
+    {
+      "input": "5 12\n1 6 4 2 9",
+      "output": "5"
+    },
+    {
+      "input": "4 100\n10 20 30 15",
+      "output": "0"
+    }
+  ],
+  "theory_chapter": "chap2",
+  "mindset": "Nâng cấp giới hạn `N = 5 * 10^5` cho Bài 2 đề Giữa kỳ 2024.1 Kíp 2:\nVì mọi `a[i] > 0`, tổng đoạn `[l, r]` tăng đơn điệu khi mở rộng `r`! Ta áp dụng **Hai con trỏ `O(N)`**:\n- Cố định đầu trái `l` từ `0` đến `N - 1`, đẩy `r` sang phải cho tới khi `sum >= D` (hoặc hết mảng).\n- Ngay khi `sum >= D` tại vị trí `r` (0-based, tức phần tử vừa cộng là `a[r-1]`), thì mọi điểm kết thúc từ `r - 1` đến `N - 1` đều có tổng `>= D` → cộng ngay **`N - r + 1`** vào đáp án!\n- Sau đó trừ `a[l]` khỏi `sum` để chuyển sang `l + 1`.\n- **Cẩn thận tràn số**: Số cặp `(l, r)` tối đa là `N*(N+1)/2 ~ 1.25 * 10^11` → biến `ans` và `sum` đều phải là `long long`!",
+  "hints": [
+    "Ở Ví dụ 1 (`5 12`, `[1, 6, 4, 2, 9]`): 5 đoạn thỏa mãn là `[1,6,4,2]`, `[1,6,4,2,9]`, `[6,4,2]`, `[6,4,2,9]` và `[4,2,9]`.",
+    "Con trỏ `r` chỉ tăng từ `0` đến `N` không bao giờ lùi, nên tổng số phép tính đúng `O(N)`."
+  ],
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}

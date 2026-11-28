@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d6-b4-grid-obstacle-paths",
+  "title": "Đếm đường đi trên lưới tránh vật cản & giới hạn K ô ngập (DP 3D)",
+  "track": "midterm",
+  "topic": "dp-midterm",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 6 (Bài 4)",
+    "GK 2024.1 Kíp 3 (Bài 4 - Mở rộng K ô ngập)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho lưới hình chữ nhật kích thước `M x N` (hàng `1..M`, cột `1..N`). Mỗi ô `(i, j)` nhận một trong ba giá trị:\n- `0`: ô đường khô ráo bình thường.\n- `1`: ô có chướng ngại vật (không thể đi vào).\n- `2`: ô bị ngập nước (đi qua sẽ làm ướt bánh xe 1 lần).\n\nBạn xuất phát tại `(1, 1)` và cần tới `(M, N)` chỉ bằng các bước đi **sang phải** `(i, j + 1)` hoặc **xuống dưới** `(i + 1, j)`. Xe chỉ chịu được **tối đa `K` ô ngập nước** trên toàn bộ hành trình (tính cả ô đầu và ô cuối nếu chúng có giá trị `2`).\n\nHãy đếm số đường đi hợp lệ từ `(1, 1)` đến `(M, N)` theo **modulo `10^9 + 7`**.",
+  "input_spec": "- Dòng 1: Ba số nguyên `M, N, K` (`1 <= M, N <= 500`, `0 <= K <= 10`).\n- `M` dòng tiếp theo: Mỗi dòng gồm `N` số nguyên thuộc `{0, 1, 2}`.",
+  "output_spec": "Một số nguyên duy nhất là số đường đi hợp lệ modulo `10^9 + 7`.",
+  "samples": [
+    {
+      "input": "3 3 0\n0 0 0\n0 1 0\n0 0 0",
+      "output": "2"
+    },
+    {
+      "input": "3 3 1\n0 2 0\n2 1 0\n0 2 0",
+      "output": "1"
+    }
+  ],
+  "theory_chapter": "chap4b",
+  "mindset": "Mở rộng trực tiếp từ Bài 4 đề Giữa kỳ 2024.1 Kíp 3 (khi `K = 0` chính là bài đếm đường đi tránh vật cản kinh điển!):\n- Thêm một chiều trạng thái `t` (`0 <= t <= K`) là **số ô ngập nước đã đi qua**:\n  `dp[i][j][t]` = số đường đi tới `(i, j)` đi qua đúng `t` ô có giá trị `2`.\n- Nếu `grid[i][j] == 1`: `dp[i][j][*] = 0`.\n- Ngược lại, đặt `cost = (grid[i][j] == 2 ? 1 : 0)`:\n  - Tại `(1, 1)`: nếu `cost <= K`, `dp[1][1][cost] = 1`.\n  - Tại ô `(i, j)` khác: với mọi `t` từ `cost` đến `K`, `dp[i][j][t] = (dp[i-1][j][t - cost] + dp[i][j-1][t - cost]) % MOD`.\n- Đáp án là tổng `dp[M][N][0] + dp[M][N][1] + ... + dp[M][N][K]` theo modulo `10^9 + 7`!",
+  "hints": [
+    "Đừng quên kiểm tra trường hợp ngay ô xuất phát `(1, 1)` hoặc ô đích `(M, N)` là vật cản (`1`) — khi đó đáp án bằng `0`!",
+    "Với `M, N <= 500, K <= 10`, tổng số trạng thái chỉ là `500 * 500 * 11 ~ 2.75 * 10^6`, hoàn toàn vừa bộ nhớ và chạy trong ~15ms."
+  ],
+  "complexity": {
+    "time": "O(M * N * K)",
+    "space": "O(N * K) hoặc O(M * N * K)"
+  },
+  "test_count": 10
+}

@@ -1,0 +1,7 @@
+{
+  "pattern": "array-scan",
+  "recognize": "Phân loại `N <= 5*10^5` phần tử theo hai ngưỡng `A < B`.\n- Duyệt 1 lượt `O(N)`.",
+  "idea": "Đếm `good` khi `x < A` và `danger` khi `x > B`. In `good`, `danger`, `good + danger`.",
+  "pseudocode": "đọc N, A, B\ngood = 0, danger = 0\nlặp N lần:\n    đọc x\n    nếu x < A: good++\n    ngược lại nếu x > B: danger++\nin good, danger, good + danger",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    long long A, B;\n    if (!(cin >> n >> A >> B)) return 0;\n    int good = 0, danger = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        // TODO: Phân loại x theo ngưỡng A và B\n    }\n    cout << good << ' ' << danger << ' ' << (good + danger) << '\\n';\n    return 0;\n}\n"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "gk26-server-deploy",
+  "title": "Triển khai dịch vụ trên cụm máy chủ (Branch & Bound)",
+  "track": "midterm",
+  "topic": "backtracking",
+  "difficulty": "Nâng cao",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 1 (Bài 3)"
+  ],
+  "time_limit_ms": 1500,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một trung tâm dữ liệu cần triển khai `N` dịch vụ (đánh số từ `1` đến `N`) lên `M` máy chủ giống hệt nhau (đánh số từ `1` đến `M`). Dịch vụ thứ `i` tiêu tốn `c[i]` đơn vị tài nguyên.\n\nNgoài ra, có `K` cặp dịch vụ xung đột `(u, v)` **không được phép** triển khai trên cùng một máy chủ.\n\nTải của mỗi máy chủ là tổng tài nguyên của tất cả các dịch vụ được đặt trên máy chủ đó (bằng `0` nếu máy chủ không chạy dịch vụ nào). Hãy tìm cách phân bổ toàn bộ `N` dịch vụ vào `M` máy chủ sao cho không vi phạm cặp xung đột nào và **tải lớn nhất trên một máy chủ là nhỏ nhất có thể**. Nếu không tồn tại phương án hợp lệ, in ra `-1`.",
+  "input_spec": "- Dòng 1: Ba số nguyên `N, M, K` (`1 <= N <= 18`, `1 <= M <= 6`, `0 <= K <= N*(N-1)/2`).\n- Dòng 2: `N` số nguyên dương `c[1], c[2], ..., c[N]` (`1 <= c[i] <= 10^4`).\n- `K` dòng tiếp theo: Mỗi dòng gồm hai số nguyên `u, v` (`1 <= u < v <= N`) biểu thị dịch vụ `u` và dịch vụ `v` xung đột với nhau.",
+  "output_spec": "Một số nguyên duy nhất là tải lớn nhất nhỏ nhất có thể trên một máy chủ, hoặc `-1` nếu không có cách phân bổ hợp lệ.",
+  "samples": [
+    {
+      "input": "5 2 2\n4 6 5 3 2\n1 2\n3 4",
+      "output": "11"
+    },
+    {
+      "input": "3 2 3\n5 5 5\n1 2\n2 3\n1 3",
+      "output": "-1"
+    }
+  ],
+  "theory_chapter": "chap3",
+  "mindset": "Nhìn giới hạn `N <= 18, M <= 6` kèm ràng buộc xung đột và tối ưu min-max tải → đây chính là dạng **Quay lui & Nhánh cận (Branch & Bound)** tương tự bài BCA / Chia nhóm cân bằng tải.\n\nĐể chạy nhanh dưới 1 giây, cần áp dụng **3 kỹ thuật cắt nhánh quan trọng**:\n1. **Sắp xếp giảm dần**: Sắp xếp các dịch vụ theo `c[i]` giảm dần (nếu bằng nhau ưu tiên dịch vụ có nhiều xung đột hơn). Dịch vụ nặng được đặt trước giúp sớm tìm ra kỷ lục `best` tốt và cắt nhánh mạnh.\n2. **Cắt theo kỷ lục hiện tại**: Khi thử đặt dịch vụ `i` vào máy chủ `j`, nếu `load[j] + c[i] >= best` thì bỏ qua ngay.\n3. **Phá đối xứng máy chủ rỗng**: Vì `M` máy chủ giống hệt nhau, nếu máy chủ `j` đang rỗng (`load[j] == 0`), sau khi thử đặt dịch vụ `i` vào máy chủ `j` xong thì **dừng vòng lặp (`break`)**, không cần thử các máy chủ rỗng khác phía sau!\n\nMẹo cài đặt: Dùng bitmask `conflict[i]` và `used_mask[j]` (kiểu `int`, vì `N <= 18`) để kiểm tra xung đột trong `O(1)` bằng `(used_mask[j] & conflict[i]) == 0`.",
+  "hints": [
+    "Cận dưới lý thuyết: `lb = max(max(c), ceil(sum(c) / M))`. Ngay khi tìm được `best == lb`, có thể dừng toàn bộ quá trình tìm kiếm!",
+    "Đừng quên cập nhật `cur_max = max(cur_max, load[j] + c[i])` khi gọi đệ quy xuống `idx + 1` và hoàn tác `load[j]`, `used_mask[j]` sau khi quay lui."
+  ],
+  "complexity": {
+    "time": "Nhánh cận O(M^N) thực tế chạy rất nhanh nhờ cắt nhánh & phá đối xứng",
+    "space": "O(N + M)"
+  },
+  "test_count": 10
+}

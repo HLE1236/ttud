@@ -1,0 +1,7 @@
+{
+  "pattern": "stack-expression",
+  "recognize": "Biểu thức có `+`, `-`, `*` độ dài `N <= 2*10^5` cần tính modulo `10^9 + 7`.\n- Phép `*` gom ngay vào hạng tử đứng trước trên Stack, phép `+`/`-` tạo hạng tử mới!",
+  "idea": "Đặt `MOD = 1000000007`.\nKhởi tạo `vector<long long> terms = {a[0] % MOD}`.\nVới `i = 1..N-1`:\n- `b[i] == 2`: `terms.back() = terms.back() * (a[i] % MOD) % MOD`\n- `b[i] == 1`: `terms.push_back(a[i] % MOD)`\n- `b[i] == 0`: `terms.push_back((MOD - a[i] % MOD) % MOD)`\nCuối cùng tính tổng `terms` theo modulo `MOD`.",
+  "pseudocode": "MOD = 10^9 + 7\nterms = [a[0] % MOD]\ncho i từ 1 đến N - 1:\n    x = a[i] % MOD\n    nếu b[i] == 2: terms.back() = (terms.back() * x) % MOD\n    nếu b[i] == 1: terms.push_back(x)\n    nếu b[i] == 0: terms.push_back((MOD - x) % MOD)\nans = tổng(terms) % MOD\nin ans",
+  "skeleton_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007LL;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<long long> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    vector<int> b(max(0, n - 1));\n    for (int i = 0; i < n - 1; i++) cin >> b[i];\n\n    vector<long long> terms;\n    terms.push_back(a[0] % MOD);\n    // TODO: Duyệt i = 1..n-1 xử lý b[i-1] (0: trừ, 1: cộng, 2: nhân) rồi cộng tổng modulo MOD\n\n    long long ans = 0;\n    for (long long v : terms) ans = (ans + v) % MOD;\n    cout << ans << '\\n';\n    return 0;\n}\n"
+}

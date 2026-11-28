@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d3-b1-alt-parity-subarray",
+  "title": "Đoạn con liên tiếp chẵn lẻ xen kẽ dài nhất",
+  "track": "midterm",
+  "topic": "array-basic",
+  "difficulty": "Cơ bản",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 3 (Bài 1)",
+    "GK 2023.2 Kíp 2 (Bài 1)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho dãy gồm `N` số nguyên dương `a[1], a[2], ..., a[N]`. Hãy tìm độ dài lớn nhất của một **đoạn con liên tiếp** có **ít nhất 2 phần tử** sao cho mọi cặp phần tử đứng cạnh nhau trong đoạn đều khác tính chẵn lẻ (một số chẵn và một số lẻ).\n\nNếu không tồn tại đoạn con nào độ dài từ `2` trở lên thỏa mãn, in ra `0`.",
+  "input_spec": "- Dòng 1: Số nguyên `N` (`2 <= N <= 10^6`).\n- Dòng 2: `N` số nguyên dương `a[1], ..., a[N]` (`1 <= a[i] <= 10^9`).",
+  "output_spec": "Một số nguyên duy nhất là độ dài đoạn con tìm được (hoặc `0` nếu không có).",
+  "samples": [
+    {
+      "input": "10\n1 2 3 4 5 9 8 5 8 10",
+      "output": "5"
+    },
+    {
+      "input": "4\n2 4 6 8",
+      "output": "0"
+    }
+  ],
+  "theory_chapter": "chap1",
+  "mindset": "Bài 1 trong đề Giữa kỳ 2023.2 Kíp 2:\n- Duy trì độ dài đoạn xen kẽ hiện tại `cur = 1` và kỷ lục `best = 0`.\n- Khi xét `a[i]` và `a[i-1]`: nếu `(a[i] & 1) != (a[i-1] & 1)` thì `cur++`, cập nhật `best = max(best, cur)`; ngược lại đặt `cur = 1`.\n- **Cẩn thận bẫy đề bài**: Đề yêu cầu đoạn có **ít nhất 2 phần tử**! Nếu toàn dãy cùng tính chẵn lẻ thì không bao giờ vào nhánh `cur++`, khi đó `best` giữ nguyên bằng `0` (không phải `1`!).",
+  "hints": [
+    "Kiểm tra khác tính chẵn lẻ cực gọn bằng phép XOR bit cuối: `((cur_val ^ prev_val) & 1) == 1`.",
+    "Khởi tạo `best = 0, cur = 1`; chỉ cập nhật `best` khi `cur >= 2`."
+  ],
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "test_count": 10
+}

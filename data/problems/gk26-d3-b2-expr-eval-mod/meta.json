@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d3-b2-expr-eval-mod",
+  "title": "Tính giá trị biểu thức Cộng – Trừ – Nhân (Modulo 10^9+7)",
+  "track": "midterm",
+  "topic": "array-basic",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 3 (Bài 2)",
+    "GK 2017 (Bài B - expreval)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho một biểu thức số học gồm `N` số nguyên không âm `a[0], a[1], ..., a[N-1]` và `N - 1` toán tử `b[1], b[2], ..., b[N-1]` đặt xen kẽ giữa chúng:\n`a[0] (b[1]) a[1] (b[2]) a[2] ... (b[N-1]) a[N-1]`\n\nTrong đó mỗi `b[i]` nhận một trong ba giá trị:\n- `0`: phép trừ (`-`)\n- `1`: phép cộng (`+`)\n- `2`: phép nhân (`*`)\n\nTheo thứ tự ưu tiên chuẩn (nhân thực hiện trước, cộng và trừ thực hiện từ trái sang phải), hãy tính giá trị của biểu thức theo **modulo `10^9 + 7`** (kết quả là số nguyên trong đoạn `[0, 10^9 + 6]`).",
+  "input_spec": "- Dòng 1: Số nguyên dương `N` (`1 <= N <= 2 * 10^5`).\n- Dòng 2: `N` số nguyên không âm `a[0], ..., a[N-1]` (`0 <= a[i] <= 10^9`).\n- Dòng 3: `N - 1` số nguyên `b[1], ..., b[N-1]` (`b[i] ∈ {0, 1, 2}`; nếu `N = 1` dòng này để trống).",
+  "output_spec": "Một số nguyên duy nhất trong đoạn `[0, 10^9 + 6]` là giá trị biểu thức modulo `10^9 + 7`.",
+  "samples": [
+    {
+      "input": "6\n3 5 3 2 7 4\n0 1 2 2 1",
+      "output": "44"
+    },
+    {
+      "input": "3\n2 5 3\n0 2",
+      "output": "999999994"
+    }
+  ],
+  "theory_chapter": "chap1",
+  "mindset": "Bài toán biểu thức có thứ tự ưu tiên từ đề Giữa kỳ (`expreval`), giải cực kỳ thanh lịch bằng một **Ngăn xếp các hạng tử (`stack` / `vector<long long> terms`)**:\n- Đưa hạng tử đầu tiên `a[0] % MOD` vào `terms`.\n- Duyệt `i` từ `1` đến `N - 1` với toán tử `b[i]` và số `x = a[i] % MOD`:\n  - Nếu `b[i] == 2` (`*`): nhân trực tiếp vào hạng tử cuối cùng trên ngăn xếp: `terms.back() = (terms.back() * x) % MOD`!\n  - Nếu `b[i] == 1` (`+`): đẩy `+x` vào `terms`.\n  - Nếu `b[i] == 0` (`-`): đẩy `(MOD - x) % MOD` vào `terms`!\n- Cuối cùng chỉ cần cộng tất cả phần tử trong `terms` theo modulo `MOD`!",
+  "hints": [
+    "Khi biểu thức có dấu trừ, kết quả thật có thể âm (ví dụ `2 - 15 = -13`). Biến đổi `-x` thành `(MOD - x % MOD) % MOD` giúp mọi phép tính đều không âm!",
+    "Chú ý trường hợp biên `N = 1`: không có toán tử nào, chỉ in `a[0] % MOD`."
+  ],
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}

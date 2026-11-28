@@ -1,0 +1,39 @@
+{
+  "id": "gk26-d2-b4-max-avg-subarray",
+  "title": "Đoạn con độ dài ít nhất K có trung bình cộng lớn nhất (SEQMX)",
+  "track": "midterm",
+  "topic": "greedy-2ptr",
+  "difficulty": "Nâng cao",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 2 (Bài 4)",
+    "GK 2020.1 (Bài 4 - SEQMX)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": true,
+  "statement": "Cho dãy gồm `N` số nguyên `a[1], a[2], ..., a[N]` và một số nguyên dương `K`. Hãy tìm một đoạn con liên tiếp gồm **ít nhất `K` phần tử** có **trung bình cộng lớn nhất** có thể.",
+  "input_spec": "- Dòng 1: Hai số nguyên dương `N` và `K` (`1 <= K <= N <= 10^5`).\n- Dòng 2: `N` số nguyên `a[1], a[2], ..., a[N]` (`-10^5 <= a[i] <= 10^5`).",
+  "output_spec": "In ra trung bình cộng lớn nhất tìm được, làm tròn đến chữ số thập phân thứ 5 (sai số tuyệt đối không vượt quá `10^-5` được chấp nhận).",
+  "samples": [
+    {
+      "input": "7 3\n2 4 5 1 3 4 1",
+      "output": "3.66667"
+    },
+    {
+      "input": "5 2\n-5 -2 -3 -8 -1",
+      "output": "-2.50000"
+    }
+  ],
+  "theory_chapter": "chap4a",
+  "mindset": "Bài toán kinh điển **Chặt nhị phân trên đáp án thực (Binary Search on Answer)** từ đề Giữa kỳ 2020.1 (`SEQMX`):\nGiả sử ta cần kiểm tra xem có tồn tại đoạn `[l + 1 .. r]` độ dài `r - l >= K` có trung bình cộng `>= mid` hay không:\n- Điều kiện `(a[l+1] + ... + a[r]) / (r - l) >= mid` tương đương với:\n  `(a[l+1] - mid) + ... + (a[r] - mid) >= 0`!\n- Đặt mảng cộng dồn `pref[i] = (a[1] - mid) + ... + (a[i] - mid)` với `pref[0] = 0`.\n- Tồn tại `l <= r - K` sao cho `pref[r] - pref[l] >= 0` khi và chỉ khi `pref[r] - min_{0 <= l <= r - K} pref[l] >= 0`!\n- Kiểm tra điều kiện này chỉ mất `O(N)`. Lặp nhị phân khoảng `60–70` bước trên đoạn `[-10^5, 10^5]` đạt độ chính xác `< 10^-13`!",
+  "hints": [
+    "Với số thực, nên lặp cố định `for (int it = 0; it < 70; ++it)` thay vì `while (hi - lo > eps)` để tránh lặp vô hạn do giới hạn dấu phẩy động.",
+    "In kết quả bằng `cout << fixed << setprecision(5) << lo << '\\n';`."
+  ],
+  "complexity": {
+    "time": "O(N * log((MAX - MIN) / eps))",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}

@@ -1,0 +1,34 @@
+{
+  "id": "gk26-d2-b3-crypt-hust",
+  "title": "Giải mật mã chữ số BKIT + HUSTI = N (Cryptarithmetic)",
+  "track": "midterm",
+  "topic": "backtracking",
+  "difficulty": "Trung bình",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 2 (Bài 3)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Cho số nguyên dương `N`. Hãy đếm số cách gán các chữ số từ `0` đến `9` cho 7 chữ cái `B, K, I, T, H, U, S` sao cho:\n- Hai chữ cái khác nhau nhận hai chữ số **khác nhau**.\n- Chữ số đứng đầu mỗi số khác `0` (`B != 0` và `H != 0`).\n- Tổng của số có 4 chữ số `BKIT` và số có 5 chữ số `HUSTI` đúng bằng `N`: `BKIT + HUSTI = N`.\n\nBạn cần trả lời `Q` bộ dữ liệu `N` độc lập.",
+  "input_spec": "- Dòng 1: Số bộ test `Q` (`1 <= Q <= 50`).\n- `Q` dòng tiếp theo: Mỗi dòng ghi một số nguyên dương `N` (`1 <= N <= 200000`).",
+  "output_spec": "Gồm `Q` dòng, mỗi dòng là số cách gán hợp lệ tương ứng với `N`.",
+  "samples": [
+    {
+      "input": "4\n29199\n15000\n1000000\n48797",
+      "output": "60\n0\n0\n0"
+    }
+  ],
+  "theory_chapter": "chap3",
+  "mindset": "Cảm hứng trực tiếp từ bài `DIGITS` (GK 2020.1) và `CTDLTTUD` (GK 2020.2):\nCó đúng **7 chữ cái phân biệt** `{B, K, I, T, H, U, S}` lấy từ 10 chữ số `0..9` → tổng số bộ gán tối đa chỉ là `9 * 8 * 8 * 7 * 6 * 5 * 4 = 483,840` trạng thái!\n- **Cách 1 (Quay lui cắt nhánh cho từng test)**: Thử `T` và `I` trước, kiểm tra ngay chữ số hàng đơn vị `(T + I) % 10 == N % 10` và chữ số hàng chục `(I + T + carry) % 10 == (N / 10) % 10` → cắt được 99% nhánh!\n- **Cách 2 (Tiền xử lý 1 lần siêu gọn)**: Vì chỉ có `483,840` bộ hợp lệ và tổng tối đa `< 110000`, ta quay lui sinh **một lần duy nhất** toàn bộ 7 chữ số, tính tổng `val = BKIT + HUSTI` và cộng `ways[val]++`. Sau đó mỗi truy vấn `N` chỉ mất `O(1)` tra bảng!",
+  "hints": [
+    "`BKIT = 1000*B + 100*K + 10*I + T` và `HUSTI = 10000*H + 1000*U + 100*S + 10*T + I`.",
+    "Tổng lớn nhất không vượt quá `9876 + 98765 < 110000`, nên nếu `N >= 110000` thì đáp án chắc chắn bằng `0`."
+  ],
+  "complexity": {
+    "time": "O(10P7 + Q) ~ 5 * 10^5 phép toán",
+    "space": "O(MAX_N)"
+  },
+  "test_count": 10
+}

@@ -1,0 +1,38 @@
+{
+  "id": "gk26-energy-plan",
+  "title": "Kế hoạch thu hoạch năng lượng có hồi chiêu (DP 1D + Giới hạn lượt)",
+  "track": "midterm",
+  "topic": "dp-midterm",
+  "difficulty": "Nâng cao",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 1 (Bài 4)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một trạm năng lượng mặt trời có kế hoạch vận hành trong `N` ngày liên tiếp (đánh số từ `1` đến `N`). Ở ngày thứ `i`, nếu kích hoạt chế độ thu hoạch cao điểm, trạm thu được lượng năng lượng ròng là `a[i]` (có thể âm nếu chi phí bảo trì vượt sản lượng).\n\nĐể bảo vệ thiết bị, kế hoạch kích hoạt phải thỏa mãn đồng thời hai quy tắc:\n- **Thời gian hồi chiêu `D`**: Nếu kích hoạt ở ngày `i` và ngày `j` (`i < j`), phải thỏa mãn `j - i >= D` (tức giữa hai lần kích hoạt cần cách nhau ít nhất `D` chỉ số ngày; ví dụ `D = 2` nghĩa là không được kích hoạt 2 ngày liên tiếp).\n- **Giới hạn số lượt `K`**: Trong suốt `N` ngày, trạm chỉ được kích hoạt **tối đa `K` lần** (có thể không kích hoạt lần nào, khi đó tổng năng lượng bằng `0`).\n\nHãy tính **tổng năng lượng lớn nhất** có thể thu được.",
+  "input_spec": "- Dòng 1: Ba số nguyên `N, K, D` (`1 <= N <= 2000`, `1 <= K <= 500`, `1 <= D <= N`).\n- Dòng 2: `N` số nguyên `a[1], a[2], ..., a[N]` (`-10^9 <= a[i] <= 10^9`).",
+  "output_spec": "Một số nguyên duy nhất là tổng năng lượng lớn nhất có thể thu được.",
+  "samples": [
+    {
+      "input": "6 2 2\n3 8 4 9 1 7",
+      "output": "17"
+    },
+    {
+      "input": "5 3 2\n-5 4 -2 6 -1",
+      "output": "10"
+    }
+  ],
+  "theory_chapter": "chap4b",
+  "mindset": "Đây là bài toán **Quy hoạch động 2 trạng thái** mở rộng từ bài kinh điển \"Không chọn 2 phần tử kề nhau\" (`D = 2`, không giới hạn `K`):\n- Gọi `dp[j][i]` là tổng năng lượng lớn nhất có thể thu được khi xét `i` ngày đầu tiên (`1..i`) và kích hoạt **tối đa `j` lần**.\n- **Cơ sở**: `dp[0][i] = 0` (0 lần kích hoạt → tổng `0`) và `dp[j][0] = 0` (0 ngày → tổng `0`).\n- **Công thức truy hồi** với `j = 1..K`, `i = 1..N`:\n  - Không kích hoạt ngày `i`: kết quả là `dp[j][i - 1]`.\n  - Kích hoạt ngày `i`: lần kích hoạt trước đó (nếu có) chỉ được nằm trong đoạn `1..(i - D)`, nên kết quả là `(i >= D ? dp[j - 1][i - D] : 0) + a[i]`.\n  - Lấy `max` của hai lựa chọn: `dp[j][i] = max(dp[j][i - 1], prev + a[i])`.\n- **Đáp án**: `dp[K][N]`.\n- **Tối ưu bộ nhớ**: Vì tầng `j` chỉ phụ thuộc vào tầng `j - 1`, có thể dùng 2 mảng 1 chiều `prev_dp[0..N]` và `cur_dp[0..N]` → bộ nhớ chỉ `O(N)`!",
+  "hints": [
+    "Vì `a[i]` có thể lên tới `10^9` và `K <= 500`, tổng có thể đạt `5 * 10^11` → bắt buộc dùng `long long`.",
+    "Vì định nghĩa là **tối đa** `j` lần (không phải đúng `j` lần) và `dp[0][i] = 0`, khi `a[i]` toàn số âm thì lựa chọn \"không chọn\" tự động giữ đáp án ở mức `0`."
+  ],
+  "complexity": {
+    "time": "O(N * K)",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}

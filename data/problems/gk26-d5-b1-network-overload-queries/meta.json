@@ -1,0 +1,35 @@
+{
+  "id": "gk26-d5-b1-network-overload-queries",
+  "title": "Thống kê truy vấn lưu lượng mạng bất thường (Prefix Sum)",
+  "track": "midterm",
+  "topic": "hash-prefix",
+  "difficulty": "Cơ bản",
+  "exam_tags": [
+    "Giữa kỳ 2026.1 - Đề 5 (Bài 1)",
+    "GK 2022.2 (Bài 2 - Lưu lượng mạng)"
+  ],
+  "time_limit_ms": 1000,
+  "memory_limit_mb": 256,
+  "has_official_tests": false,
+  "has_checker": false,
+  "statement": "Một nhà mạng ghi lại lưu lượng dữ liệu `d[1], d[2], ..., d[N]` trong `N` giờ liên tiếp. Đội kỹ thuật đưa ra hai ngưỡng `L` và `H` (`L <= H`) để phân loại một khoảng thời gian `[u, v]` (`1 <= u <= v <= N`) có tổng lưu lượng `S = d[u] + ... + d[v]`:\n- **Ít tải** nếu `S < L`.\n- **Bình thường** nếu `L <= S <= H`.\n- **Quá tải** nếu `S > H`.\n\nCho `M` truy vấn `[u, v]`. Hãy đếm có bao nhiêu truy vấn **Ít tải** và bao nhiêu truy vấn **Quá tải**.",
+  "input_spec": "- Dòng 1: Ba số nguyên dương `N, L, H` (`1 <= N <= 2 * 10^5`, `1 <= L <= H <= 10^14`).\n- Dòng 2: `N` số nguyên dương `d[1], ..., d[N]` (`1 <= d[i] <= 10^9`).\n- Dòng 3: Số nguyên dương `M` (`1 <= M <= 5 * 10^5`).\n- `M` dòng tiếp theo: Mỗi dòng gồm hai số nguyên `u, v` (`1 <= u <= v <= N`).",
+  "output_spec": "In ra trên một dòng hai số nguyên cách nhau bởi dấu cách: `<số_truy_vấn_ít_tải> <số_truy_vấn_quá_tải>`.",
+  "samples": [
+    {
+      "input": "6 20 50\n5 8 12 15 7 10\n4\n1 3\n2 5\n1 6\n5 6",
+      "output": "1 1"
+    }
+  ],
+  "theory_chapter": "chap2",
+  "mindset": "Bài 2 trong đề Giữa kỳ 2022.2:\nVới `M <= 5 * 10^5` truy vấn, nếu tính tổng bằng vòng lặp sẽ tốn `O(N * M)` (TLE). Dựng **Mảng cộng dồn 1D** `pref[i] = pref[i-1] + d[i]` (kiểu `long long`) trong `O(N)`, sau đó mỗi truy vấn `[u, v]` lấy tổng `S = pref[v] - pref[u - 1]` trong đúng `O(1)`!",
+  "hints": [
+    "Đánh chỉ số `pref` từ `1` đến `N` với `pref[0] = 0` để không cần rẽ nhánh khi `u = 1`.",
+    "Nhớ dùng `long long` cho cả `pref[]`, `L` và `H`."
+  ],
+  "complexity": {
+    "time": "O(N + M)",
+    "space": "O(N)"
+  },
+  "test_count": 10
+}
