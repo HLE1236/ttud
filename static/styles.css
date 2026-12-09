@@ -695,6 +695,7 @@ kbd {
 }
 
 .prose p { margin: 0 0 9px; line-height: 1.65; }
+.contest-statement { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
 .prose ul { margin: 6px 0 10px; padding-left: 20px; }
 .prose li { margin-bottom: 4px; }
 

@@ -109,8 +109,8 @@
       <div class="surface filter-bar">
         <div class="filter-row">
           <input type="search" id="search-input" class="input-search" aria-label="Tìm kiếm bài toán" placeholder="Tìm theo tên bài, mã định danh hoặc nguồn đề (vd: 2024, Dijkstra, HUSTack)..." />
-          <select id="filter-track" class="select-input" aria-label="Lọc theo kỳ thi">
-            <option value="all">Tất cả học phần (GK + CK)</option>
+          <select id="filter-track" class="select-input" aria-label="Lọc theo phạm vi bài tập">
+            <option value="all">Tất cả bài tập</option>
             <option value="midterm">Giữa kỳ (GK · 135 bài)</option>
             <option value="final">Cuối kỳ (CK)</option>
           </select>
@@ -136,6 +136,7 @@
           </select>
           <select id="filter-year" class="select-input" aria-label="Lọc theo nguồn và năm thi">
             <option value="all">Tất cả nguồn / năm thi</option>
+            <option value="ProgrammingTrainingLuongHvd">HUSTack · ProgrammingTrainingLuongHvd</option>
             <option value="HUSTack 2025.2">HUSTack 2025.2 (76 bài / 77 đề)</option>
             <option value="HUSTack: Chưa làm">HUSTack: Chưa làm</option>
             <option value="HUSTack: Đã AC">HUSTack: Đã AC</option>
@@ -194,6 +195,7 @@
             <div class="arena-exam-tags" id="arena-exam-tags"></div>
             <div class="arena-meta-links">
               <button class="btn-link" id="btn-open-theory">Xem lý thuyết chương liên quan →</button>
+              <a class="btn-link hidden" id="arena-source-link" target="_blank" rel="noopener noreferrer">Mở đề gốc trên HUSTack ↗</a>
               <span class="muted mono-meta" id="arena-tl"></span>
             </div>
           </div>

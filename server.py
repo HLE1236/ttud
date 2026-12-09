@@ -12,13 +12,19 @@ import tempfile
 import mimetypes
 import subprocess
 from datetime import datetime
+from functools import lru_cache
 from urllib.parse import urlparse, parse_qs
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import debugger
+import luonghvd_checkers
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PROBLEMS_DIR = os.path.join(DATA_DIR, "problems")
+TRAINING_CONTEST_FILE = os.path.join(DATA_DIR, "ProgrammingTrainingLuongHvd_problems.json")
+TRAINING_DUPLICATES_FILE = os.path.join(DATA_DIR, "ProgrammingTrainingLuongHvd_duplicates.json")
+TRAINING_TESTS_FILE = os.path.join(DATA_DIR, "ProgrammingTrainingLuongHvd_tests.json")
+TRAINING_PROBLEM_PREFIX = "hustack-luonghvd-"
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 DB_PATH = os.path.join(DATA_DIR, "ttud.db")
 LECTURE_PDF_DIR = (
@@ -193,12 +199,105 @@ def init_db():
 
 
 def safe_pid(pid):
-    if not pid or not re.match(r"^[a-zA-Z0-9_-]+$", pid):
+    if not isinstance(pid, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", pid):
         return None
     pdir = os.path.join(PROBLEMS_DIR, pid)
     if not os.path.isdir(pdir):
         return None
     return pdir
+
+
+CONTEST_EXAMPLE = re.compile(r"^[ \t]*(?:examples?|exmple|ví dụ)[ \t]*:?[ \t]*$", re.I | re.M)
+CONTEST_SAMPLE = re.compile(
+    r"\s*(?:input|dữ liệu)[ \t]*:?[ \t]*\n(.*?)"
+    r"^[ \t]*(?:output|ouput|kết quả)[ \t]*:?[ \t]*\n(.*?)"
+    r"(?=^[ \t]*(?:(?:input|dữ liệu)[ \t]*:?|[-=]{5,})[ \t]*$"
+    r"|^[ \t]*(?:explanation|explain|giải thích)\b|\Z)",
+    re.I | re.M | re.S,
+)
+
+
+def contest_samples(statement):
+    samples = []
+    # Some example sections contain several Input/Output pairs without repeated headings.
+    for section in CONTEST_EXAMPLE.split(statement)[1:]:
+        start = 0
+        while True:
+            match = CONTEST_SAMPLE.match(section, start)
+            if not match:
+                break
+            sample_input, sample_output = (value.strip("\n") for value in match.groups())
+            sample = {"input": sample_input, "output": sample_output}
+            if sample_input.strip() and sample_output.strip() and sample not in samples:
+                samples.append(sample)
+            start = match.end()
+    return samples
+
+
+@lru_cache(maxsize=1)
+def load_contest_aliases():
+    with open(TRAINING_DUPLICATES_FILE, encoding="utf-8") as f:
+        return {TRAINING_PROBLEM_PREFIX + pid.lower(): target for pid, target in json.load(f).items()}
+
+
+@lru_cache(maxsize=1)
+def load_contest_test_packs():
+    with open(TRAINING_TESTS_FILE, encoding="utf-8") as f:
+        return {
+            source_id: {
+                "checker": pack["checker"],
+                "cases": {f"{i:02d}": pair for i, pair in enumerate(pack["cases"], 1)},
+            }
+            for source_id, pack in json.load(f).items()
+        }
+
+
+@lru_cache(maxsize=1)
+def load_contest_problems():
+    with open(TRAINING_CONTEST_FILE, encoding="utf-8-sig") as f:
+        contest = json.load(f)
+    problems = {}
+    aliases = load_contest_aliases()
+    packs = load_contest_test_packs()
+    levels = {"Easy": "Dễ", "Medium": "Trung bình", "Hard": "Khó"}
+    for entry in contest["problems"]:
+        source_id = entry["problemId"]
+        pid = TRAINING_PROBLEM_PREFIX + source_id.lower()
+        if pid in aliases:
+            continue
+        pack = packs.get(source_id)
+        test_count = len(pack["cases"]) if pack else 0
+        problems[pid] = {
+            "id": pid,
+            "title": entry["name"],
+            "track": "practice",
+            "topic": "",
+            "difficulty": levels.get(entry["level"], entry["level"]),
+            "exam_tags": [],
+            "time_limit_ms": 2000,
+            "test_count": test_count,
+            "judge_available": test_count > 0,
+            "has_checker": bool(pack and pack["checker"] != "tokens"),
+            "source": {
+                "contest_id": contest["contestId"],
+                "problem_id": source_id,
+                "code": entry["code"],
+                "url": entry["url"],
+            },
+            "statement": entry["statementText"],
+            "samples": contest_samples(entry["statementText"]),
+        }
+    return problems
+
+
+def get_contest_problem(pid):
+    if isinstance(pid, str) and pid.startswith(TRAINING_PROBLEM_PREFIX):
+        return load_contest_problems().get(pid)
+    return None
+
+
+def problem_exists(pid):
+    return bool(safe_pid(pid) or get_contest_problem(pid))
 
 
 def load_all_problem_summaries():
@@ -239,6 +338,14 @@ def load_all_problem_summaries():
                 "subtags": m.get("subtags", []),
             })
     return items
+
+
+def load_problem_bank_summaries():
+    local = load_all_problem_summaries()
+    return local + [
+        {key: value for key, value in meta.items() if key not in ("statement", "samples")}
+        for meta in load_contest_problems().values()
+    ]
 
 
 def normalize_output(s):
@@ -287,11 +394,13 @@ def compile_cpp(code, tmpdir, name="main"):
 
 
 def compute_stats(problems, status_map):
-    total = len(problems)
-    solved = 0
+    total = solved = 0
     midterm_total = midterm_solved = final_total = final_solved = 0
     by_topic = {}
     for p in problems:
+        if not p.get("judge_available", True):
+            continue
+        total += 1
         st = status_map.get(p["id"], {})
         is_ac = bool(st.get("solved", 0))
         if is_ac:
@@ -300,11 +409,13 @@ def compute_stats(problems, status_map):
             midterm_total += 1
             if is_ac:
                 midterm_solved += 1
-        else:
+        elif p["track"] == "final":
             final_total += 1
             if is_ac:
                 final_solved += 1
         t = p["topic"]
+        if not t:
+            continue
         if t not in by_topic:
             by_topic[t] = {"total": 0, "solved": 0}
         by_topic[t]["total"] += 1
@@ -323,10 +434,13 @@ def compute_stats(problems, status_map):
 
 def judge_run_sample(pid, code, custom_input):
     pdir = safe_pid(pid)
-    if not pdir:
+    if pdir:
+        with open(os.path.join(pdir, "meta.json"), "r", encoding="utf-8") as f:
+            meta = json.load(f)
+    else:
+        meta = get_contest_problem(pid)
+    if not meta:
         return {"error": "Không tìm thấy bài tập"}, 404
-    with open(os.path.join(pdir, "meta.json"), "r", encoding="utf-8") as f:
-        meta = json.load(f)
     tl_sec = max(0.5, meta.get("time_limit_ms", 1000) / 1000.0)
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
@@ -371,17 +485,26 @@ def judge_run_sample(pid, code, custom_input):
 
 def judge_submit(pid, code):
     pdir = safe_pid(pid)
-    if not pdir:
-        return {"error": "Không tìm thấy bài tập"}, 404
-    with open(os.path.join(pdir, "meta.json"), "r", encoding="utf-8") as f:
-        meta = json.load(f)
+    if pdir:
+        with open(os.path.join(pdir, "meta.json"), "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        tests_dir = os.path.join(pdir, "tests")
+        test_names = [os.path.splitext(os.path.basename(path))[0] for path in sorted(glob.glob(os.path.join(tests_dir, "*.in")))]
+        checker_path = os.path.join(pdir, "checker.py")
+        has_checker = os.path.isfile(checker_path)
+        contest_pack = None
+    else:
+        meta = get_contest_problem(pid)
+        if not meta:
+            return {"error": "Không tìm thấy bài tập"}, 404
+        contest_pack = load_contest_test_packs().get(meta["source"]["problem_id"])
+        test_names = list(contest_pack["cases"]) if contest_pack else []
+        has_checker = False
+    total = len(test_names)
+    if not total:
+        return {"error": "Bài này chưa có bộ test chấm cục bộ."}, 400
     tl_ms = meta.get("time_limit_ms", 1000)
     tl_sec = max(0.5, tl_ms / 1000.0)
-    tests_dir = os.path.join(pdir, "tests")
-    in_files = sorted(glob.glob(os.path.join(tests_dir, "*.in")))
-    checker_path = os.path.join(pdir, "checker.py")
-    has_checker = os.path.isfile(checker_path)
-    total = len(in_files)
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         exe_path, cerr = compile_cpp(code, tmpdir)
@@ -398,9 +521,7 @@ def judge_submit(pid, code):
             tle_count = 0
             env = get_judge_env()
 
-            for inf in in_files:
-                tname = os.path.splitext(os.path.basename(inf))[0]
-                outf = os.path.splitext(inf)[0] + ".out"
+            for tname in test_names:
                 if tle_count >= 2:
                     details.append({
                         "test": tname,
@@ -410,12 +531,17 @@ def judge_submit(pid, code):
                     })
                     continue
 
-                with open(inf, "r", encoding="utf-8", errors="replace") as fi:
-                    inp_data = fi.read()
-                exp_data = ""
-                if os.path.isfile(outf):
-                    with open(outf, "r", encoding="utf-8", errors="replace") as fo:
-                        exp_data = fo.read()
+                if contest_pack:
+                    inp_data, exp_data = contest_pack["cases"][tname]
+                else:
+                    inf = os.path.join(tests_dir, tname + ".in")
+                    outf = os.path.join(tests_dir, tname + ".out")
+                    with open(inf, "r", encoding="utf-8", errors="replace") as fi:
+                        inp_data = fi.read()
+                    exp_data = ""
+                    if os.path.isfile(outf):
+                        with open(outf, "r", encoding="utf-8", errors="replace") as fo:
+                            exp_data = fo.read()
 
                 t0 = time.perf_counter()
                 try:
@@ -472,7 +598,13 @@ def judge_submit(pid, code):
                                 "checker_msg": (chk.stdout or chk.stderr or "").strip(),
                             })
                     else:
-                        if normalize_output(res.stdout) == normalize_output(exp_data):
+                        if contest_pack:
+                            matched = luonghvd_checkers.matches(
+                                contest_pack["checker"], inp_data, exp_data, res.stdout, meta["statement"]
+                            )
+                        else:
+                            matched = normalize_output(res.stdout) == normalize_output(exp_data)
+                        if matched:
                             passed += 1
                             details.append({"test": tname, "verdict": "AC", "time_ms": dt_ms})
                         else:
@@ -563,7 +695,7 @@ def judge_submit(pid, code):
     cur.execute("SELECT * FROM mistakes WHERE problem_id = ?", (pid,))
     mrow = cur.fetchone()
     mistake_rec = dict(mrow) if mrow else None
-    problems = load_all_problem_summaries()
+    problems = load_problem_bank_summaries()
     stats = compute_stats(problems, status_map)
     conn.close()
 
@@ -586,6 +718,8 @@ def judge_submit(pid, code):
 def judge_stress_test(pid, code, max_iters=60):
     pdir = safe_pid(pid)
     if not pdir:
+        if get_contest_problem(pid):
+            return {"error": "Bài HUSTack này chưa hỗ trợ Stress test."}, 400
         return {"error": "Không tìm thấy bài tập"}, 404
     gen_path = os.path.join(pdir, "gen.py")
     ref_path = os.path.join(pdir, "ref.cpp")
@@ -1198,7 +1332,7 @@ class TTUDHandler(BaseHTTPRequestHandler):
             if os.path.isfile(practice_path):
                 with open(practice_path, "r", encoding="utf-8") as f:
                     practice_8days = json.load(f)
-            problems = load_all_problem_summaries()
+            problems = load_problem_bank_summaries()
             for p in problems:
                 p["has_guide"] = os.path.isfile(os.path.join(PROBLEMS_DIR, p["id"], "guide.json"))
 
@@ -1247,15 +1381,31 @@ class TTUDHandler(BaseHTTPRequestHandler):
         if path.startswith("/api/problem/"):
             parts = path[len("/api/problem/"):].split("/")
             pid = parts[0]
+            if pid.startswith(TRAINING_PROBLEM_PREFIX):
+                pid = load_contest_aliases().get(pid, pid)
             pdir = safe_pid(pid)
-            if not pdir:
+            contest_meta = get_contest_problem(pid) if not pdir else None
+            if not pdir and not contest_meta:
                 return self.send_json({"error": "Not found"}, 404)
+            contest_pack = load_contest_test_packs().get(contest_meta["source"]["problem_id"]) if contest_meta else None
 
             if len(parts) == 2 and parts[1] == "test-preview":
                 qs = parse_qs(parsed.query)
                 tname = qs.get("name", [""])[0]
                 if not re.match(r"^[a-zA-Z0-9._-]+$", tname):
                     return self.send_json({"error": "Invalid test name"}, 400)
+                if not pdir:
+                    pair = contest_pack["cases"].get(tname) if contest_pack else None
+                    if pair is None:
+                        return self.send_json({"error": "Test not found"}, 404)
+                    inp, out = pair
+                    return self.send_json({
+                        "name": tname,
+                        "input": inp[:4096],
+                        "output": out[:4096],
+                        "input_size": len(inp.encode("utf-8")),
+                        "output_size": len(out.encode("utf-8")),
+                    })
                 tdir = os.path.join(pdir, "tests")
                 inp_p = os.path.join(tdir, tname + ".in")
                 out_p = os.path.join(tdir, tname + ".out")
@@ -1271,19 +1421,25 @@ class TTUDHandler(BaseHTTPRequestHandler):
                     "output_size": os.path.getsize(out_p) if os.path.isfile(out_p) else 0,
                 })
 
-            with open(os.path.join(pdir, "meta.json"), "r", encoding="utf-8") as f:
-                meta = json.load(f)
-            ref_path = os.path.join(pdir, "ref.cpp")
-            ref_cpp = open(ref_path, "r", encoding="utf-8").read() if os.path.isfile(ref_path) else ""
-            guide_path = os.path.join(pdir, "guide.json")
-            if os.path.isfile(guide_path):
-                try:
-                    with open(guide_path, "r", encoding="utf-8") as f:
-                        meta["guide"] = json.load(f)
-                except Exception as e:
-                    print(f"[WARN] Loi doc {guide_path}: {e}")
-            tests_dir = os.path.join(pdir, "tests")
-            test_names = sorted([os.path.splitext(f)[0] for f in os.listdir(tests_dir) if f.endswith(".in")]) if os.path.isdir(tests_dir) else []
+            if pdir:
+                with open(os.path.join(pdir, "meta.json"), "r", encoding="utf-8") as f:
+                    meta = json.load(f)
+                ref_path = os.path.join(pdir, "ref.cpp")
+                ref_cpp = open(ref_path, "r", encoding="utf-8").read() if os.path.isfile(ref_path) else ""
+                guide_path = os.path.join(pdir, "guide.json")
+                if os.path.isfile(guide_path):
+                    try:
+                        with open(guide_path, "r", encoding="utf-8") as f:
+                            meta["guide"] = json.load(f)
+                    except Exception as e:
+                        print(f"[WARN] Loi doc {guide_path}: {e}")
+                tests_dir = os.path.join(pdir, "tests")
+                test_names = sorted([os.path.splitext(f)[0] for f in os.listdir(tests_dir) if f.endswith(".in")]) if os.path.isdir(tests_dir) else []
+            else:
+                meta = dict(contest_meta)
+                ref_cpp = ""
+                tests_dir = os.path.relpath(TRAINING_TESTS_FILE, BASE_DIR) if contest_pack else ""
+                test_names = list(contest_pack["cases"]) if contest_pack else []
 
             conn = get_db()
             cur = conn.cursor()
@@ -1389,7 +1545,7 @@ class TTUDHandler(BaseHTTPRequestHandler):
 
         if path == "/api/mistake":
             pid = body.get("problem_id", "")
-            if not safe_pid(pid):
+            if not problem_exists(pid):
                 return self.send_json({"error": "Invalid problem"}, 400)
             tag = str(body.get("tag", ""))[:80]
             note = str(body.get("note", ""))[:1000]
@@ -1417,7 +1573,7 @@ class TTUDHandler(BaseHTTPRequestHandler):
 
         if path == "/api/notes":
             pid = body.get("problem_id", "")
-            if not safe_pid(pid):
+            if not problem_exists(pid):
                 return self.send_json({"error": "Invalid problem"}, 400)
             conn = get_db()
             conn.execute(
@@ -1433,7 +1589,7 @@ class TTUDHandler(BaseHTTPRequestHandler):
 
         if path == "/api/draft":
             pid = body.get("problem_id", "")
-            if not safe_pid(pid):
+            if not problem_exists(pid):
                 return self.send_json({"error": "Invalid problem"}, 400)
             conn = get_db()
             conn.execute(

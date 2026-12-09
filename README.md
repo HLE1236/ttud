@@ -109,3 +109,13 @@ python server.py 9000
 - **Lỗi không biên dịch / không chấm được bài**: Kiểm tra lại `g++ --version` trong Terminal. Nếu chưa có `g++` trong `PATH` (hoặc không nằm ở `C:\msys64\ucrt64\bin\g++.exe`), hãy cài MSYS2/MinGW và thêm thư mục `bin` chứa `g++.exe` vào `PATH`.
 - **Lỗi `python` không được nhận diện**: Kiểm tra lại cài đặt Python hoặc thử lệnh `py server.py 8765`.
 - **File `data/ttud.db`**: Được tạo tự động khi chạy lần đầu để lưu tiến độ của riêng máy bạn, không bị ghi đè khi cập nhật code mới.
+
+## Bộ test ProgrammingTrainingLuongHvd
+
+Các bài mới từ nguồn **HUSTack · ProgrammingTrainingLuongHvd** dùng bộ test chấm cục bộ trong `data/ProgrammingTrainingLuongHvd_tests.json`. `data/ProgrammingTrainingLuongHvd_duplicates.json` ghi mã bài đã có và mã bài tương ứng trong ngân hàng đề.
+
+Chạy lệnh sau từ thư mục web để tạo lại bộ test với seed mặc định. Dùng `--seed N` để tạo dữ liệu ngẫu nhiên khác, sau đó khởi động lại server để nạp dữ liệu.
+
+```bash
+python scripts/generate_luonghvd_tests.py
+```

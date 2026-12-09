@@ -163,7 +163,7 @@ function getProblemMap() {
 }
 
 function diffBadgeClass(diff) {
-  if (diff === "Cơ bản") return "badge-easy";
+  if (diff === "Cơ bản" || diff === "Dễ") return "badge-easy";
   if (diff === "Trung bình") return "badge-medium";
   return "badge-hard";
 }
@@ -189,7 +189,7 @@ window.editExamTargetDate = async function () {
 
 function updateTopStats() {
   const s = state.bootstrap.stats;
-  document.getElementById("nav-total-count").textContent = s.total;
+  document.getElementById("nav-total-count").textContent = state.bootstrap.problems.length;
   document.getElementById("top-ac-progress").textContent = `${s.solved}/${s.total}`;
 
   const dateStr = getExamTargetDateStr();
@@ -1275,6 +1275,7 @@ function renderProblemTable() {
     if (topic !== "all" && p.topic !== topic) return false;
     if (pattern !== "all" && p.pattern !== pattern) return false;
     if (eloBand !== "all") {
+      if (!p.elo) return false;
       const elo = Number(p.elo || 1200);
       if (eloBand === "easy" && elo >= 1100) return false;
       if (eloBand === "med" && (elo < 1100 || elo >= 1400)) return false;
@@ -1282,12 +1283,12 @@ function renderProblemTable() {
       if (eloBand === "vhard" && elo < 1700) return false;
     }
     if (status === "solved" && !p.status?.solved) return false;
-    if (status === "unsolved" && p.status?.solved) return false;
+    if (status === "unsolved" && (p.judge_available === false || p.status?.solved)) return false;
     if (status === "mistakes" && (!mistakes[p.id] || mistakes[p.id].resolved)) return false;
     if (status === "mistakes_all" && !mistakes[p.id]) return false;
-    if (year !== "all" && !p.exam_tags.some((t) => t.includes(year))) return false;
+    if (year !== "all" && p.source?.contest_id !== year && !p.exam_tags.some((t) => t.includes(year))) return false;
     if (q) {
-      const hay = `${p.id} ${p.title} ${p.pattern || ""} ${p.exam_tags.join(" ")} ${TOPIC_LABELS[p.topic] || ""}`.toLowerCase();
+      const hay = `${p.id} ${p.title} ${p.source?.code || ""} ${p.source?.contest_id || ""} ${p.pattern || ""} ${p.exam_tags.join(" ")} ${TOPIC_LABELS[p.topic] || ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1312,8 +1313,9 @@ function renderProblemTable() {
       const mistakeBadge = mRec && !mRec.resolved
         ? `<span class="badge badge-mistake" title="${esc(mRec.note || "Trong sổ lỗi")}">${esc(mRec.tag || "Sổ lỗi")} (${mRec.fail_count})</span>`
         : "";
-      const trackBadge =
-        p.track === "midterm"
+      const trackBadge = p.source
+        ? `<span class="badge badge-exam">HUSTack</span>`
+        : p.track === "midterm"
           ? `<span class="badge badge-midterm">Giữa kỳ</span>`
           : p.allow_midterm
           ? `<span class="badge badge-midterm">GK + CK</span>`
@@ -1324,16 +1326,21 @@ function renderProblemTable() {
       const tagsHtml = (p.exam_tags || [])
         .map((t) => `<span class="badge badge-exam">${esc(t)}</span>`)
         .join("");
-      const testBadge = p.has_official_tests
+      const testBadge = p.judge_available === false
+        ? `<span class="muted small">Chạy thử</span>`
+        : p.has_official_tests
         ? `<span class="badge badge-official">${p.test_count} test đề gốc</span>`
-        : `<span class="badge badge-gen">${p.test_count} test chuẩn hóa</span>`;
+        : `<span class="badge badge-gen">${p.test_count} ${p.source ? "test tự sinh" : "test chuẩn hóa"}</span>`;
+      const problemMeta = p.source
+        ? `<code>${esc(p.source.problem_id)}</code>`
+        : `<code>${esc(p.id)}</code> · ${p.time_limit_ms} ms ${p.has_checker ? "· Checker đa nghiệm" : ""}`;
 
       return `
         <tr>
           <td>${stHtml}${mistakeBadge ? `<div style="margin-top:4px;">${mistakeBadge}</div>` : ""}</td>
           <td>
             <div style="font-weight:600;cursor:pointer;" onclick="openProblem('${p.id}')">${esc(p.title)}</div>
-            <div class="muted small"><code>${esc(p.id)}</code> · ${p.time_limit_ms} ms ${p.has_checker ? "· Checker đa nghiệm" : ""}</div>
+            <div class="muted small">${problemMeta}</div>
           </td>
           <td>
             <div>${trackBadge}${slotBadge}</div>
@@ -1420,9 +1427,22 @@ window.openProblem = async function (pid) {
   const prob = await apiGet(`/api/problem/${encodeURIComponent(pid)}`);
   state.currentProblem = prob;
 
+  const canJudge = prob.judge_available !== false;
+  const sourceLink = document.getElementById("arena-source-link");
+  const sourceUrl = prob.source?.url;
+  const hasSourceLink = sourceUrl?.startsWith("https://hustack.soict.ai/");
+  if (hasSourceLink) sourceLink.href = sourceUrl;
+  else sourceLink.removeAttribute("href");
+  sourceLink.classList.toggle("hidden", !hasSourceLink);
+  document.getElementById("btn-submit").classList.toggle("hidden", !canJudge);
+  document.getElementById("btn-stress-test").classList.toggle("hidden", !canJudge || Boolean(prob.source && !prob.has_gen));
+
   document.getElementById("arena-title").textContent = prob.title;
+  const trackBadge = prob.source
+    ? `<span class="badge badge-exam">HUSTack</span>`
+    : `<span class="badge ${prob.track === "midterm" || prob.allow_midterm ? "badge-midterm" : "badge-final"}">${prob.track === "midterm" ? "Giữa kỳ" : prob.allow_midterm ? "Giữa kỳ & Cuối kỳ" : "Cuối kỳ"}</span>`;
   document.getElementById("arena-badges").innerHTML = `
-    <span class="badge ${prob.track === "midterm" || prob.allow_midterm ? "badge-midterm" : "badge-final"}">${prob.track === "midterm" ? "Giữa kỳ" : prob.allow_midterm ? "Giữa kỳ & Cuối kỳ" : "Cuối kỳ"}</span>
+    ${trackBadge}
     ${prob.midterm_slot ? `<span class="badge badge-slot">GK Câu ${prob.midterm_slot}</span>` : ""}
     ${prob.elo ? `<span class="badge badge-elo">Elo ${prob.elo}</span>` : ""}
     <span class="badge ${diffBadgeClass(prob.difficulty)}">${esc(prob.difficulty)}</span>
@@ -1432,13 +1452,21 @@ window.openProblem = async function (pid) {
   document.getElementById("arena-exam-tags").innerHTML = (prob.exam_tags || [])
     .map((t) => `<span class="badge badge-exam">${esc(t)}</span>`)
     .join("");
-  document.getElementById("arena-tl").textContent = `Time Limit: ${prob.time_limit_ms} ms · ${prob.test_count} test cases`;
+  document.getElementById("arena-tl").textContent = canJudge
+    ? `Time Limit: ${prob.time_limit_ms} ms · ${prob.test_count} ${prob.source ? "test tự sinh" : "test cases"}`
+    : "Chưa có bộ test chấm cục bộ";
 
   document.getElementById("btn-open-theory").onclick = () => openTheoryChapter(prob.theory_chapter || "chap1");
 
-  document.getElementById("prob-statement").innerHTML = renderProse(prob.statement);
-  document.getElementById("prob-input").innerHTML = renderProse(prob.input_spec);
-  document.getElementById("prob-output").innerHTML = renderProse(prob.output_spec);
+  const statement = document.getElementById("prob-statement");
+  statement.classList.toggle("contest-statement", Boolean(prob.source));
+  if (prob.source) statement.textContent = prob.statement;
+  else statement.innerHTML = renderProse(prob.statement);
+  for (const [id, spec] of [["prob-input", prob.input_spec], ["prob-output", prob.output_spec]]) {
+    const element = document.getElementById(id);
+    element.parentElement.classList.toggle("hidden", Boolean(prob.source) && !spec);
+    element.innerHTML = renderProse(spec);
+  }
 
   const samplesHtml = (prob.samples || [])
     .map(
@@ -1455,7 +1483,9 @@ window.openProblem = async function (pid) {
       </div>`
     )
     .join("");
-  document.getElementById("prob-samples").innerHTML = samplesHtml || `<p class="muted">Không có sample đính kèm — xem ở tab Thư mục Test.</p>`;
+  const noSamples = canJudge ? "Không có ví dụ đính kèm. Xem tab Bộ Test." : "Đề gốc chưa có cặp Input/Output mẫu.";
+  document.getElementById("prob-samples").innerHTML = samplesHtml || `<p class="muted">${noSamples}</p>`;
+  document.getElementById("btn-copy-sample1").classList.toggle("hidden", Boolean(prob.source) && !prob.samples?.length);
 
   // Huong dan giai mo dan tung tang
   renderGuideLadder(prob);
@@ -1508,8 +1538,8 @@ window.openProblem = async function (pid) {
     if (theoryBtn) theoryBtn.classList.add("hidden");
   } else {
     if (mindsetTabBtn) mindsetTabBtn.innerHTML = "Hướng dẫn giải";
-    if (testsTabBtn) testsTabBtn.classList.remove("hidden");
-    if (theoryBtn) theoryBtn.classList.remove("hidden");
+    if (testsTabBtn) testsTabBtn.classList.toggle("hidden", !canJudge);
+    if (theoryBtn) theoryBtn.classList.toggle("hidden", !prob.theory_chapter);
   }
   renderArenaExamStrip();
 
@@ -1522,7 +1552,9 @@ window.openProblem = async function (pid) {
   document.getElementById("sample-output").textContent = 'Nhấn "Chạy thử" (Ctrl+Enter) để biên dịch và thực thi với Input bên trái.';
   document.getElementById("sample-run-meta").textContent = "";
   document.getElementById("verdict-pill-badge").innerHTML = "";
-  document.getElementById("verdict-container").innerHTML = `<div class="muted center-empty">Nhấn <strong>Nộp bài</strong> (Ctrl+Shift+Enter) để chấm trên toàn bộ ${prob.test_count} test case.</div>`;
+  document.getElementById("verdict-container").innerHTML = canJudge
+    ? `<div class="muted center-empty">Nhấn <strong>Nộp bài</strong> (Ctrl+Shift+Enter) để chấm trên toàn bộ ${prob.test_count} test case.</div>`
+    : `<div class="muted center-empty">Mở đề gốc trên HUSTack để nộp bài.</div>`;
   setLeftTab("statement");
   setRightTab("sample");
 };
@@ -1944,7 +1976,7 @@ async function runSample() {
 }
 
 async function submitSolution() {
-  if (!state.currentProblem || state.busyJudge) return;
+  if (!state.currentProblem || state.currentProblem.judge_available === false || state.busyJudge) return;
   state.busyJudge = true;
   const btn = document.getElementById("btn-submit");
   btn.disabled = true;
@@ -1988,7 +2020,7 @@ async function submitSolution() {
 }
 
 async function runStressTest() {
-  if (!state.currentProblem || state.busyJudge) return;
+  if (!state.currentProblem || state.currentProblem.judge_available === false || state.busyJudge) return;
   const pid = state.currentProblem.id;
   const summary = state.bootstrap?.problems?.find((x) => x.id === pid);
   if (summary && !summary.has_gen) {
@@ -2498,7 +2530,7 @@ window.startRandomExam = async function (track) {
     console.warn("Fallback to client-side random exam generator:", err);
   }
 
-  const allProbs = state.bootstrap?.problems || [];
+  const allProbs = (state.bootstrap?.problems || []).filter((p) => p.track !== "practice" && p.judge_available !== false);
   const isMid = track === "midterm";
   const pool = isMid
     ? allProbs.filter(
