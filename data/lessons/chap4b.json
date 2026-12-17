@@ -157,7 +157,7 @@
         {
           "type": "heading",
           "level": 4,
-          "text": "2. Bài toán mẫu 1A: Leo cầu thang (`gk-climbing-stairs`, Giữa kỳ 2024.1)"
+          "text": "2. Bài toán mẫu 1A: Leo cầu thang (`gk-climbing-stairs`, đề 2024.1)"
         },
         {
           "type": "prose",
@@ -216,7 +216,7 @@
         {
           "type": "heading",
           "level": 4,
-          "text": "3. Bài toán mẫu 1B: Chọn tập con tổng lớn nhất không có 2 phần tử kề nhau (`gk-no-2-adjacent`, Giữa kỳ 2022.1)"
+          "text": "3. Bài toán mẫu 1B: Chọn tập con tổng lớn nhất không có 2 phần tử kề nhau (`gk-no-2-adjacent`, đề 2022.1)"
         },
         {
           "type": "prose",
@@ -1139,7 +1139,7 @@
         },
         {
           "type": "prose",
-          "text": "Xét bài toán **Tìm đường đến kho báu (`gk-treasure-grid`, Giữa kỳ 2023.1)**: đi từ `(1, 1)` đến `(n, m)`, tại `(i, j)` có chi phí `a[i][j]` (có thể **âm**, riêng `0` là vật cản), mỗi bước chỉ được đi sang phải `(i, j + 1)`, xuống dưới `(i + 1, j)` hoặc chéo xuống phải `(i + 1, j + 1)`."
+          "text": "Xét bài toán **Tìm đường đến kho báu (`gk-treasure-grid`, đề 2023.1)**: đi từ `(1, 1)` đến `(n, m)`, tại `(i, j)` có chi phí `a[i][j]` (có thể **âm**, riêng `0` là vật cản), mỗi bước chỉ được đi sang phải `(i, j + 1)`, xuống dưới `(i + 1, j)` hoặc chéo xuống phải `(i + 1, j + 1)`."
         },
         {
           "type": "list",
@@ -1191,7 +1191,7 @@
       "when": [
         "(Máy trạng thái) Đầu tư chứng khoán tối đa `K` lần giao dịch (`ck-stock-k-transactions`).",
         "(DP Trên đoạn - Chủ yếu Cuối kỳ) Xâu con đối xứng dài nhất (`ck-longest-palindrome-subseq`), cắt khối đá 3D (`ck-stone-castle-3d`), chia đoạn cân bằng (`ck-equal-freq-binning`).",
-        "(Mở rộng Cuối kỳ - Không thi Giữa kỳ) Chọn ô không kề trên bảng mỏng (`hs-pick-non-adj-table`), Bitmask TSP (`lec10`)."
+        "(Mở rộng Cuối kỳ) Chọn ô không kề trên bảng mỏng (`hs-pick-non-adj-table`), Bitmask TSP (`lec10`)."
       ],
       "idea": "Nhóm tổng hợp các mô hình DP phát triển (rất hay gặp ở Câu 4–5 Cuối kỳ):\n1. **DP Máy trạng thái (`ck-stock-k-transactions`):** Giữ hai mảng `hold[t]` (đang cầm cổ phiếu, khởi tạo `-4e18`) và `cash[t]` (đang cầm tiền mặt, khởi tạo `0`). Mẹo tối ưu: nếu `2 * k >= n`, giao dịch thoải mái bằng cách cộng mọi chênh lệch dương.\n2. **DP Trên đoạn (`dp[l][r]`):** Trạng thái mô tả kết quả tối ưu trên đoạn `[l..r]`. Luôn duyệt theo **độ dài đoạn `len` tăng dần** từ `2..n` để mọi đoạn con ngắn hơn (`[l+1..r-1]`, `[l+1..r]`, `[l..r-1]`) đều đã tính xong.\n3. **Bitmask DP (chỉ Cuối kỳ):** Dùng `mask` `m` bit để biểu diễn tập con các hàng/đỉnh đã chọn hoặc đã thăm.",
       "steps": [
@@ -1394,7 +1394,7 @@
               "subcodes": []
             },
             {
-              "text": "Trong đề thi **Thuật toán ứng dụng (TTUD)**, Quy hoạch động **chắc chắn xuất hiện ở Câu 4** (2,0 điểm) trong cả đề Giữa kỳ và đề Cuối kỳ, và thường xuất hiện dưới dạng nâng cao (DP trên đoạn, Bitmask DP, DP trên cây) ở **Câu 5 Cuối kỳ**.",
+              "text": "Ôn DP một chiều, ba lô và dãy con trước khi chuyển sang DP trên đoạn, tập con và cây.",
               "subitems": [],
               "subcodes": []
             }
@@ -1446,19 +1446,19 @@
               "**Nhóm 1: DP Tuyến tính 1 chiều (Tiền tố & Trạng thái tại bước `i`)**",
               "`dp[i]` (hoặc `dp[i][state]`) mô tả đáp án trên tiền tố 1..i với tập bước chuyển cố định lân cận i-1, i-2, ...",
               "**[BẮT BUỘC]**",
-              "Giữa kỳ & Cuối kỳ"
+              "Cuối kỳ"
             ],
             [
               "**Nhóm 2: DP Chọn / Không chọn, Ba lô (Knapsack) & Đổi tiền**",
               "`dp[i][w]` (thu gọn `dp[w]`): xét i đối tượng đầu với tổng trọng lượng/ngân sách/tổng mục tiêu w",
               "**[BẮT BUỘC]**",
-              "Giữa kỳ & Cuối kỳ"
+              "Cuối kỳ"
             ],
             [
               "**Nhóm 3: DP Dãy con phụ thuộc tiền nhiệm (LIS & Biến thể)**",
               "`dp[i]` là dãy con tốt nhất **kết thúc bắt buộc tại i**, tìm tiền nhiệm j < i thỏa điều kiện trên dãy",
               "**[BẮT BUỘC]**",
-              "Giữa kỳ & Cuối kỳ"
+              "Cuối kỳ"
             ],
             [
               "**Nhóm 4: DP trên Hai dãy / Hai xâu (`dp[i][j]`)**",
@@ -1470,7 +1470,7 @@
               "**Nhóm 5: DP trên Lưới 2 chiều một hướng đi (Grid DAG DP)**",
               "`dp[i][j]` là tổng/số cách tốt nhất khi đi tới ô `(i, j)` theo các hướng tiến không tạo chu trình",
               "**[BẮT BUỘC]**",
-              "Giữa kỳ & Cuối kỳ"
+              "Cuối kỳ"
             ],
             [
               "**Nhóm 6: DP Máy trạng thái & DP Trên đoạn / Chia đoạn**",
@@ -1482,7 +1482,7 @@
               "**Nhóm 7 (Mở rộng Cuối kỳ): Bitmask DP & Tree DP**",
               "`dp[mask][u]` với n ≤ 20 hoặc `dp[u]` tính từ cây con qua DFS",
               "**[NÂNG CAO — CHỈ CUỐI KỲ]**",
-              "**Tuyệt đối không thi Giữa kỳ**"
+              "**Nâng cao cuối kỳ**"
             ]
           ]
         },
@@ -1818,12 +1818,12 @@
   "post_sections": [
     {
       "id": "dp-final-ext",
-      "title": "Mở rộng Cuối kỳ (Ngoài phạm vi Giữa kỳ): Bitmask DP & Tree DP",
+      "title": "Mở rộng Cuối kỳ: Bitmask DP & Tree DP",
       "blocks": [
         {
           "type": "callout",
           "tone": "warn",
-          "text": "**Cảnh báo phạm vi:** Hai kỹ thuật dưới đây (`Bitmask DP` và `Tree DP`) **không thi ở Giữa kỳ**. Bạn chỉ cần học chúng trong **Pha B** sau khi đã thi xong Giữa kỳ."
+          "text": "Ôn Bitmask DP và Tree DP sau khi đã nắm chắc cách xác định trạng thái và thứ tự chuyển."
         },
         {
           "type": "heading",

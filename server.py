@@ -1,8 +1,11 @@
 import os
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import re
 import sys
 import json
 import glob
+import gzip
 import time
 import random
 import shutil
@@ -194,8 +197,21 @@ def init_db():
             updated_at TEXT NOT NULL
         )
     """)
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS judge_jobs (
+            id INTEGER PRIMARY KEY, pid TEXT NOT NULL, session TEXT NOT NULL,
+            submitted REAL NOT NULL, release_at REAL NOT NULL, code TEXT NOT NULL,
+            result TEXT, submission_id INTEGER, error TEXT, acknowledged INTEGER DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS unread_jobs ON judge_jobs(id) WHERE acknowledged=0;
+        CREATE UNIQUE INDEX IF NOT EXISTS pending_problem ON judge_jobs(pid)
+            WHERE submission_id IS NULL AND error IS NULL;
+    """)
+    conn.execute("UPDATE judge_jobs SET error=?, code='' WHERE result IS NULL AND error IS NULL AND submission_id IS NULL",
+                 ("Máy chấm đã khởi động lại. Hãy nộp lại bài.",))
     conn.commit()
     conn.close()
+    publish_ready()
 
 
 def safe_pid(pid):
@@ -252,11 +268,51 @@ def load_contest_test_packs():
         }
 
 
+TRAINING_TOPICS = {
+    "graph-traversal": ("phienbanphattrienphanmem-luonghvd", "onhiemnguonnuoc-luonghvd",
+                        "trungtamdieuphoi-luonghvd", "MAZE"),
+    "graph-advanced": ("PRAP", "COUNT_SPANNING_TREE", "TSP_DYN_SEC"),
+    "branch-bound": ("BCA", "BCA_LARGE", "TAXI", "MIN_MAX_VRP_V2024", "TSP_TIME_WINDOWS",
+                     "PROJECT_SCHED_ASSIGN", "STAFF_ROUTE_MANTENANCE_LARGE", "CVRP_NOT_EMPTY_ROUTE",
+                     "TIMETABLE_ASSIGN_SLOT_ROOM_2_CLASS"),
+    "backtrack-gen": ("QUEEN_LARGE", "puzzle_8number_2", "COUNT_INTEGER_LINEAR_EQUATION",
+                      "DIGITS_ICT_K62", "GEN_C_K_N", "GEN_K_NUM_NON_DESC_SUM_EQ_N"),
+    "dp-1d": ("MAX_SBUSEQ",),
+    "dp-knapsack": ("REPRESENTATION_N_SUM",),
+    "geometry": ("MIN_BOUNDING_RECT", "GEOMETRY_CHECK_CONVEX_HULL", "GEOMETRY_COMPUTE_CONVEX_HULL"),
+    "math": ("SIMPLEX_TABULAR", "MULTIPLICATION_BIG_NUM"),
+    "stl-basic": ("NEXT_DATE_TIME", "TELCO_BASIC_QUERY", "TOP_SIGNAL", "CODE_GEN_STD_DBMS",
+                  "CHECK_TSP_PRECEDENCE", "KEY_GEN_DB"),
+}
+
+TRAINING_HINTS = {
+    "GEN_C_K_N": ["Cần k số tăng dần. Mỗi tiền tố chỉ nối thêm số lớn hơn phần tử cuối.",
+                  "Ở vị trí i từ 1, thử từ last+1 đến n−k+i. Đủ k số thì in rồi quay lui.",
+                  "Với k=n chỉ có một dòng. Đọc k trước n và duyệt ứng viên tăng dần."],
+    "BCA": ["Tạo danh sách giáo viên cho từng môn và ma trận xung đột.",
+            "Gán môn ít lựa chọn trước. Thử giáo viên hợp lệ, tăng tải, đệ quy rồi hoàn tác.",
+            "Nếu tải mới đạt best thì nhánh này không cải thiện. In −1 khi hết nhánh mà chưa có nghiệm."],
+    "TAXI": ["Sức chứa một người nên sau khi đón i phải đi thẳng đến i+n.",
+             "Duyệt thứ tự đón. DP theo tập khách đã trả và khách cuối cùng, cộng chi phí đến điểm đón và trả kế tiếp.",
+             "Tính cạnh từ kho tới khách đầu và từ lần trả cuối về kho. Thử n=1."],
+    "MAX_SBUSEQ": ["Đoạn cần tìm phải liên tiếp và có ít nhất một phần tử.",
+                   "Gọi end là tổng tốt nhất kết thúc ở vị trí hiện tại. Chọn bắt đầu mới hoặc nối vào đoạn trước.",
+                   "Khởi tạo end và best bằng phần tử đầu, thử dãy toàn âm. Chỉ cần một lần duyệt."],
+    "MAZE": ["Mỗi bước có cùng chi phí. BFS từ ô xuất phát cho khoảng cách ngắn nhất.",
+             "Đưa các ô trống kề chưa thăm vào hàng đợi. Khi tới biên, cộng một bước ra ngoài.",
+             "Ô xuất phát ở biên cho đáp án 1. Hết hàng đợi vẫn chưa tới biên thì in −1."],
+    "trungtamdieuphoi-luonghvd": ["Tính tổng khoảng cách từ gốc 0 và kích thước từng cây con.",
+                                "Đổi gốc từ u sang con v làm size[v] đỉnh gần hơn một bước, các đỉnh còn lại xa hơn một bước.",
+                                "ans[v] = ans[u] + n − 2 × size[v]. Dùng long long và tránh đệ quy sâu trên cây dây."],
+}
+
+
 @lru_cache(maxsize=1)
 def load_contest_problems():
     with open(TRAINING_CONTEST_FILE, encoding="utf-8-sig") as f:
         contest = json.load(f)
     problems = {}
+    topics = {pid: topic for topic, ids in TRAINING_TOPICS.items() for pid in ids}
     aliases = load_contest_aliases()
     packs = load_contest_test_packs()
     levels = {"Easy": "Dễ", "Medium": "Trung bình", "Hard": "Khó"}
@@ -271,7 +327,9 @@ def load_contest_problems():
             "id": pid,
             "title": entry["name"],
             "track": "practice",
-            "topic": "",
+            "topic": topics.get(source_id, "stl-basic"),
+            "hints": TRAINING_HINTS.get(source_id, []),
+            "has_guide": source_id in TRAINING_HINTS,
             "difficulty": levels.get(entry["level"], entry["level"]),
             "exam_tags": [],
             "time_limit_ms": 2000,
@@ -300,7 +358,18 @@ def problem_exists(pid):
     return bool(safe_pid(pid) or get_contest_problem(pid))
 
 
-def load_all_problem_summaries():
+def practice_metadata(meta):
+    # Keep original IDs and source files so existing progress and drafts still resolve.
+    if meta.get("track") == "midterm":
+        meta["track"] = "foundation"
+    meta.pop("allow_midterm", None)
+    meta.pop("midterm_slot", None)
+    meta["exam_tags"] = [re.sub(r"(?i)^(?:GK|Giữa k[ỳì])\b", "Đề", tag)
+                         for tag in meta.get("exam_tags", [])]
+    return meta
+
+@lru_cache(maxsize=1)
+def cached_summaries():
     items = []
     if not os.path.isdir(PROBLEMS_DIR):
         return items
@@ -308,7 +377,7 @@ def load_all_problem_summaries():
         meta_path = os.path.join(PROBLEMS_DIR, pid, "meta.json")
         if os.path.isfile(meta_path):
             with open(meta_path, "r", encoding="utf-8") as f:
-                m = json.load(f)
+                m = practice_metadata(json.load(f))
             pattern = ""
             guide_path = os.path.join(PROBLEMS_DIR, pid, "guide.json")
             if os.path.isfile(guide_path):
@@ -325,6 +394,7 @@ def load_all_problem_summaries():
                 "topic": m["topic"],
                 "pattern": pattern,
                 "has_gen": has_gen,
+                "has_guide": os.path.isfile(guide_path),
                 "difficulty": m["difficulty"],
                 "elo": m.get("elo", 1200),
                 "exam_tags": m.get("exam_tags", []),
@@ -333,17 +403,19 @@ def load_all_problem_summaries():
                 "has_checker": m.get("has_checker", False),
                 "test_count": m.get("test_count", 0),
                 "theory_chapter": m.get("theory_chapter", "chap1"),
-                "midterm_slot": m.get("midterm_slot"),
-                "allow_midterm": bool(m.get("allow_midterm", False)),
                 "subtags": m.get("subtags", []),
             })
     return items
 
 
+def load_all_problem_summaries():
+    return [dict(item) for item in cached_summaries()]
+
+
 def load_problem_bank_summaries():
     local = load_all_problem_summaries()
     return local + [
-        {key: value for key, value in meta.items() if key not in ("statement", "samples")}
+        {key: value for key, value in meta.items() if key not in ("statement", "samples", "hints")}
         for meta in load_contest_problems().values()
     ]
 
@@ -395,7 +467,7 @@ def compile_cpp(code, tmpdir, name="main"):
 
 def compute_stats(problems, status_map):
     total = solved = 0
-    midterm_total = midterm_solved = final_total = final_solved = 0
+    foundation_total = foundation_solved = final_total = final_solved = 0
     by_topic = {}
     for p in problems:
         if not p.get("judge_available", True):
@@ -405,10 +477,10 @@ def compute_stats(problems, status_map):
         is_ac = bool(st.get("solved", 0))
         if is_ac:
             solved += 1
-        if p["track"] == "midterm":
-            midterm_total += 1
+        if p["track"] == "foundation":
+            foundation_total += 1
             if is_ac:
-                midterm_solved += 1
+                foundation_solved += 1
         elif p["track"] == "final":
             final_total += 1
             if is_ac:
@@ -424,8 +496,8 @@ def compute_stats(problems, status_map):
     return {
         "total": total,
         "solved": solved,
-        "midterm_total": midterm_total,
-        "midterm_solved": midterm_solved,
+        "foundation_total": foundation_total,
+        "foundation_solved": foundation_solved,
         "final_total": final_total,
         "final_solved": final_solved,
         "by_topic": by_topic,
@@ -483,7 +555,7 @@ def judge_run_sample(pid, code, custom_input):
             }, 200
 
 
-def judge_submit(pid, code):
+def evaluate_submission(pid, code):
     pdir = safe_pid(pid)
     if pdir:
         with open(os.path.join(pdir, "meta.json"), "r", encoding="utf-8") as f:
@@ -634,8 +706,14 @@ def judge_submit(pid, code):
                     })
             verdict = overall
 
-    ts = now_iso()
-    conn = get_db()
+    return {"problem_id": pid, "verdict": verdict, "passed": passed, "total": total,
+            "max_time_ms": max_time, "compile_error": cerr, "details": details}, 200
+
+
+def record_submission(conn, code, result, ts):
+    pid = result["problem_id"]
+    verdict, passed, total = result["verdict"], result["passed"], result["total"]
+    max_time, cerr, details = result["max_time_ms"], result["compile_error"], result["details"]
     cur = conn.cursor()
     cur.execute(
         """
@@ -687,32 +765,99 @@ def judge_submit(pid, code):
             "UPDATE mistakes SET resolved = 1, updated_at = ? WHERE problem_id = ?",
             (ts, pid),
         )
-    conn.commit()
+    return sub_id
 
-    # Recompute stats + recent history
-    cur.execute("SELECT * FROM problem_status")
-    status_map = {r["problem_id"]: dict(r) for r in cur.fetchall()}
-    cur.execute("SELECT * FROM mistakes WHERE problem_id = ?", (pid,))
-    mrow = cur.fetchone()
-    mistake_rec = dict(mrow) if mrow else None
-    problems = load_problem_bank_summaries()
-    stats = compute_stats(problems, status_map)
-    conn.close()
 
-    return {
-        "submission_id": sub_id,
-        "problem_id": pid,
-        "verdict": verdict,
-        "passed": passed,
-        "total": total,
-        "max_time_ms": max_time,
-        "compile_error": cerr,
-        "details": details,
-        "created_at": ts,
-        "problem_status": status_map.get(pid),
-        "mistake": mistake_rec,
-        "stats": stats,
-    }, 200
+def result_with_status(conn, result):
+    pid = result["problem_id"]
+    statuses = {row["problem_id"]: dict(row) for row in conn.execute("SELECT * FROM problem_status")}
+    mistake = conn.execute("SELECT * FROM mistakes WHERE problem_id=?", (pid,)).fetchone()
+    return dict(result, problem_status=statuses.get(pid), mistake=dict(mistake) if mistake else None,
+                stats=compute_stats(load_problem_bank_summaries(), statuses))
+
+
+def judge_submit(pid, code):
+    result, status = evaluate_submission(pid, code)
+    if status != 200:
+        return result, status
+    with closing(get_db()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        result["created_at"] = now_iso()
+        result["submission_id"] = record_submission(conn, code, result, result["created_at"])
+        return result_with_status(conn, result), 200
+
+
+judge_workers = ThreadPoolExecutor(max_workers=2)
+
+
+def publish_ready():
+    with closing(get_db()) as conn, conn:
+        due = conn.execute("""SELECT 1 FROM judge_jobs WHERE submission_id IS NULL
+            AND result IS NOT NULL AND release_at<=? AND error IS NULL LIMIT 1""", (time.time(),)).fetchone()
+        if not due:
+            return
+        conn.execute("BEGIN IMMEDIATE")
+        jobs = conn.execute("""SELECT * FROM judge_jobs WHERE submission_id IS NULL
+            AND result IS NOT NULL AND release_at<=? AND error IS NULL""", (time.time(),)).fetchall()
+        for job in jobs:
+            result = json.loads(job["result"])
+            ts = datetime.fromtimestamp(job["submitted"]).isoformat(timespec="seconds")
+            sub_id = record_submission(conn, job["code"], result, ts)
+            conn.execute("UPDATE judge_jobs SET submission_id=?, code='', result=NULL WHERE id=?", (sub_id, job["id"]))
+
+
+def run_job(job_id, pid, code):
+    try:
+        result, status = evaluate_submission(pid, code)
+        if status != 200:
+            raise ValueError(result["error"])
+        with closing(get_db()) as conn, conn:
+            conn.execute("UPDATE judge_jobs SET result=? WHERE id=?", (json.dumps(result), job_id))
+        publish_ready()
+    except Exception as exc:
+        with closing(get_db()) as conn, conn:
+            conn.execute("UPDATE judge_jobs SET error=?, code='' WHERE id=? AND submission_id IS NULL",
+                         (str(exc) or "Lỗi máy chấm", job_id))
+
+
+def enqueue_submission(body):
+    now = time.time()
+    pid, code = body.get("problem_id"), body.get("code")
+    session = body.get("session", "")
+    if not problem_exists(pid) or not isinstance(code, str) or not isinstance(session, str):
+        return {"error": "Dữ liệu bài nộp không hợp lệ"}, 400
+    deadline = body.get("deadline")
+    if session and (not isinstance(deadline, (int, float)) or now * 1000 >= deadline):
+        return {"error": "Đã hết thời gian thi"}, 400
+    key = "exam_delay_sec" if session else "practice_delay_sec"
+    with closing(get_db()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        setting = conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+        delay = int(setting[0]) if setting else 0
+        try:
+            job_id = conn.execute("""INSERT INTO judge_jobs(pid, session, submitted, release_at, code)
+                VALUES(?,?,?,?,?)""", (pid, session, now, now + delay, code)).lastrowid
+        except sqlite3.IntegrityError:
+            return {"error": "Bài này đang chấm"}, 409
+    judge_workers.submit(run_job, job_id, pid, code)
+    return {"id": job_id}, 202
+
+
+def job_updates():
+    publish_ready()
+    with closing(get_db()) as conn:
+        jobs = []
+        for row in conn.execute("""SELECT id,pid,session,submission_id,error FROM judge_jobs
+                WHERE acknowledged=0 ORDER BY id"""):
+            job = dict(row)
+            if row["submission_id"]:
+                result = dict(conn.execute("""SELECT id AS submission_id,problem_id,verdict,passed,total,
+                    max_time_ms,compile_error,details_json,created_at FROM submissions WHERE id=?""",
+                    (row["submission_id"],)).fetchone())
+                result["details"] = json.loads(result.pop("details_json"))
+                job["result"] = result_with_status(conn, result)
+            jobs.append(job)
+        return jobs
 
 
 def judge_stress_test(pid, code, max_iters=60):
@@ -825,42 +970,6 @@ def judge_stress_test(pid, code, max_iters=60):
     return {"status": "PASSED", "iters": tested}, 200
 
 
-MIDTERM_SLOT_BANDS = {
-    "easy": {
-        1: (800, 900),
-        2: (950, 1100),
-        3: (950, 1300),
-        4: (950, 1300),
-    },
-    "standard": {
-        1: (800, 950),
-        2: (950, 1250),
-        3: (1100, 1650),
-        4: (1150, 1550),
-    },
-    "hard": {
-        1: (850, 1150),
-        2: (1050, 1400),
-        3: (1300, 1850),
-        4: (1350, 1950),
-    },
-}
-
-MIDTERM_AVG_TARGETS = {
-    "easy": (950, 1150),
-    "standard": (1120, 1320),
-    "hard": (1320, 1600),
-}
-
-MIDTERM_STD_TOPICS = {
-    1: {"stl-basic", "two-pointers", "dp-1d"},
-    2: {"two-pointers", "prefix-sum", "stl-basic"},
-    3: {"backtrack-gen", "branch-bound"},
-    4: {"dp-1d", "dp-knapsack", "dp-subseq", "dp-grid"},
-}
-
-MIDTERM_SLOT_MINUTES = {1: 15, 2: 25, 3: 35, 4: 45}
-
 FINAL_SLOT_TOPICS = {
     1: {"stl-basic", "prefix-sum", "two-pointers", "greedy", "graph-traversal"},
     2: {"stl-basic", "prefix-sum", "two-pointers", "greedy", "graph-traversal", "graph-shortest-mst"},
@@ -900,34 +1009,6 @@ FINAL_AVG_TARGETS = {
 }
 
 
-MIDTERM_FORBIDDEN_GRAPH_IDS = {
-    "hs-count-spanning-trees-k",
-    "hs-bst-insertion",
-    "hs-linked-list-manip",
-    "hs-tree-manipulation",
-    "hs-family-tree",
-    "hs-store-search-graph",
-}
-
-
-def is_midterm_eligible(p):
-    pid = str(p.get("id", ""))
-    if pid in MIDTERM_FORBIDDEN_GRAPH_IDS:
-        return False
-    if p.get("theory_chapter") == "chap5" or str(p.get("topic", "")).startswith("graph"):
-        return False
-    title_low = str(p.get("title", "")).lower()
-    if any(kw in title_low for kw in ("đồ thị", "cây khung", "spanning tree", "dijkstra", "kruskal", "bipartite", "tarjan", "cây gia phả", "steiner", "luồng cực đại", "cặp ghép")):
-        return False
-    if p.get("allow_midterm"):
-        return p.get("midterm_slot") in (1, 2, 3, 4)
-    return (
-        p.get("track") == "midterm"
-        and not pid.startswith("ck-")
-        and p.get("midterm_slot") in (1, 2, 3, 4)
-    )
-
-
 def _query_avoid_sets(db_path, avoid_solved=True, avoid_recent=True):
     solved_ids = set()
     recent_ids = set()
@@ -950,7 +1031,7 @@ def _query_avoid_sets(db_path, avoid_solved=True, avoid_recent=True):
                 pass
         if avoid_recent:
             try:
-                cur.execute("SELECT problems_json FROM exam_history ORDER BY id DESC LIMIT 5")
+                cur.execute("SELECT problems_json FROM exam_history WHERE track IN ('final', 'final-drill') ORDER BY id DESC LIMIT 5")
                 for (pj,) in cur.fetchall():
                     try:
                         items = json.loads(pj or "[]")
@@ -989,13 +1070,8 @@ def _filter_band_with_widening(pool, band):
     return filtered if filtered else list(pool)
 
 
-def _is_valid_elo_progression(chosen, track="midterm"):
+def _is_valid_elo_progression(chosen):
     elos = [p.get("elo", 1200) for p in chosen]
-    if track == "midterm":
-        # 4-problem midterm: Q1 <= Q2 <= min(Q3, Q4); Q4 need not exceed Q3 (e.g. GK 2025.1 Matrix vs Knapsack)
-        if len(elos) != 4:
-            return False
-        return elos[0] <= elos[1] <= min(elos[2], elos[3])
     if len(elos) != 5:
         return False
     return elos[0] <= elos[1] <= elos[2] <= elos[3] < elos[4]
@@ -1006,25 +1082,6 @@ def _pick_from_slot(tiered_pool, avoid_ids):
     if fresh and random.random() < 0.85:
         return random.choice(fresh)
     return random.choice(tiered_pool)
-
-
-def _fallback_midterm_4_tuple(slot_pools, avoid_ids):
-    s1 = sorted(slot_pools[1], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
-    s2 = sorted(slot_pools[2], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
-    s3 = sorted(slot_pools[3], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
-    s4 = sorted(slot_pools[4], key=lambda p: (p["id"] in avoid_ids, p.get("elo", 1200)))
-    for p1 in s1:
-        for p2 in s2:
-            if p2["id"] == p1["id"] or p2["elo"] < p1["elo"]:
-                continue
-            for p3 in s3:
-                if p3["id"] in (p1["id"], p2["id"]) or p3["elo"] < p2["elo"]:
-                    continue
-                for p4 in s4:
-                    if p4["id"] in (p1["id"], p2["id"], p3["id"]) or p4["elo"] < p2["elo"]:
-                        continue
-                    return [p1, p2, p3, p4]
-    return None
 
 
 def _fallback_monotonic_tuple(slot_pools, avoid_ids, require_final_curriculum=False):
@@ -1061,20 +1118,16 @@ def _fallback_monotonic_tuple(slot_pools, avoid_ids, require_final_curriculum=Fa
 
 def generate_exam(params=None, db_path=DB_PATH):
     params = params or {}
-    track = str(params.get("track") or "midterm").strip().lower()
-    if track not in ("midterm", "final"):
+    track = str(params.get("track") or "final").strip().lower()
+    if track != "final":
         raise ValueError(f"Invalid track: {track}")
     preset_level = str(params.get("preset_level") or "standard").strip().lower()
     if preset_level not in ("easy", "standard", "hard", "custom"):
         raise ValueError(f"Invalid preset_level: {preset_level}")
-    archetype = str(params.get("archetype") or "standard_2025").strip().lower()
-    if archetype not in ("standard_2025", "variant_mix"):
-        archetype = "standard_2025"
-
     drill_slot = params.get("drill_slot")
     if drill_slot is not None:
         drill_slot = int(drill_slot)
-        if drill_slot not in (1, 2, 3, 4):
+        if drill_slot not in FINAL_SLOT_TOPICS:
             raise ValueError(f"Invalid drill_slot: {drill_slot}")
 
     avoid_solved = bool(params.get("avoid_solved", True))
@@ -1098,14 +1151,13 @@ def generate_exam(params=None, db_path=DB_PATH):
         "custom": "Tùy chỉnh",
     }
 
-    # Single-Slot Targeted Drill Mode (Midterm Câu 1..4)
+    slots = tuple(FINAL_SLOT_TOPICS)
+    slot_full = {s: [p for p in all_problems if p["topic"] in FINAL_SLOT_TOPICS[s]]
+                 for s in slots}
+    slot_full[5] = [p for p in slot_full[5] if p.get("elo", 1200) >= 1500] or slot_full[5]
+    bands = FINAL_SLOT_BANDS.get(preset_level)
     if drill_slot is not None:
-        base_pool = [p for p in all_problems if is_midterm_eligible(p) and p.get("midterm_slot") == drill_slot]
-        if archetype == "standard_2025":
-            std_filtered = [p for p in base_pool if p.get("topic") in MIDTERM_STD_TOPICS[drill_slot]]
-            if std_filtered:
-                base_pool = std_filtered
-        bands = MIDTERM_SLOT_BANDS.get(preset_level)
+        base_pool = slot_full[drill_slot]
         band = bands[drill_slot] if bands else (
             (target_min if target_min is not None else 800, target_max if target_max is not None else 1950)
         )
@@ -1113,77 +1165,38 @@ def generate_exam(params=None, db_path=DB_PATH):
         if not tiered:
             raise RuntimeError(f"Empty drill pool for slot={drill_slot}")
         chosen = _pick_from_slot(tiered, avoid_ids)
-        mins = int(params.get("duration_minutes") or MIDTERM_SLOT_MINUTES[drill_slot])
-        slot_names = {
-            1: "Câu 1 · Mảng & Đếm cơ bản",
-            2: "Câu 2 · 2 Con trỏ / Prefix Sum / STL",
-            3: "Câu 3 · Quay lui & Nhánh cận",
-            4: "Câu 4 · Quy hoạch động & Tối ưu",
-        }
+        mins = int(params.get("duration_minutes") or (12, 20, 25, 30, 33)[drill_slot - 1])
         return {
             "exam_id": f"drill-s{drill_slot}-{preset_level}-{int(time.time())}-{random.randint(100, 999)}",
-            "title": f"Luyện tốc độ {slot_names[drill_slot]} ({mins} phút · {level_labels[preset_level]})",
-            "track": "midterm",
+            "title": f"Luyện tốc độ Câu {drill_slot} cuối kỳ ({mins} phút · {level_labels[preset_level]})",
+            "track": "final",
             "mode": "drill",
             "drill_slot": drill_slot,
             "preset_level": preset_level,
-            "archetype": archetype,
+            "archetype": "final_5",
             "duration_seconds": mins * 60,
-            "weights": [2.5],
-            "max_score": 2.5,
+            "weights": [2.0],
+            "max_score": 2.0,
             "avg_elo": int(chosen.get("elo", 1200)),
             "problems": [chosen["id"]],
             "problem_details": [chosen],
             "teacher_intro": (
-                f"Chế độ Luyện tập trung {slot_names[drill_slot]}: hoàn thành trọn vẹn 1 bài chuẩn vị trí Câu {drill_slot} "
-                f"trong {mins} phút (thang 2.50 điểm, khóa gợi ý như thi thật)."
+                f"Chế độ Luyện tập trung Câu {drill_slot} cuối kỳ: hoàn thành trọn vẹn 1 bài chuẩn vị trí Câu {drill_slot} "
+                f"trong {mins} phút (thang 2 điểm, khóa gợi ý như thi thật)."
             ),
         }
 
-    if track == "midterm":
-        slots = (1, 2, 3, 4)
-        base_pool = [p for p in all_problems if is_midterm_eligible(p)]
-        slot_full = {}
-        for s in slots:
-            items = [p for p in base_pool if p.get("midterm_slot") == s]
-            if archetype == "standard_2025":
-                std_items = [p for p in items if p.get("topic") in MIDTERM_STD_TOPICS[s]]
-                if std_items:
-                    items = std_items
-            slot_full[s] = items
-        bands = MIDTERM_SLOT_BANDS.get(preset_level)
-        slot_tiered = {
-            s: _filter_band_with_widening(slot_full[s], bands[s] if bands else None)
-            for s in slots
-        }
-        avg_lo, avg_hi = MIDTERM_AVG_TARGETS.get(
-            preset_level,
-            (
-                target_min if target_min is not None else 1100,
-                target_max if target_max is not None else 1400,
-            ),
-        )
-    else:
-        slots = (1, 2, 3, 4, 5)
-        slot_full = {}
-        for s in slots:
-            allowed_topics = FINAL_SLOT_TOPICS[s]
-            pool = [p for p in all_problems if p.get("topic") in allowed_topics]
-            if s == 5:
-                pool = [p for p in pool if p.get("elo", 1200) >= 1500] or pool
-            slot_full[s] = pool
-        bands = FINAL_SLOT_BANDS.get(preset_level)
-        slot_tiered = {
-            s: _filter_band_with_widening(slot_full[s], bands[s] if bands else None)
-            for s in slots
-        }
-        avg_lo, avg_hi = FINAL_AVG_TARGETS.get(
-            preset_level,
-            (
-                target_min if target_min is not None else 1250,
-                target_max if target_max is not None else 1550,
-            ),
-        )
+    slot_tiered = {
+        s: _filter_band_with_widening(slot_full[s], bands[s] if bands else None)
+        for s in slots
+    }
+    avg_lo, avg_hi = FINAL_AVG_TARGETS.get(
+        preset_level,
+        (
+            target_min if target_min is not None else 1250,
+            target_max if target_max is not None else 1550,
+        ),
+    )
 
     if avg_lo > avg_hi:
         avg_lo, avg_hi = avg_hi, avg_lo
@@ -1200,15 +1213,14 @@ def generate_exam(params=None, db_path=DB_PATH):
         cand = [_pick_from_slot(slot_tiered[s], avoid_ids) for s in slots]
         if len({p["id"] for p in cand}) != prob_count:
             continue
-        if not _is_valid_elo_progression(cand, track=track):
+        if not _is_valid_elo_progression(cand):
             continue
-        if track == "final":
-            final_cnt = sum(
-                1 for p in cand
-                if p.get("track") == "final" or p.get("topic", "").startswith("graph")
-            )
-            if final_cnt < 2:
-                continue
+        final_cnt = sum(
+            1 for p in cand
+            if p.get("track") == "final" or p.get("topic", "").startswith("graph")
+        )
+        if final_cnt < 2:
+            continue
 
         avg_elo = sum(p.get("elo", 1200) for p in cand) / float(prob_count)
         if avg_elo < avg_lo:
@@ -1228,43 +1240,28 @@ def generate_exam(params=None, db_path=DB_PATH):
             best_cand = cand
 
     if best_cand is None:
-        if track == "midterm":
-            best_cand = _fallback_midterm_4_tuple(slot_tiered, avoid_ids) or _fallback_midterm_4_tuple(slot_full, avoid_ids)
-        else:
-            best_cand = (
-                _fallback_monotonic_tuple(slot_tiered, avoid_ids, require_final_curriculum=True)
-                or _fallback_monotonic_tuple(slot_full, avoid_ids, require_final_curriculum=True)
-            )
+        best_cand = (
+            _fallback_monotonic_tuple(slot_tiered, avoid_ids, require_final_curriculum=True)
+            or _fallback_monotonic_tuple(slot_full, avoid_ids, require_final_curriculum=True)
+        )
     if best_cand is None:
         raise RuntimeError(f"Unable to generate valid {prob_count}-problem exam for track={track}, level={preset_level}")
 
     avg_elo = int(round(sum(p.get("elo", 1200) for p in best_cand) / float(prob_count)))
     if preset_level == "custom":
         level_labels["custom"] = f"Tùy chỉnh ({avg_lo}–{avg_hi})"
-    track_label = "Giữa kỳ (4 bài)" if track == "midterm" else "Cuối kỳ (5 bài)"
-    arch_suffix = ""
-    if track == "midterm":
-        arch_suffix = " · Khuôn GK 2025.1" if archetype == "standard_2025" else " · Khuôn Biến thể (Tham lam / D&C / VRP)"
+    track_label = "Cuối kỳ (5 bài)"
     exam_id = f"gen-{track}-{preset_level}-{int(time.time())}-{random.randint(100, 999)}"
-    title = f"Đề {track_label} Tự sinh · {level_labels[preset_level]}{arch_suffix}"
-    weights = [2.5, 2.5, 2.5, 2.5] if track == "midterm" else [2.0, 2.0, 2.0, 2.0, 2.0]
-    if track == "midterm":
-        teacher_intro = (
-            f"Đề Giữa kỳ 4 bài tự sinh mức {level_labels[preset_level]}{arch_suffix} (Elo TB ~{avg_elo}, 2.5đ/bài, 120 phút, tuyệt đối không Graph): "
-            f"Câu 1 Mảng/Map -> Câu 2 2 Con trỏ/Prefix/STL -> Câu 3 Quay lui/Nhánh cận -> Câu 4 Quy hoạch động/Tối ưu."
-        )
-    else:
-        teacher_intro = (
-            f"Đề Cuối kỳ 5 bài tự sinh mức {level_labels[preset_level]} (Elo TB ~{avg_elo}, 2.0đ/bài, 120 phút), "
-            f"bao phủ toàn bộ học phần gồm cả Đồ thị, Đường đi ngắn nhất, Cây khung và Bitmask DP."
-        )
+    title = f"Đề {track_label} Tự sinh · {level_labels[preset_level]}"
+    weights = [2.0] * 5
+    teacher_intro = f"Đề cuối kỳ mức {level_labels[preset_level]} · Elo TB {avg_elo} · 5 bài × 2 điểm · 120 phút."
     return {
         "exam_id": exam_id,
         "title": title,
         "track": track,
         "mode": "exam",
         "preset_level": preset_level,
-        "archetype": archetype if track == "midterm" else "final_5",
+        "archetype": "final_5",
         "duration_seconds": 7200,
         "weights": weights,
         "max_score": 10.0,
@@ -1282,6 +1279,9 @@ class TTUDHandler(BaseHTTPRequestHandler):
     def send_json(self, obj, status=200):
         raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
+        if len(raw) >= 4096 and "gzip" in self.headers.get("Accept-Encoding", ""):
+            raw = gzip.compress(raw, compresslevel=1)
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
@@ -1298,6 +1298,9 @@ class TTUDHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
+
+        if path == "/api/jobs":
+            return self.send_json(job_updates())
 
         if path == "/api/bootstrap":
             with open(os.path.join(DATA_DIR, "roadmap.json"), "r", encoding="utf-8") as f:
@@ -1327,14 +1330,7 @@ class TTUDHandler(BaseHTTPRequestHandler):
             if os.path.isfile(mock_exams_path):
                 with open(mock_exams_path, "r", encoding="utf-8") as f:
                     mock_exams = json.load(f)
-            practice_path = os.path.join(DATA_DIR, "practice_8days.json")
-            practice_8days = {}
-            if os.path.isfile(practice_path):
-                with open(practice_path, "r", encoding="utf-8") as f:
-                    practice_8days = json.load(f)
             problems = load_problem_bank_summaries()
-            for p in problems:
-                p["has_guide"] = os.path.isfile(os.path.join(PROBLEMS_DIR, p["id"], "guide.json"))
 
             conn = get_db()
             cur = conn.cursor()
@@ -1346,7 +1342,7 @@ class TTUDHandler(BaseHTTPRequestHandler):
             mistakes_map = {r["problem_id"]: dict(r) for r in cur.fetchall()}
             cur.execute("SELECT key, value FROM settings")
             settings = {r["key"]: r["value"] for r in cur.fetchall()}
-            cur.execute("SELECT * FROM exam_history ORDER BY id DESC LIMIT 30")
+            cur.execute("SELECT * FROM exam_history WHERE track IN ('final', 'final-drill') ORDER BY id DESC LIMIT 30")
             exam_history = []
             for r in cur.fetchall():
                 d = dict(r)
@@ -1363,7 +1359,6 @@ class TTUDHandler(BaseHTTPRequestHandler):
                 })
             return self.send_json({
                 "roadmap": roadmap,
-                "practice_8days": practice_8days,
                 "theory": theory,
                 "mock_exams": mock_exams,
                 "exam_history": exam_history,
@@ -1423,7 +1418,7 @@ class TTUDHandler(BaseHTTPRequestHandler):
 
             if pdir:
                 with open(os.path.join(pdir, "meta.json"), "r", encoding="utf-8") as f:
-                    meta = json.load(f)
+                    meta = practice_metadata(json.load(f))
                 ref_path = os.path.join(pdir, "ref.cpp")
                 ref_cpp = open(ref_path, "r", encoding="utf-8").read() if os.path.isfile(ref_path) else ""
                 guide_path = os.path.join(pdir, "guide.json")
@@ -1528,7 +1523,15 @@ class TTUDHandler(BaseHTTPRequestHandler):
             )
             return self.send_json(res, code)
 
+        if path == "/api/jobs/ack":
+            with closing(get_db()) as conn, conn:
+                conn.execute("""UPDATE judge_jobs SET acknowledged=1 WHERE id=?
+                    AND (submission_id IS NOT NULL OR error IS NOT NULL)""", (body.get("id"),))
+            return self.send_json({"ok": True})
+
         if path == "/api/submit":
+            if body.get("async"):
+                return self.send_json(*enqueue_submission(body))
             res, code = judge_submit(
                 body.get("problem_id", ""),
                 body.get("code", ""),
@@ -1621,9 +1624,21 @@ class TTUDHandler(BaseHTTPRequestHandler):
             conn.close()
             return self.send_json({"ok": True, "day": day, "checked": checked})
 
+        if path == "/api/judge-settings":
+            keys = ("practice_delay_sec", "exam_delay_sec")
+            values = [(k, str(body.get(k, ""))) for k in keys]
+            if any(not re.fullmatch(r"[0-9]{1,3}", v) or int(v) > 300 for _, v in values):
+                return self.send_json({"error": "Chọn từ 0 đến 300 giây"}, 400)
+            with closing(get_db()) as conn, conn:
+                conn.executemany("INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)", values)
+            return self.send_json({"ok": True})
+
         if path == "/api/settings":
             key = str(body.get("key", ""))
             value = str(body.get("value", ""))
+            if key in ("practice_delay_sec", "exam_delay_sec") and (
+                    not re.fullmatch(r"[0-9]{1,3}", value) or int(value) > 300):
+                return self.send_json({"error": "Chọn từ 0 đến 300 giây"}, 400)
             if not re.match(r"^[a-zA-Z0-9_-]{1,40}$", key):
                 return self.send_json({"error": "Invalid key"}, 400)
             conn = get_db()
@@ -1650,7 +1665,9 @@ class TTUDHandler(BaseHTTPRequestHandler):
         if path == "/api/exam/finish":
             exam_id = str(body.get("exam_id", "custom"))
             title = str(body.get("title", "Đề thi thử"))
-            track = str(body.get("track", "midterm"))
+            track = str(body.get("track", "final"))
+            if track not in ("final", "final-drill"):
+                return self.send_json({"error": "Chỉ hỗ trợ thi cuối kỳ"}, 400)
             try:
                 total_score = float(body.get("total_score", 0.0))
                 duration_used_sec = int(body.get("duration_used_sec", 0))
@@ -1746,11 +1763,21 @@ def get_lan_ips():
     return ips
 
 
+class JudgeServer(ThreadingHTTPServer):
+    def service_actions(self):
+        super().service_actions()
+        # Publish due results even if the browser was closed during the delay.
+        try:
+            publish_ready()
+        except sqlite3.OperationalError as exc:
+            print(f"Chưa cập nhật được kết quả chấm: {exc}")
+
+
 def main():
-    init_db()
-    host = os.environ.get("HOST", "0.0.0.0")
+    host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", sys.argv[1] if len(sys.argv) > 1 else 8765))
-    server = ThreadingHTTPServer((host, port), TTUDHandler)
+    server = JudgeServer((host, port), TTUDHandler)
+    init_db()
     print(f"TTUD Local Judge & Learning App running at http://127.0.0.1:{port}")
     if host == "0.0.0.0":
         for ip in get_lan_ips():

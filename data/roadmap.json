@@ -1,11 +1,10 @@
 {
   "title": "Lộ trình Học theo Bản chất Tư duy (Từ Số 0 đến Thi thật · 14 Chặng)",
-  "target_date": "2026-11-29",
   "days": [
     {
       "day": 1,
       "date": "Chặng 1 · Nền tảng C++ & STL (Elo 800 – 1050)",
-      "track": "midterm",
+      "track": "final",
       "phase": "foundation",
       "title": "Chặng 1: Đọc dữ liệu lớn, Đếm tần suất (Map/Set) & Chống tràn số",
       "goal": "Làm quen với Fast I/O (`ios::sync_with_stdio(false)`), biết khi nào phải dùng `long long` để không bị tràn số âm, và dùng `unordered_map` / `set` để đếm cặp bằng nhau trong 1 vòng lặp `O(n)`.",
@@ -32,7 +31,7 @@
     {
       "day": 2,
       "date": "Chặng 2 · Cấu trúc STL Động & Truy vấn Log (Elo 950 – 1350)",
-      "track": "midterm",
+      "track": "final",
       "phase": "foundation",
       "title": "Chặng 2: Stack, Queue, Heap (Priority Queue) & Đổi giờ ra giây",
       "goal": "Biết chọn đúng cấu trúc lấy phần tử: `priority_queue` khi cần lấy Max/Min liên tục, `set::lower_bound` khi tìm số sát trên/dưới, `stack` khi kiểm tra ngoặc, và đổi `HH:MM:SS` ra số giây `0..86399` cho bài xử lý log.",
@@ -62,7 +61,7 @@
     {
       "day": 3,
       "date": "Chặng 3 · Truy vấn Đoạn tĩnh & Động (Elo 900 – 1400)",
-      "track": "midterm",
+      "track": "final",
       "phase": "foundation",
       "title": "Chặng 3: Mảng cộng dồn 1D / 2D & Cây phân đoạn (RMQ / Segment Tree)",
       "goal": "Hiểu tại sao lưu tổng tích lũy `S[i] = S[i-1] + a[i]` giúp lấy tổng đoạn `[L..R]` bất kỳ chỉ bằng 1 phép trừ `S[R] - S[L-1]`, mở rộng lên bảng 2D và dùng Segment Tree khi cần hỏi Max kèm sửa phần tử.",
@@ -85,7 +84,7 @@
     {
       "day": 4,
       "date": "Chặng 4 · Cửa sổ trượt & Hai con trỏ (Elo 900 – 1300)",
-      "track": "midterm",
+      "track": "final",
       "phase": "foundation",
       "title": "Chặng 4: Cửa sổ trượt độ dài K & Hai con trỏ co giãn / ngược chiều",
       "goal": "Thay thế 2 vòng lặp lồng nhau `O(n^2)` bằng kỹ thuật trượt cửa sổ (`win += a[i] - a[i-k]`), co giãn biên trái `L` khi tổng vượt `Q`, và cho 2 con trỏ đi ngược chiều trên mảng đã sắp xếp để đếm cặp/bộ ba tổng bằng `M`.",
@@ -110,7 +109,7 @@
     {
       "day": 5,
       "date": "Chặng 5 · Tham lam, Chia để trị & Chặt nhị phân (Elo 1100 – 1650)",
-      "track": "midterm",
+      "track": "final",
       "phase": "foundation",
       "title": "Chặng 5: Tham lam lập lịch, Ghép Heap & Chặt nhị phân trên kết quả",
       "goal": "Phân biệt sắp xếp theo điểm kết thúc (chọn đoạn rời nhau) với điểm bắt đầu + Min-Heap (chia phòng họp), dùng Min-Heap gộp 2 khối nhỏ nhất, và chặt nhị phân tìm khoảng cách lớn nhất.",
@@ -135,11 +134,11 @@
     },
     {
       "day": 6,
-      "date": "Chặng 6 · [Ưu tiên trước 29/11] Đệ quy, Sinh nhị phân, Tập con, Tổ hợp & Hoán vị",
-      "track": "midterm",
+      "date": "Chặng 6 · Đệ quy, Sinh nhị phân, Tập con, Tổ hợp & Hoán vị",
+      "track": "final",
       "phase": "backtracking",
       "title": "Chặng 6: Quay lui cơ bản (Dạng 1, 2, 3) — Khung Try(1) 1-based, Tổ hợp C(n, k) & Hoán vị",
-      "goal": "[Nước rút Giữa kỳ] Hiểu cơ chế Call Stack và hoàn tác biến toàn cục; viết thành thạo khung `Try(1)` cho Nhị phân/Tập con (`O(2^n)`), Tổ hợp `C(n, k)` (`j = x[step-1]+1 .. n-K+step`), và Hoán vị/Gán chữ số (`used[]`).",
+      "goal": "Hiểu cơ chế Call Stack và hoàn tác biến toàn cục; viết thành thạo khung `Try(1)` cho Nhị phân/Tập con (`O(2^n)`), Tổ hợp `C(n, k)` (`j = x[step-1]+1 .. n-K+step`), và Hoán vị/Gán chữ số (`used[]`).",
       "theory_chapters": [
         "chap3"
       ],
@@ -161,11 +160,11 @@
     },
     {
       "day": 7,
-      "date": "Chặng 7 · [Trước 29/11 + Mở rộng] Lưới 4 hướng, Phân hoạch & Phân công (BCA, BACP)",
-      "track": "midterm",
+      "date": "Chặng 7 · Lưới 4 hướng, Phân hoạch & Phân công (BCA, BACP)",
+      "track": "final",
       "phase": "backtracking",
       "title": "Chặng 7: Quay lui Lưới 2D & Nhánh cận Phân công cân bằng (Dạng 4 & 5)",
-      "goal": "[Nước rút: ck-matrix-max-reward, gk-partition-2-groups, gk-bca-credit] Phân biệt Lưới đi 4 hướng dùng Quay lui với lưới đi tiến dùng DP; nắm 3 kỹ thuật tăng tốc Nhánh cận (cắt `load[v] + w[k] >= best`, sắp xếp giảm dần, phá đối xứng nhóm rỗng). Các bài BACP/Schedule/Cut Material luyện sâu ở Pha B.",
+      "goal": "[Bài trọng tâm: ck-matrix-max-reward, gk-partition-2-groups, gk-bca-credit] Phân biệt Lưới đi 4 hướng dùng Quay lui với lưới đi tiến dùng DP; nắm 3 kỹ thuật tăng tốc Nhánh cận (cắt `load[v] + w[k] >= best`, sắp xếp giảm dần, phá đối xứng nhóm rỗng). Luyện thêm BACP, Schedule và Cut Material.",
       "theory_chapters": [
         "chap3"
       ],
@@ -193,10 +192,10 @@
     {
       "day": 8,
       "date": "Chặng 8 · [Câu 3 & Câu 4 Nâng cao] Nhánh và Cận Hành trình (TSP, CBUS, CVRP)",
-      "track": "midterm",
+      "track": "final",
       "phase": "backtracking",
       "title": "Chặng 8: Nhánh và Cận Lộ trình (Dạng 6) — TSP, Xe buýt CBUS & Đội xe CVRP",
-      "goal": "[Chiến thuật Đề 4 bài: xuất hiện ở Câu 3 hoặc Câu 4 phân loại] Nắm chắc khung CBUS & công thức cận dưới `f + (2n + 1 - k) * cmin < best`, điều kiện đón khách (`v <= n`, `load < cap`) và trả khách (`v > n`, `vis[v - n]`). Biến thể `gk-cbus-stops`, `gk-cbus-min-distance` và `hs-cvrp` 2 tầng `TRY_Y + TRY_X` giúp săn trọn 9–10 điểm.",
+      "goal": "Nắm chắc khung CBUS & công thức cận dưới `f + (2n + 1 - k) * cmin < best`, điều kiện đón khách (`v <= n`, `load < cap`) và trả khách (`v > n`, `vis[v - n]`). Biến thể `gk-cbus-stops`, `gk-cbus-min-distance` và `hs-cvrp` 2 tầng `TRY_Y + TRY_X` giúp săn trọn 9–10 điểm.",
       "theory_chapters": [
         "chap3"
       ],
@@ -216,11 +215,11 @@
     },
     {
       "day": 9,
-      "date": "Chặng 9 · [Ưu tiên trước 29/11] Quy hoạch động Tuyến tính 1 chiều (Nhóm 1)",
-      "track": "midterm",
+      "date": "Chặng 9 · Quy hoạch động Tuyến tính 1 chiều (Nhóm 1)",
+      "track": "final",
       "phase": "dp",
       "title": "Chặng 9: Nhập môn DP (Top-Down -> Bottom-Up) & DP 1 chiều (Cầu thang, Không kề, Đồng dư)",
-      "goal": "[Nước rút Giữa kỳ] Thuần thục quy trình 6 bước lập bảng DP; chuyển đổi từ Đệ quy có nhớ sang vòng lặp Bottom-Up; giải đúng các bài tuyến tính 1D (`gk-climbing-stairs`, `gk-no-2-adjacent`, `gk-no-3-adjacent`, `hs-nurse`) và chuẩn hóa số dư âm cho đoạn con chia hết K.",
+      "goal": "Thuần thục quy trình 6 bước lập bảng DP; chuyển đổi từ Đệ quy có nhớ sang vòng lặp Bottom-Up; giải đúng các bài tuyến tính 1D (`gk-climbing-stairs`, `gk-no-2-adjacent`, `gk-no-3-adjacent`, `hs-nurse`) và chuẩn hóa số dư âm cho đoạn con chia hết K.",
       "theory_chapters": [
         "chap4b"
       ],
@@ -242,11 +241,11 @@
     },
     {
       "day": 10,
-      "date": "Chặng 10 · [Ưu tiên trước 29/11] Ba lô (0/1 vs Unbounded), Đổi tiền & Đếm tổng (Nhóm 2)",
-      "track": "midterm",
+      "date": "Chặng 10 · Ba lô (0/1 vs Unbounded), Đổi tiền & Đếm tổng (Nhóm 2)",
+      "track": "final",
       "phase": "dp",
       "title": "Chặng 10: DP Ba lô 0/1 vs Không giới hạn, Đổi tiền có Truy vết & Đếm cấu hình OTP",
-      "goal": "[Nước rút: `gk-supermarket-knapsack`, `hs-coin-exchange-dp`] Hiểu bản chất vì sao Ba lô 0/1 phải duyệt `w` GIẢM DẦN (`W -> cost`), còn Unbounded/Đổi tiền duyệt `w` TĂNG DẦN (`cost -> W`); phân biệt đếm tổ hợp vs đếm có thứ tự (`ck-otp-dice-sum`). Warehouse & Drone luyện thêm ở Pha B.",
+      "goal": "[Bài trọng tâm: `gk-supermarket-knapsack`, `hs-coin-exchange-dp`] Hiểu bản chất vì sao Ba lô 0/1 phải duyệt `w` GIẢM DẦN (`W -> cost`), còn Unbounded/Đổi tiền duyệt `w` TĂNG DẦN (`cost -> W`); phân biệt đếm tổ hợp vs đếm có thứ tự (`ck-otp-dice-sum`). Luyện thêm Warehouse và Drone.",
       "theory_chapters": [
         "chap4b"
       ],
@@ -264,11 +263,11 @@
     },
     {
       "day": 11,
-      "date": "Chặng 11 · [Trước 29/11 + Cuối kỳ] LIS, Hai xâu (LCS), Lưới 2D & DP Đoạn/Trạng thái",
-      "track": "midterm",
+      "date": "Chặng 11 · LIS, Hai xâu (LCS), Lưới 2D & DP Đoạn/Trạng thái",
+      "track": "final",
       "phase": "dp",
       "title": "Chặng 11: DP Dãy con (LIS), Hai xâu (LCS), Lưới 2D & DP Đoạn/Trạng thái (Nhóm 3–6)",
-      "goal": "[Nước rút: LIS `O(n log n)`, `gk-grid-paths-obstacles`, `gk-treasure-grid`] Cẩn thận khởi tạo `INF = 4e18` khi lưới có số âm và duyệt cột ở vòng ngoài khi đi từ cột 1 sang cột N. [Pha B Cuối kỳ]: LCS 2 hàng `prev/cur`, `ck-longest-palindrome-subseq`, `ck-stock-k-transactions`.",
+      "goal": "[Bài trọng tâm: LIS `O(n log n)`, `gk-grid-paths-obstacles`, `gk-treasure-grid`] Cẩn thận khởi tạo `INF = 4e18` khi lưới có số âm và duyệt cột ở vòng ngoài khi đi từ cột 1 sang cột N. Luyện nâng cao với LCS 2 hàng `prev/cur`, `ck-longest-palindrome-subseq`, `ck-stock-k-transactions`.",
       "theory_chapters": [
         "chap4b"
       ],

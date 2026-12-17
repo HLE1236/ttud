@@ -15,7 +15,7 @@ else
 fi
 
 echo "==================================================="
-echo "  TTUD Sprint 29/11 - Local C++ Learning Platform"
+echo "  TTUD Final Exam - Local C++ Learning Platform"
 echo "  Mo trinh duyet tai: http://127.0.0.1:${PORT}"
 echo "  Nhan Ctrl+C trong cua so nay de tat server."
 echo "==================================================="

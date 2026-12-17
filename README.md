@@ -1,8 +1,10 @@
-# Web Học TTUD — Local C++ Learning & Judge Platform
+# Ôn thi cuối kỳ TTUD · C++17
 
 Nền tảng học tập và luyện code C++ cho môn **Thuật toán ứng dụng (TTUD)** chạy trực tiếp trên máy cá nhân (localhost), không cần Internet sau khi tải về.
 
 ## Tính năng chính
+- **Thi thử cuối kỳ** với 5 bài trong 120 phút. Chọn đề mẫu, sinh đề theo độ khó hoặc luyện riêng một trong 5 câu.
+- **Kho bài** giữ nguyên mã bài, lịch sử nộp và bản nháp. Dùng bộ lọc **Bài nền tảng** để tìm các bài thuộc nhóm giữa kỳ trước đây.
 - **Trình soạn thảo code tích hợp** (CodeMirror, theme Dracula, tự động đóng ngoặc, gợi ý cú pháp C++/STL, lưu nháp tự động).
 - **Trình Debug trực tiếp trên web kiểu Code::Blocks** (đặt Breakpoint chấm đỏ trên số dòng, Step Over/Into/Out, Run to Cursor, Watches, Local variables, Call Stack) — tự động dùng **GDB** trên Windows/Linux và **LLDB** có sẵn của Xcode Command Line Tools trên **macOS** (hỗ trợ cả Apple Silicon và Intel).
 - **Chấm bài tự động (Local Judge)** bằng `g++ -O2 -std=c++17` trên bộ testcase có sẵn trong `data/problems/`.
@@ -119,3 +121,14 @@ Chạy lệnh sau từ thư mục web để tạo lại bộ test với seed m�
 ```bash
 python scripts/generate_luonghvd_tests.py
 ```
+
+
+## Tự luyện cuối kỳ
+
+Chọn **Cuối kỳ 8+ · 10 buổi** để học theo dạng, chạy tay ví dụ và thực hành C++17. Tiến độ được lưu trong SQLite. Bản nháp tự luyện nằm trong trình duyệt trên máy đang dùng.
+
+Nút **Thời gian chấm** đặt riêng thời gian chờ cho luyện tập và thi thử từ 0 đến 300 giây. Mặc định là 0. Máy chủ tính từ lúc nhận bài và trả kết quả khi đã chấm xong và đủ thời gian chờ. Thay đổi chỉ áp dụng cho lượt nộp tiếp theo. Có thể làm bài khác trong lúc chờ.
+
+Khi máy chủ khởi động lại, kết quả đã chấm xong vẫn được giữ đến giờ công bố. Với bài bị gián đoạn trong lúc chạy, web sẽ yêu cầu nộp lại.
+
+Máy chủ mặc định chỉ nghe trên `127.0.0.1`. Biến môi trường `HOST` cho phép đổi địa chỉ lắng nghe. Chỉ mở cho máy tin cậy vì chương trình C++ nộp lên chạy trực tiếp trên máy chủ.

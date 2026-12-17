@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TTUD IT3170 — Hệ thống Ôn tập &amp; Chấm bài C++</title>
+  <title>TTUD IT3170 — Ôn thi cuối kỳ &amp; Chấm bài C++</title>
   <link rel="stylesheet" href="vendor/codemirror.min.css" />
   <link rel="stylesheet" href="vendor/dracula.min.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -14,7 +14,7 @@
       <span class="brand-logo" aria-hidden="true">IT</span>
       <div>
         <div class="brand-title">TTUD · IT3170</div>
-        <div class="brand-sub">Giữa kỳ &amp; Cuối kỳ (2021–2025 · HUSTack 2025.2)</div>
+        <div class="brand-sub">Ôn thi cuối kỳ · C++17</div>
       </div>
     </div>
 
@@ -50,7 +50,8 @@
         <span class="stat-mini-label">Hoàn thành</span>
         <strong id="top-ac-progress">0/0</strong>
       </div>
-      <button class="countdown-badge" id="countdown-badge" type="button" title="Bấm để cập nhật ngày thi Giữa kỳ đếm ngược">Mốc 29/11 ✎</button>
+      <button class="countdown-badge" id="countdown-badge" type="button" title="Chọn ngày thi cuối kỳ">Đặt ngày thi ✎</button>
+      <button class="btn btn-sm btn-ghost" id="judge-config" title="Cài đặt thời gian chờ trả kết quả">Thời gian chấm</button>
       <button class="icon-btn" id="theme-toggle" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng hoặc Tối"></button>
     </div>
   </header>
@@ -62,17 +63,16 @@
         <div class="surface hero-card">
           <div class="hero-head">
             <div class="hero-title-wrap">
-              <div class="eyebrow">Cập nhật Cấu trúc Giữa kỳ 4 Bài (2.5đ × 4 · 120 phút) · Học theo bản chất từ Số 0</div>
-              <h1>Lộ trình Học Thuật toán Ứng dụng (Giữa kỳ 4 Bài &amp; Cuối kỳ 5 Bài)</h1>
-              <p class="muted prose-lead">Bám sát cấu trúc <strong>Đề Giữa kỳ 4 bài (10 điểm / 120 phút)</strong>: <strong>Chặng 1–4</strong> ăn chắc <strong>5.0 điểm</strong> ở <strong>Câu 1 &amp; Câu 2</strong> (Mảng, Map, Cộng dồn, 2 Con trỏ, STL); <strong>Chặng 6–8</strong> làm chủ <strong>Câu 3 (2.5đ)</strong> Quay lui &amp; Nhánh cận; <strong>Chặng 9–11 &amp; Chặng 5</strong> chinh phục <strong>Câu 4 (2.5đ)</strong> Quy hoạch động, Tham lam &amp; Chia để trị; <strong>Chặng 12–14</strong> Đồ thị Cuối kỳ.</p>
+              <div class="eyebrow">THUẬT TOÁN ỨNG DỤNG · IT3170</div>
+              <h1>Lộ trình ôn thi cuối kỳ</h1>
+              <p class="muted prose-lead">Chọn buổi học, xem ví dụ từng bước và tự viết lại bằng C++17.</p>
             </div>
             <div class="track-pills" id="roadmap-mode-switch" role="group" aria-label="Chế độ lộ trình" style="margin-bottom:8px;">
-              <button class="filter-pill active" data-rmode="practice8">Luyện bài 8 ngày</button>
+              <button class="filter-pill active" data-rmode="final10">Cuối kỳ 8+ · 10 buổi</button>
               <button class="filter-pill" data-rmode="14stages">14 Chặng theo bản chất</button>
             </div>
             <div class="track-pills" id="roadmap-track-filter" role="group" aria-label="Lọc giai đoạn lộ trình">
               <button class="filter-pill active" data-track="all">Tất cả 14 chặng</button>
-              <button class="filter-pill" data-track="midterm">Phạm vi Giữa kỳ (Chặng 1–11)</button>
               <button class="filter-pill" data-track="foundation">Nền tảng &amp; Tham lam (1–5)</button>
               <button class="filter-pill" data-track="backtracking">Quay lui &amp; Nhánh cận (6–8)</button>
               <button class="filter-pill" data-track="dp">Quy hoạch động (9–11)</button>
@@ -95,7 +95,7 @@
             <button class="theory-nav-item active" data-chapter="mindset">Phương pháp 4 bước</button>
             <button class="theory-nav-item" data-chapter="cheatsheet">Sổ tay nhận dạng dạng bài</button>
             <button class="theory-nav-item" data-chapter="vt_cheatsheet">Cheatsheet Mốc Biến thể [VT]</button>
-            <button class="theory-nav-item" data-chapter="handbook">Ôn thi Quay lui &amp; DP (Tổng hợp)</button>
+            <button class="theory-nav-item" data-chapter="handbook">Sổ tay thi cuối kỳ</button>
           </div>
           <div class="theory-sidebar-divider">Bài giảng học phần (Slide HUST)</div>
           <div class="theory-nav-list" id="theory-chapters-nav"></div>
@@ -111,15 +111,9 @@
           <input type="search" id="search-input" class="input-search" aria-label="Tìm kiếm bài toán" placeholder="Tìm theo tên bài, mã định danh hoặc nguồn đề (vd: 2024, Dijkstra, HUSTack)..." />
           <select id="filter-track" class="select-input" aria-label="Lọc theo phạm vi bài tập">
             <option value="all">Tất cả bài tập</option>
-            <option value="midterm">Giữa kỳ (GK · 135 bài)</option>
-            <option value="final">Cuối kỳ (CK)</option>
-          </select>
-          <select id="filter-slot" class="select-input" aria-label="Lọc theo vị trí câu Giữa kỳ">
-            <option value="all">Vị trí câu GK (Tất cả)</option>
-            <option value="1">GK Câu 1 · Mảng / Đếm cơ bản</option>
-            <option value="2">GK Câu 2 · 2 Con trỏ / Prefix / STL</option>
-            <option value="3">GK Câu 3 · Quay lui &amp; Nhánh cận</option>
-            <option value="4">GK Câu 4 · Quy hoạch động &amp; Tối ưu</option>
+            <option value="foundation">Bài nền tảng</option>
+            <option value="final">Bài chuyên đề cuối kỳ</option>
+            <option value="practice">HUSTack 2025.2</option>
           </select>
           <select id="filter-topic" class="select-input" aria-label="Lọc theo chuyên đề">
             <option value="all">Tất cả chuyên đề</option>
@@ -476,6 +470,23 @@
   <script src="cpp-autocomplete.js"></script>
   <script src="cpp-debugger.js"></script>
   <script src="visualizer.js"></script>
+  <dialog id="judge-settings" class="surface">
+    <form>
+      <h2>Thời gian chờ kết quả</h2>
+      <p class="muted">Tính từ khi nộp bài. Nếu máy chấm lâu hơn, kết quả hiện ngay khi chấm xong.</p>
+      <div class="delay-fields"></div>
+      <output role="alert"></output>
+      <div class="delay-inputs">
+        <button type="button" class="btn-link reset-delay">Đặt về 0 giây</button>
+        <button type="button" class="btn btn-ghost cancel-delay">Hủy</button>
+        <button class="btn btn-primary">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="judge-notices" aria-live="polite"></div>
+  <div id="judge-finishing" class="surface" role="status" hidden>Đã thu bài. Đang chờ chấm xong để tổng kết điểm…</div>
+  <script src="final-practice.js"></script>
+  <script src="judge-queue.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

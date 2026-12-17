@@ -324,7 +324,7 @@ kbd {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.badge-midterm { background: var(--primary-soft); color: var(--primary); }
+.badge-topic { background: var(--primary-soft); color: var(--primary); }
 .badge-final { background: var(--violet-soft); color: var(--violet); }
 
 .badge-easy { background: var(--green-soft); color: var(--green); }
@@ -1771,7 +1771,7 @@ kbd {
   gap: 6px;
 }
 
-/* ===== 4-Problem Midterm Upgrade: Slot Badges, Slot Drill & Cheatsheet [VT] ===== */
+/* ===== Final exam: Slot Badges, Slot Drill & Cheatsheet [VT] ===== */
 .badge-slot {
   background: var(--amber-soft);
   color: var(--amber);
@@ -1861,3 +1861,27 @@ kbd {
   padding-left: 6px;
 }
 
+
+/* Practice and judging */
+.final-plan, #judge-settings { padding: 22px; color: var(--text); background: var(--bg-surface); }
+.final-plan { grid-column: 1 / -1; min-width: 0; width: 100%; }
+.final-plan nav, .training-row, .delay-inputs, .judge-notice { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.final-plan h2, .final-plan h3, .final-plan h4 { margin: 18px 0 10px; }
+.final-plan details { border-top: 1px solid var(--border); margin-top: 12px; }
+.final-plan summary { padding: 14px 0; cursor: pointer; font-weight: 600; }
+.final-plan .callout { margin: 18px 0; }
+.training-row { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.training-row .btn-link { flex: 1 1 230px; text-align: left; }
+.sheet-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 24px; line-height: 1.55; }
+#judge-settings { width: min(440px,94vw); margin: auto; border: 1px solid var(--border); }
+#judge-settings::backdrop { background: rgb(0 0 0 / 55%); }
+#judge-settings fieldset { margin: 18px 0; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.delay-inputs { justify-content: flex-end; }
+.delay-inputs input[type=range] { flex: 1; min-width: 80px; accent-color: var(--primary); }
+.delay-inputs input[type=number] { width: 82px; }
+.delay-inputs .reset-delay { margin-right: auto; }
+#judge-notices, #judge-finishing { position: fixed; bottom: 16px; right: 16px; z-index: 1200; max-width: min(430px,90vw); }
+#judge-notices { max-height: 34vh; overflow: auto; }
+#judge-finishing { top: 75px; bottom: auto; }
+.judge-notice, #judge-finishing { margin-top: 6px; padding: 14px; background: var(--bg-surface); border: 1px solid var(--primary); }
+.judge-notice span { flex: 1; }

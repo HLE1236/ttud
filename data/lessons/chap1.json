@@ -1,6 +1,6 @@
 {
   "chapter": "chap1",
-  "intro": "Chương 1 giải quyết việc đọc/ghi dữ liệu đủ nhanh để không bị quá thời gian (TLE) và dùng các cấu trúc có sẵn trong C++ (`vector`, `map`, `set`, `stack`, `queue`, `priority_queue`) để đếm, tra cứu, hoặc xử lý dữ liệu dạng nhật ký (log).\n\nTrong đề thi Giữa kỳ và Cuối kỳ, câu 1 (và đôi khi cả câu 2) nằm ở chương này. Nếu bạn nắm được cách chọn đúng cấu trúc dữ liệu, bạn sẽ làm xong câu đầu tiên trong 10-15 phút.",
+  "intro": "Chương 1 giải quyết việc đọc/ghi dữ liệu đủ nhanh để không bị quá thời gian (TLE) và dùng các cấu trúc có sẵn trong C++ (`vector`, `map`, `set`, `stack`, `queue`, `priority_queue`) để đếm, tra cứu, hoặc xử lý dữ liệu dạng nhật ký (log).\n\nTrong đề thi Cuối kỳ, câu 1 (và đôi khi cả câu 2) nằm ở chương này. Nếu bạn nắm được cách chọn đúng cấu trúc dữ liệu, bạn sẽ làm xong câu đầu tiên trong 10-15 phút.",
   "learning_path": {
     "guided": [
       "gk-count-gt-c",

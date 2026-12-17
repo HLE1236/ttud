@@ -1,6 +1,6 @@
 {
   "chapter": "chap5",
-  "intro": "Chương 5 dành cho kỳ thi Cuối kỳ (tuyệt đối không xuất hiện trong đề Giữa kỳ). Khi bài toán có các đối tượng nối với nhau thành mạng lưới (thành phố - con đường, máy chủ - cáp mạng, cha/mẹ - con cái, công việc trước - công việc sau, tài khoản chuyển tiền), ta biểu diễn chúng bằng **Đồ thị** gồm tập đỉnh `1..N` và danh sách kề `adj[u]`.\n\nToàn bộ bài đồ thị trong đề thi Cuối kỳ xoay quanh 6 mẫu thuật toán dưới đây.",
+  "intro": "Chương 5 dành cho kỳ thi Cuối kỳ. Khi bài toán có các đối tượng nối với nhau thành mạng lưới (thành phố - con đường, máy chủ - cáp mạng, cha/mẹ - con cái, công việc trước - công việc sau, tài khoản chuyển tiền), ta biểu diễn chúng bằng **Đồ thị** gồm tập đỉnh `1..N` và danh sách kề `adj[u]`.\n\nToàn bộ bài đồ thị trong đề thi Cuối kỳ xoay quanh 6 mẫu thuật toán dưới đây.",
   "learning_path": {
     "guided": [
       "hs-connected-component",

@@ -1565,7 +1565,7 @@
               "subcodes": []
             },
             {
-              "text": "Trong đề thi **Thuật toán ứng dụng (TTUD)**, Quay lui gần như chắc chắn xuất hiện ở **Câu 3** (2,0 điểm, cả Giữa kỳ và Cuối kỳ), và Nhánh cận là dạng kinh điển của **Câu 5** (2,0 điểm, Giữa kỳ). Nếu không biết kỹ thuật này, bạn sẽ bỏ lỡ trực tiếp 2–4 điểm trong đề thi.",
+              "text": "Dùng quay lui khi cần liệt kê cấu hình. Với bài tối ưu, thêm cận để bỏ các nhánh không thể cải thiện đáp án.",
               "subitems": [],
               "subcodes": []
             }
@@ -1882,7 +1882,7 @@
               "Chọn giá trị đứng ở vị trí thứ k trong tập chọn",
               "`v ∈ [start..n]` (tăng dần) hoặc `[minVal..rem]`",
               "Ép chỉ số sau lớn hơn chỉ số trước nên tự động không trùng hoán vị",
-              "**[BẮT BUỘC]** (Câu 3 GK)",
+              "**[BẮT BUỘC]**",
               "`gk-k-comb-sum-m`, `hs-sum-int-partition`"
             ],
             [
@@ -1890,7 +1890,7 @@
               "Chọn giá trị chưa dùng đặt vào vị trí k",
               "`v ∈ {1..n}` hoặc `{0..9}`",
               "Mảng `used[v]` đảm bảo mỗi giá trị dùng tối đa 1 lần",
-              "**[NÊN NẮM]** (Câu 3 GK)",
+              "**[NÊN NẮM]**",
               "`hs-permutation-gen`, `gk-digits-hust-soict`, `gk-ctdlttud`"
             ],
             [
@@ -1914,7 +1914,7 @@
               "Chọn điểm dừng tiếp theo v sau điểm `x[k-1]`",
               "`v ∈ {1..N}` (hoặc 1..2n)",
               "`!vis[v]`, điều kiện tải `load < K`, đã đón mới trả, và cắt cận dưới `f + còn lại · c_min < f^*`",
-              "**[NÂNG CAO]** (Câu 5 GK)",
+              "**[NÂNG CAO]**",
               "`hs-tsp`, `gk-manhattan-cycles`, `hs-cbus`, `gk-cbus-stops`, `gk-cbus-min-distance`, `hs-cvrp`, `gk-cvrp-conflict`, `gk-postman-minmax-vrp`"
             ]
           ]

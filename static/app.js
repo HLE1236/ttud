@@ -1,4 +1,6 @@
 const TOPIC_LABELS = {
+  geometry: "Hình học phẳng",
+  math: "Số học và tối ưu tuyến tính",
   "stl-basic": "Mảng, STL & Xử lý chuỗi / Log",
   "prefix-sum": "Mảng cộng dồn 1D/2D & Cấu trúc đoạn (RMQ, SegTree)",
   "two-pointers": "Hai con trỏ & Cửa sổ trượt (Sliding Window)",
@@ -32,7 +34,7 @@ int main() {
 const state = {
   bootstrap: null,
   currentView: "roadmap",
-  roadmapMode: "practice8",
+  roadmapMode: "final10",
   roadmapTrack: "all",
   activeTheoryTab: "mindset",
   activeHandbookTab: "overview",
@@ -40,12 +42,10 @@ const state = {
   editor: null,
   fontSize: 14,
   theme: "dark",
-  draftTimer: null,
+  draftTimers: new Map(),
   noteTimer: null,
   busyJudge: false,
-  examFilterTrack: "midterm",
   examRandomLevel: "standard",
-  examArchetype: "standard_2025",
   examCustomEloMin: 1100,
   examCustomEloMax: 1400,
   examAvoidSolved: true,
@@ -136,6 +136,7 @@ function switchView(view) {
   document.querySelectorAll(".view").forEach((v) => {
     v.classList.toggle("active", v.id === `view-${view}`);
   });
+  if (view === "roadmap" && state.bootstrap) renderRoadmap();
   if (view === "arena" && state.editor) {
     setTimeout(() => state.editor.refresh(), 25);
   }
@@ -169,21 +170,22 @@ function diffBadgeClass(diff) {
 }
 
 function getExamTargetDateStr() {
-  return state.bootstrap?.settings?.exam_target_date || state.bootstrap?.roadmap?.target_date || "2026-11-29";
+  return state.bootstrap?.settings?.final_target_date || "";
 }
 
 window.editExamTargetDate = async function () {
   const cur = getExamTargetDateStr();
-  const inp = prompt("Nhập ngày thi Giữa kỳ mới (định dạng YYYY-MM-DD, ví dụ 2026-12-06):", cur);
+  const inp = prompt("Ngày thi cuối kỳ (YYYY-MM-DD)", cur);
   if (!inp) return;
   const trimmed = inp.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    alert("Định dạng ngày chưa hợp lệ. Hãy nhập dạng YYYY-MM-DD (ví dụ 2026-12-06).");
+  const date = new Date(trimmed + "T00:00:00Z");
+  if (isNaN(date) || date.toISOString().slice(0, 10) !== trimmed) {
+    alert("Ngày không hợp lệ. Hãy nhập theo dạng YYYY-MM-DD.");
     return;
   }
   if (!state.bootstrap.settings) state.bootstrap.settings = {};
-  state.bootstrap.settings.exam_target_date = trimmed;
-  await apiPost("/api/settings", { key: "exam_target_date", value: trimmed });
+  state.bootstrap.settings.final_target_date = trimmed;
+  await apiPost("/api/settings", { key: "final_target_date", value: trimmed });
   updateTopStats();
 };
 
@@ -193,16 +195,15 @@ function updateTopStats() {
   document.getElementById("top-ac-progress").textContent = `${s.solved}/${s.total}`;
 
   const dateStr = getExamTargetDateStr();
+  const cd = document.getElementById("countdown-badge");
+  cd.onclick = window.editExamTargetDate;
+  cd.textContent = "Đặt ngày thi ✎";
+  if (!dateStr) return;
   const [yy, mm, dd] = dateStr.split("-").map(Number);
   const now = new Date();
-  const target = new Date(yy || 2026, (mm || 11) - 1, dd || 29);
-  const diffDays = Math.ceil((target - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-  const shortLabel = `${String(dd || 29).padStart(2, "0")}/${String(mm || 11).padStart(2, "0")}`;
-  const cd = document.getElementById("countdown-badge");
-  if (cd) {
-    cd.textContent = diffDays > 0 ? `Còn ${diffDays} ngày · Thi ${shortLabel} ✎` : `Mốc thi: ${shortLabel} ✎`;
-    cd.onclick = window.editExamTargetDate;
-  }
+  const days = (Date.UTC(yy, mm - 1, dd) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000;
+  const label = days > 0 ? `Còn ${days} ngày` : days === 0 ? "Thi hôm nay" : "Ngày thi";
+  cd.textContent = `${label} · ${dd}/${mm} ✎`;
 }
 
 const SUN_SVG = '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
@@ -217,114 +218,12 @@ function applyTheme(theme) {
   }
 }
 
-function getPracticeCheckedMap() {
-  try {
-    return JSON.parse(state.bootstrap?.settings?.practice_checked || "{}");
-  } catch (e) {
-    return {};
-  }
-}
-
-window.togglePracticeDayDone = async function (day, checked) {
-  const cur = getPracticeCheckedMap();
-  cur[String(day)] = checked ? 1 : 0;
-  const val = JSON.stringify(cur);
-  if (!state.bootstrap.settings) state.bootstrap.settings = {};
-  state.bootstrap.settings.practice_checked = val;
-  await apiPost("/api/settings", { key: "practice_checked", value: val });
-  renderRoadmap();
-};
-
-function renderPractice8Days() {
-  const plan = state.bootstrap?.practice_8days;
-  if (!plan || !Array.isArray(plan.days)) return false;
-  const pmap = getProblemMap();
-  const checkedMap = getPracticeCheckedMap();
-  const checkedDays = plan.days.filter((d) => checkedMap[String(d.day)]).length;
-  const ids = [...new Set(plan.days.flatMap((d) => d.problems || []))];
-  const solved = ids.filter((pid) => pmap[pid]?.status?.solved).length;
-  const pct = ids.length ? Math.round((solved * 100) / ids.length) : 0;
-  const pctDays = plan.days.length ? Math.round((checkedDays * 100) / plan.days.length) : 0;
-
-  document.getElementById("roadmap-summary").innerHTML = `
-    <div class="sum-box">
-      <div class="sum-box-label">Bài đã AC</div>
-      <div class="sum-box-val">${solved} / ${ids.length} bài (${pct}%)</div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-    </div>
-    <div class="sum-box">
-      <div class="sum-box-label">Ngày đã hoàn thành</div>
-      <div class="sum-box-val">${checkedDays} / ${plan.days.length} ngày</div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pctDays}%"></div></div>
-    </div>
-  `;
-
-  document.getElementById("roadmap-days").innerHTML = plan.days
-    .map((d) => {
-      const done = Boolean(checkedMap[String(d.day)]);
-      const probs = d.problems || [];
-      const acInDay = probs.filter((pid) => pmap[pid]?.status?.solved).length;
-      const theoryBtns = (d.theory_chapters || [])
-        .map((cid) => `<button class="btn-link small" onclick="openTheoryChapter('${cid}')">Lý thuyết ${cid.replace("chap", "Chương ")}</button>`)
-        .join(" · ");
-      const vizBtn = d.visualizer_hint
-        ? ` · <button class="btn-link small" onclick="openVisualizer('${d.visualizer_hint}')">Visualizer</button>`
-        : "";
-      const probItems = probs
-        .map((pid) => {
-          const p = pmap[pid];
-          if (!p) return "";
-          const ok = Boolean(p.status?.solved);
-          const tried = !ok && (p.status?.attempts || 0) > 0;
-          const dotCls = ok ? "ac" : tried ? "tried" : "";
-          const vBadge = ok
-            ? `<span class="badge verdict-AC">AC</span>`
-            : tried
-            ? `<span class="badge verdict-WA">${esc(p.status.last_verdict)}</span>`
-            : `<span class="badge ${diffBadgeClass(p.difficulty)}">${esc(p.difficulty)}</span>`;
-          return `
-            <div class="day-prob-item" onclick="openProblem('${pid}')">
-              <div class="day-prob-left">
-                <span class="status-dot ${dotCls}"></span>
-                <span class="day-prob-title">${esc(p.title)}</span>
-              </div>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <span class="muted small">${p.exam_tags?.length ? esc(p.exam_tags[0]) : ""}</span>
-                ${vBadge}
-              </div>
-            </div>`;
-        })
-        .join("");
-      return `
-        <div class="surface day-card track-midterm ${done ? "day-done" : ""}">
-          <div class="day-top-section">
-            <div class="day-head">
-              <div>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <span class="badge badge-midterm">Ngày ${d.day}</span>
-                  <span class="muted small">AC ${acInDay}/${probs.length}</span>
-                </div>
-                <div class="day-title">${esc(d.title)}</div>
-              </div>
-              <label class="day-check-label">
-                <input type="checkbox" ${done ? "checked" : ""} onchange="togglePracticeDayDone(${d.day}, this.checked)" />
-                Hoàn thành
-              </label>
-            </div>
-            <div class="day-theory-row">${theoryBtns}${vizBtn}</div>
-          </div>
-          <div class="day-problems">${probItems}</div>
-        </div>`;
-    })
-    .join("");
-  return true;
-}
-
 function renderRoadmap() {
   const trackFilter = document.getElementById("roadmap-track-filter");
-  if (state.roadmapMode === "practice8" && state.bootstrap?.practice_8days?.days?.length) {
-    if (trackFilter) trackFilter.style.display = "none";
-    if (renderPractice8Days()) return;
+  if (state.roadmapMode === "final10") {
+    trackFilter.style.display = "none";
+    renderFinalPractice();
+    return;
   }
   if (trackFilter) trackFilter.style.display = "";
 
@@ -333,11 +232,11 @@ function renderRoadmap() {
   const checkedDays = roadmap.days.filter((d) => roadmap_checked?.[String(d.day)]).length;
   const coreIds = [...new Set(roadmap.days.flatMap((d) => d.problems || []))];
   const coreSolved = coreIds.filter((pid) => pmap[pid]?.status?.solved).length;
-  const btDpIds = [...new Set(roadmap.days.filter((d) => d.phase === "backtracking" || d.phase === "dp").flatMap((d) => d.problems || []))];
-  const btDpSolved = btDpIds.filter((pid) => pmap[pid]?.status?.solved).length;
+  const graphIds = [...new Set(roadmap.days.filter((d) => d.phase === "graph").flatMap((d) => d.problems || []))];
+  const graphSolved = graphIds.filter((pid) => pmap[pid]?.status?.solved).length;
   const pctAll = stats.total ? Math.round((stats.solved * 100) / stats.total) : 0;
   const pctCore = coreIds.length ? Math.round((coreSolved * 100) / coreIds.length) : 0;
-  const pctBtDp = btDpIds.length ? Math.round((btDpSolved * 100) / btDpIds.length) : 0;
+  const pctGraph = graphIds.length ? Math.round((graphSolved * 100) / graphIds.length) : 0;
 
   document.getElementById("roadmap-summary").innerHTML = `
     <div class="sum-box">
@@ -346,9 +245,9 @@ function renderRoadmap() {
       <div class="progress-bar"><div class="progress-fill" style="width:${pctCore}%"></div></div>
     </div>
     <div class="sum-box">
-      <div class="sum-box-label">Quay lui &amp; QHĐ (Chặng 6–11)</div>
-      <div class="sum-box-val">${btDpSolved} / ${btDpIds.length} bài (${pctBtDp}%)</div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pctBtDp}%"></div></div>
+      <div class="sum-box-label">Đồ thị và cây (Chặng 12–14)</div>
+      <div class="sum-box-val">${graphSolved} / ${graphIds.length} bài (${pctGraph}%)</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pctGraph}%"></div></div>
     </div>
     <div class="sum-box">
       <div class="sum-box-label">Tổng tiến độ kho đề</div>
@@ -371,10 +270,7 @@ function renderRoadmap() {
     .map((d) => {
       const done = Boolean(roadmap_checked[String(d.day)]);
       const acInDay = d.problems.filter((pid) => pmap[pid]?.status?.solved).length;
-      const trackBadge =
-        d.track === "midterm"
-          ? `<span class="badge badge-midterm">Giữa kỳ</span>`
-          : `<span class="badge badge-final">Cuối kỳ</span>`;
+      const trackBadge = `<span class="badge badge-final">Cuối kỳ</span>`;
 
       const theoryBtns = (d.theory_chapters || [])
         .map((cid) => `<button class="btn-link small" onclick="openTheoryChapter('${cid}')">Lý thuyết ${cid.replace("chap", "Chương ")}</button>`)
@@ -526,7 +422,7 @@ function renderTheoryContent() {
               (r) => `
             <tr>
               <td><strong>${esc(r.signal)}</strong><div class="muted small">${esc(r.why)}</div></td>
-              <td><span class="badge badge-midterm">${esc(r.algorithm)}</span></td>
+              <td><span class="badge badge-topic">${esc(r.algorithm)}</span></td>
               <td><code>${esc(r.complexity)}</code></td>
               <td>${(r.examples || [])
                 .map((pid) =>
@@ -567,7 +463,7 @@ function renderTheoryContent() {
     <div class="theory-doc-inner">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
         <div>
-          <span class="badge ${chap.track === "midterm" ? "badge-midterm" : "badge-final"}">${esc(chap.track === "midterm" ? "Giữa kỳ" : "Cuối kỳ")}</span>
+          <span class="badge badge-final">Cuối kỳ</span>
           <h2 style="margin-top:6px;">Chương ${esc(chap.number)}: ${esc(chap.title)}</h2>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">${lecLinks}</div>
@@ -861,28 +757,12 @@ function renderExamHandbook(theory, pmap) {
     )
     .join("");
 
-  let bodyHtml = "";
-  if (activeTab.id === "roadmap") {
-    const introHtml = renderRichBlocks(activeTab.intro_blocks || [], pmap);
-    const phaAHtml = (activeTab.pha_a || [])
-      .map(
-        (s) => `
-      <section class="session-card">
-        <h4 class="session-title">${fmtInlineRich(s.title, pmap)}</h4>
-        ${renderRichBlocks(s.blocks || [], pmap)}
-      </section>`
-      )
-      .join("");
-    const phaBHtml = renderRichBlocks(activeTab.pha_b_blocks || [], pmap);
-    bodyHtml = `${introHtml}<h3 class="rich-h rich-h-2">Pha A. Lộ trình nước rút trước Giữa kỳ (26/11 – 28/11)</h3>${phaAHtml}${phaBHtml}`;
-  } else {
-    bodyHtml = renderRichBlocks(activeTab.blocks || [], pmap);
-  }
+  const bodyHtml = renderRichBlocks(activeTab.blocks || [], pmap);
 
   return `
     <div class="theory-doc-inner">
       <div style="margin-bottom:14px;">
-        <span class="badge badge-midterm">Tài liệu ôn thi TTUD</span>
+        <span class="badge badge-topic">Tài liệu ôn thi TTUD</span>
         <h2 style="margin-top:6px;">${esc(hb.title)}</h2>
         <p class="muted prose-lead" style="margin-bottom:12px;">${esc(hb.subtitle)}</p>
         <div class="handbook-subtabs">${tabBtns}</div>
@@ -970,7 +850,7 @@ function renderLessonChapter(chap, pmap) {
     <div class="theory-doc-inner">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
         <div>
-          <span class="badge ${chap.track === "midterm" ? "badge-midterm" : "badge-final"}">${esc(chap.track === "midterm" ? "Giữa kỳ" : chap.track)}</span>
+          <span class="badge badge-final">Cuối kỳ</span>
           <h2 style="margin-top:6px;">${esc(chap.title)}</h2>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">${lecLinks}</div>
@@ -1061,7 +941,7 @@ function renderRecognition(theory, pmap) {
         <thead><tr><th>Đề bài nói gì</th><th>Nghĩ ngay tới</th><th>Vì sao</th><th>Bài ví dụ</th></tr></thead>
         <tbody>${(R.keywords || []).map((r) => `<tr>
           <td><strong>${renderProse(r.signal)}</strong></td>
-          <td>${(r.chapter && r.pattern) ? `<button class="btn-link small" onclick="openTheoryChapter('${r.chapter}', '${esc(r.pattern)}')">${esc(r.algorithm)}</button>` : `<span class="badge badge-midterm">${esc(r.algorithm)}</span>`}</td>
+          <td>${(r.chapter && r.pattern) ? `<button class="btn-link small" onclick="openTheoryChapter('${r.chapter}', '${esc(r.pattern)}')">${esc(r.algorithm)}</button>` : `<span class="badge badge-topic">${esc(r.algorithm)}</span>`}</td>
           <td class="small">${renderProse(r.why)}</td>
           <td>${exLinks(r.examples)}</td></tr>`).join("")}</tbody>
       </table>
@@ -1136,7 +1016,7 @@ function renderVtCheatsheet(theory, pmap) {
               <div class="vt-sec-head">
                 <div>
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
-                    <span class="badge badge-slot">${esc(s.slot_hint || "Giữa kỳ")}</span>
+                    <span class="badge badge-slot">${esc(s.slot_hint || "Cuối kỳ")}</span>
                     ${s.vt_markers ? `<span class="badge badge-official">${s.vt_markers} mốc [VT]</span>` : ""}
                   </div>
                   <h3 style="margin:0;font-size:16px;">${esc(s.title)}</h3>
@@ -1158,7 +1038,7 @@ function renderVtCheatsheet(theory, pmap) {
     <div class="theory-doc-inner" style="max-width:98ch;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
         <div>
-          <span class="badge badge-midterm">Sổ tay Thực chiến 2 Mặt A4 · Chuẩn Đề 4 Bài</span>
+          <span class="badge badge-topic">Sổ tay Thực chiến 2 Mặt A4 · Ôn cuối kỳ</span>
           <h2 style="margin-top:6px;">${esc(vt.title)}</h2>
           <p class="muted prose-lead">${esc(vt.subtitle)}</p>
         </div>
@@ -1169,7 +1049,7 @@ function renderVtCheatsheet(theory, pmap) {
       </div>
       <div class="vt-toolbar">
         <input id="vt-search-input" type="search" class="input-search" placeholder="Tìm nhanh trong Cheatsheet (vd: CBUS, LIS, Nurse, Ba lô, Matrix, [VT1], Deque)..." value="${esc(state.vtSearchQuery || "")}" oninput="onVtSearchInput(this.value)" />
-        ${state.vtSearchQuery ? `<button class="btn btn-sm btn-ghost" onclick="onVtSearchInput('')">Xóa lọc</button>` : `<span class="muted small">11 khung code · Đầy đủ biến thể GK &amp; HUSTack</span>`}
+        ${state.vtSearchQuery ? `<button class="btn btn-sm btn-ghost" onclick="onVtSearchInput('')">Xóa lọc</button>` : `<span class="muted small">11 khung code · Đầy đủ biến thể cuối kỳ &amp; HUSTack</span>`}
       </div>
       ${!q ? `<div class="vt-toc-pills">${tocHtml}</div>` : ""}
       ${pagesHtml || `<p class="muted center-empty">Không tìm thấy khung code nào khớp từ khóa <strong>${esc(state.vtSearchQuery)}</strong>.</p>`}
@@ -1254,10 +1134,15 @@ window.pickTopicFilter = function (topic) {
   renderProblemTable();
 };
 
+function problemTrackBadge(prob) {
+  if (prob.source) return '<span class="badge badge-exam">HUSTack</span>';
+  return prob.track === "foundation"
+    ? '<span class="badge badge-topic">Nền tảng</span>'
+    : '<span class="badge badge-final">Cuối kỳ</span>';
+}
 function renderProblemTable() {
   const q = document.getElementById("search-input").value.trim().toLowerCase();
   const track = document.getElementById("filter-track").value;
-  const slotFilter = document.getElementById("filter-slot")?.value || "all";
   const topic = document.getElementById("filter-topic").value;
   const pattern = document.getElementById("filter-pattern")?.value || "all";
   const eloBand = document.getElementById("filter-elo")?.value || "all";
@@ -1266,12 +1151,7 @@ function renderProblemTable() {
   const mistakes = state.bootstrap?.mistakes || {};
 
   const rows = state.bootstrap.problems.filter((p) => {
-    if (track === "midterm") {
-      if (!(p.track === "midterm" || p.allow_midterm)) return false;
-    } else if (track !== "all" && p.track !== track) {
-      return false;
-    }
-    if (slotFilter !== "all" && String(p.midterm_slot || "") !== slotFilter) return false;
+    if (track !== "all" && p.track !== track) return false;
     if (topic !== "all" && p.topic !== topic) return false;
     if (pattern !== "all" && p.pattern !== pattern) return false;
     if (eloBand !== "all") {
@@ -1313,16 +1193,7 @@ function renderProblemTable() {
       const mistakeBadge = mRec && !mRec.resolved
         ? `<span class="badge badge-mistake" title="${esc(mRec.note || "Trong sổ lỗi")}">${esc(mRec.tag || "Sổ lỗi")} (${mRec.fail_count})</span>`
         : "";
-      const trackBadge = p.source
-        ? `<span class="badge badge-exam">HUSTack</span>`
-        : p.track === "midterm"
-          ? `<span class="badge badge-midterm">Giữa kỳ</span>`
-          : p.allow_midterm
-          ? `<span class="badge badge-midterm">GK + CK</span>`
-          : `<span class="badge badge-final">Cuối kỳ</span>`;
-      const slotBadge = p.midterm_slot
-        ? ` <span class="badge badge-slot" title="Vị trí câu trong đề Giữa kỳ 4 bài">GK Câu ${p.midterm_slot}</span>`
-        : "";
+      const trackBadge = problemTrackBadge(p);
       const tagsHtml = (p.exam_tags || [])
         .map((t) => `<span class="badge badge-exam">${esc(t)}</span>`)
         .join("");
@@ -1343,7 +1214,7 @@ function renderProblemTable() {
             <div class="muted small">${problemMeta}</div>
           </td>
           <td>
-            <div>${trackBadge}${slotBadge}</div>
+            <div>${trackBadge}</div>
             <div class="muted small" style="margin-top:3px;">${esc(TOPIC_LABELS[p.topic] || p.topic)}</div>
           </td>
           <td><div class="tag-list">${tagsHtml}</div></td>
@@ -1390,19 +1261,27 @@ function initEditor() {
     });
   }
   state.editor.on("change", () => {
-    if (!state.currentProblem) return;
+    if (!state.currentProblem || loadingEditor) return;
+    if (trainingPid) {
+      localStorage.setItem("ttud_training_" + trainingPid, state.editor.getValue());
+      document.getElementById("draft-status").textContent = "Đã lưu nháp tự luyện";
+      return;
+    }
     document.getElementById("draft-status").textContent = "Đang lưu nháp...";
-    clearTimeout(state.draftTimer);
+
     const pid = state.currentProblem.id;
     const code = state.editor.getValue();
-    state.draftTimer = setTimeout(async () => {
+    clearTimeout(state.draftTimers.get(pid));
+    state.draftTimers.set(pid, setTimeout(async () => {
+      state.draftTimers.delete(pid);
       await apiPost("/api/draft", { problem_id: pid, code });
-      document.getElementById("draft-status").textContent = "Đã lưu nháp";
-    }, 600);
+      if (state.currentProblem?.id === pid) document.getElementById("draft-status").textContent = "Đã lưu nháp";
+    }, 600));
   });
 }
 
 function setLeftTab(tabName) {
+  if (tabName === "mindset" && !state.activeExam) markPracticeHint();
   document.querySelectorAll("#left-subtabs .sub-tab").forEach((b) => {
     b.classList.toggle("active", b.dataset.ltab === tabName);
   });
@@ -1421,11 +1300,19 @@ function setRightTab(tabName) {
   if (state.debugger) state.debugger.onTabChanged(tabName);
 }
 
-window.openProblem = async function (pid) {
+let loadingEditor = false;
+let problemRequest = 0;
+window.openProblem = async function (pid, fresh = false) {
+  const request = ++problemRequest;
   if (state.debugger) state.debugger.onProblemChanged();
   switchView("arena");
   const prob = await apiGet(`/api/problem/${encodeURIComponent(pid)}`);
+  if (request !== problemRequest) return;
   state.currentProblem = prob;
+  trainingPid = fresh ? prob.id : null;
+  const back = document.getElementById("btn-back-list");
+  back.textContent = fresh ? "← Buổi học" : "← Ngân hàng đề";
+  back.onclick = () => switchView(fresh ? "roadmap" : "problems");
 
   const canJudge = prob.judge_available !== false;
   const sourceLink = document.getElementById("arena-source-link");
@@ -1438,12 +1325,9 @@ window.openProblem = async function (pid) {
   document.getElementById("btn-stress-test").classList.toggle("hidden", !canJudge || Boolean(prob.source && !prob.has_gen));
 
   document.getElementById("arena-title").textContent = prob.title;
-  const trackBadge = prob.source
-    ? `<span class="badge badge-exam">HUSTack</span>`
-    : `<span class="badge ${prob.track === "midterm" || prob.allow_midterm ? "badge-midterm" : "badge-final"}">${prob.track === "midterm" ? "Giữa kỳ" : prob.allow_midterm ? "Giữa kỳ & Cuối kỳ" : "Cuối kỳ"}</span>`;
+  const trackBadge = problemTrackBadge(prob);
   document.getElementById("arena-badges").innerHTML = `
     ${trackBadge}
-    ${prob.midterm_slot ? `<span class="badge badge-slot">GK Câu ${prob.midterm_slot}</span>` : ""}
     ${prob.elo ? `<span class="badge badge-elo">Elo ${prob.elo}</span>` : ""}
     <span class="badge ${diffBadgeClass(prob.difficulty)}">${esc(prob.difficulty)}</span>
     ${prob.status?.solved ? `<span class="badge verdict-AC">Đã AC</span>` : ""}
@@ -1513,7 +1397,11 @@ window.openProblem = async function (pid) {
   // Load draft, else guided skeleton (unless in active exam), else starter
   const inActiveExam = Boolean(state.activeExam);
   const skeleton = !inActiveExam ? prob.guide?.skeleton_cpp : null;
-  if (prob.draft && prob.draft.trim()) {
+  loadingEditor = true;
+  if (fresh) {
+    state.editor.setValue(localStorage.getItem("ttud_training_" + pid) ?? STARTER_CPP);
+    document.getElementById("draft-status").textContent = "Tự luyện từ đầu";
+  } else if (prob.draft && prob.draft.trim()) {
     const initialCode = inActiveExam ? stripTodoLines(prob.draft) : prob.draft;
     state.editor.setValue(initialCode);
     document.getElementById("draft-status").textContent = inActiveExam
@@ -1527,6 +1415,9 @@ window.openProblem = async function (pid) {
     document.getElementById("draft-status").textContent = inActiveExam ? "Chế độ Thi thử (Không gợi ý)" : "Template mới";
   }
   setTimeout(() => state.editor.refresh(), 20);
+
+  loadingEditor = false;
+  state.editor.clearHistory();
 
   // Lock mindset/hints/tests tabs during active exam
   const mindsetTabBtn = document.querySelector('#left-subtabs .sub-tab[data-ltab="mindset"]');
@@ -1555,6 +1446,8 @@ window.openProblem = async function (pid) {
   document.getElementById("verdict-container").innerHTML = canJudge
     ? `<div class="muted center-empty">Nhấn <strong>Nộp bài</strong> (Ctrl+Shift+Enter) để chấm trên toàn bộ ${prob.test_count} test case.</div>`
     : `<div class="muted center-empty">Mở đề gốc trên HUSTack để nộp bài.</div>`;
+  updateSubmitButton();
+  if (pendingFor(pid)) document.getElementById("verdict-container").textContent = "Đang chấm...";
   setLeftTab("statement");
   setRightTab("sample");
 };
@@ -1628,6 +1521,7 @@ function buildGuideSteps(prob) {
     html: `<pre class="code-box">${esc(solCode)}</pre>
       <button class="btn btn-sm btn-ghost" onclick="loadGuideCode('ref')">Nạp lời giải vào Editor</button>`,
   };
+  if (prob.source && !prob.ref_cpp) return contestGuideSteps(prob);
   if (!g) {
     return [
       { title: "Nhận dạng & Phân tích", html: renderProse(prob.mindset) || `<p class="muted">Chưa có phân tích.</p>` },
@@ -1676,24 +1570,28 @@ function drawGuideLadder() {
     if (compBox) compBox.classList.add("hidden");
     el.innerHTML = `
       <div class="callout callout-warn">
-        <h4>🔒 Đang trong thời gian Thi thử (120 phút)</h4>
+        <h4>🔒 Đang trong phiên luyện thi cuối kỳ</h4>
         <p style="margin:6px 0 0;">Toàn bộ Nhận dạng dạng bài, Gợi ý, Mã giả, Khung code và Lời giải mẫu được khóa lại để bạn rèn khả năng tự phân tích đề như trong phòng thi thật. Sau khi bấm <strong>Nộp đề &amp; Kết thúc thi</strong>, toàn bộ hướng dẫn sẽ mở lại kèm nhận xét chi tiết cho từng câu.</p>
       </div>`;
     return;
   }
-  if (compBox) compBox.classList.remove("hidden");
+  if (compBox) compBox.classList.toggle("hidden", !state.currentProblem?.complexity);
   const prob = state.currentProblem;
   const mode = getSolutionUnlockMode();
   const solUnlocked = prob ? isSolutionUnlocked(prob) : true;
   const st = prob ? state.bootstrap?.problems?.find((x) => x.id === prob.id)?.status : null;
   const attempts = st?.attempts || 0;
-  const modeBar = `
+  const modeBar = prob?.source ? "" : `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;">
       <span class="muted">Chế độ lời giải: <strong>${mode === "always" ? "Luôn xem được" : "Khóa đến khi AC hoặc 3 lần nộp"}</strong></span>
       <button class="btn btn-sm btn-ghost" onclick="toggleSolutionUnlockMode()">${mode === "always" ? "Đổi sang Khóa tự động" : "Bật Luôn xem được"}</button>
     </div>`;
 
   const steps = state.guideSteps || [];
+  if (!steps.length) {
+    el.innerHTML = '<p class="muted">Bài này chưa có hướng dẫn chi tiết.</p>';
+    return;
+  }
   el.innerHTML = modeBar + state.guidePatternLink + steps
     .map((s, i) => {
       const open = i < state.guideOpened;
@@ -1708,7 +1606,7 @@ function drawGuideLadder() {
       }
       const isNext = i === state.guideOpened;
       return `<div class="guide-step locked"><div class="guide-step-head"><span class="guide-num">${i + 1}</span>${esc(s.title)}
-          ${isNext ? `<button class="btn btn-sm btn-ghost" style="margin-left:auto;" onclick="openNextGuideStep()">${i === steps.length - 1 ? "Xem lời giải" : "Mở tầng này"}</button>` : `<span class="muted small" style="margin-left:auto;">Đang khoá</span>`}
+          ${isNext ? `<button class="btn btn-sm btn-ghost" style="margin-left:auto;" onclick="openNextGuideStep()">${s.isSolution ? "Xem lời giải" : "Mở tầng này"}</button>` : `<span class="muted small" style="margin-left:auto;">Đang khoá</span>`}
         </div></div>`;
     })
     .join("");
@@ -1716,7 +1614,8 @@ function drawGuideLadder() {
 
 window.openNextGuideStep = function () {
   const steps = state.guideSteps || [];
-  if (state.guideOpened === steps.length - 1 && !confirm("Bạn chắc chắn muốn xem lời giải đầy đủ? Hãy thử tự code từ khung trước nhé!")) return;
+  if (steps[state.guideOpened]?.isSolution && !confirm("Bạn chắc chắn muốn xem lời giải đầy đủ? Hãy thử tự code từ khung trước nhé!")) return;
+  markPracticeHint();
   state.guideOpened = Math.min(steps.length, state.guideOpened + 1);
   drawGuideLadder();
 };
@@ -1724,6 +1623,7 @@ window.openNextGuideStep = function () {
 window.loadGuideCode = function (kind) {
   const prob = state.currentProblem;
   if (!prob || !state.editor) return;
+  markPracticeHint();
   const code = kind === "ref" ? prob.ref_cpp : prob.guide?.skeleton_cpp;
   if (code && confirm("Thay thế toàn bộ code trong Editor?")) state.editor.setValue(code);
 };
@@ -1778,6 +1678,7 @@ function renderHistory(subs) {
 window.loadSubmissionCode = function (idx) {
   const s = window._lastHistorySubs?.[idx];
   if (s && state.editor) {
+    markPracticeHint();
     state.editor.setValue(s.code || "");
   }
 };
@@ -1975,50 +1876,6 @@ async function runSample() {
   }
 }
 
-async function submitSolution() {
-  if (!state.currentProblem || state.currentProblem.judge_available === false || state.busyJudge) return;
-  state.busyJudge = true;
-  const btn = document.getElementById("btn-submit");
-  btn.disabled = true;
-  btn.textContent = "Đang chấm...";
-  setRightTab("verdict");
-  document.getElementById("verdict-container").innerHTML = `<div class="muted center-empty">Đang biên dịch C++17 và chấm từng test case...</div>`;
-
-  try {
-    const pid = state.currentProblem.id;
-    const res = await apiPost("/api/submit", {
-      problem_id: pid,
-      code: state.editor.getValue(),
-    });
-    renderVerdictResult(res);
-
-    // Sync global stats & problem status
-    if (res.stats) state.bootstrap.stats = res.stats;
-    const p = state.bootstrap.problems.find((x) => x.id === pid);
-    if (p && res.problem_status) p.status = res.problem_status;
-    if (res.mistake) {
-      if (!state.bootstrap.mistakes) state.bootstrap.mistakes = {};
-      state.bootstrap.mistakes[pid] = res.mistake;
-    }
-    onExamProblemSubmitted(pid, res);
-    updateTopStats();
-    renderRoadmap();
-    renderProblemBankFilters();
-    renderProblemTable();
-    drawGuideLadder();
-
-    // Reload history silently
-    const full = await apiGet(`/api/problem/${encodeURIComponent(pid)}`);
-    renderHistory(full.submissions || []);
-  } catch (e) {
-    document.getElementById("verdict-container").innerHTML = `<div class="verdict-banner verdict-CE">Lỗi khi chấm: ${esc(e.message)}</div>`;
-  } finally {
-    state.busyJudge = false;
-    btn.disabled = false;
-    btn.innerHTML = 'Nộp bài <kbd>Ctrl+⇧+↵</kbd>';
-  }
-}
-
 async function runStressTest() {
   if (!state.currentProblem || state.currentProblem.judge_available === false || state.busyJudge) return;
   const pid = state.currentProblem.id;
@@ -2098,6 +1955,7 @@ function bindEvents() {
   document.querySelectorAll("#roadmap-mode-switch .filter-pill").forEach((b) => {
     b.onclick = () => {
       state.roadmapMode = b.dataset.rmode;
+      localStorage.setItem("ttud_roadmap_mode", state.roadmapMode);
       document.querySelectorAll("#roadmap-mode-switch .filter-pill").forEach((x) => x.classList.toggle("active", x === b));
       renderRoadmap();
     };
@@ -2111,7 +1969,7 @@ function bindEvents() {
     };
   });
 
-  ["search-input", "filter-track", "filter-slot", "filter-topic", "filter-pattern", "filter-elo", "filter-year", "filter-status"].forEach((id) => {
+  ["search-input", "filter-track", "filter-topic", "filter-pattern", "filter-elo", "filter-year", "filter-status"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("input", () => {
       renderProblemBankFilters();
@@ -2213,7 +2071,7 @@ function bindEvents() {
 }
 
 // ============================================================================
-// MOCK EXAM (GIỮA KỲ 4 BÀI × 2.5Đ · CUỐI KỲ 5 BÀI × 2.0Đ · SLOT DRILL)
+// Thi thử cuối kỳ và luyện theo từng câu
 // ============================================================================
 const EXAM_STORAGE_KEY = "ttud_active_exam_v1";
 
@@ -2225,8 +2083,8 @@ function formatMMSS(sec) {
 }
 
 function defaultWeightsFor(problemIds, mode = "exam") {
-  const n = (problemIds || []).length || 4;
-  if (mode === "drill" || n === 1) return [2.5];
+  const n = (problemIds || []).length || 5;
+  if (mode === "drill" || n === 1) return [2];
   const w = Math.round((10.0 / n) * 100) / 100;
   return Array.from({ length: n }, () => w);
 }
@@ -2242,7 +2100,7 @@ function getProblemWeightInExam(ex, idx) {
   const ws = ex?.weights;
   if (Array.isArray(ws) && typeof ws[idx] === "number") return ws[idx];
   const def = defaultWeightsFor(ex?.problemIds, ex?.mode);
-  return def[idx] || 2.5;
+  return def[idx] || 2;
 }
 
 function saveActiveExam() {
@@ -2256,7 +2114,7 @@ function saveActiveExam() {
 function getExamRemainingSec(ex) {
   if (!ex) return 0;
   const refMs = ex.isPaused && ex.pausedAtMs ? ex.pausedAtMs : Date.now();
-  return Math.max(0, Math.floor((ex.endTimeMs - refMs) / 1000));
+  return Math.max(0, Math.ceil((ex.endTimeMs - refMs) / 1000));
 }
 
 function updateExamTimerUI() {
@@ -2287,7 +2145,7 @@ function updateExamTimerUI() {
 
 window.togglePauseExam = function () {
   const ex = state.activeExam;
-  if (!ex) return;
+  if (!ex || ex.closing) return;
   if (ex.isPaused) {
     const pausedDelta = Math.max(0, Date.now() - (ex.pausedAtMs || Date.now()));
     ex.endTimeMs += pausedDelta;
@@ -2315,15 +2173,16 @@ function restoreActiveExam() {
     const raw = localStorage.getItem(EXAM_STORAGE_KEY);
     if (!raw) return;
     const ex = JSON.parse(raw);
+    if (ex?.track !== "final") return;
     if (ex && ex.endTimeMs && Array.isArray(ex.problemIds) && ex.problemIds.length >= 1 && ex.problemIds.length <= 6) {
       if (!Array.isArray(ex.weights) || ex.weights.length !== ex.problemIds.length) {
         ex.weights = defaultWeightsFor(ex.problemIds, ex.mode);
       }
       ex.maxScore = getExamMaxScore(ex);
       const refMs = ex.isPaused && ex.pausedAtMs ? ex.pausedAtMs : Date.now();
-      if (refMs >= ex.endTimeMs) {
+      if (ex.closing || refMs >= ex.endTimeMs) {
         state.activeExam = ex;
-        finishExam(true);
+        finishExam(ex.closing ? ex.timedOut : true);
       } else {
         state.activeExam = ex;
         if (ex.isPaused) {
@@ -2420,9 +2279,7 @@ function renderArenaExamStrip() {
     })
     .join("");
 
-  const modeBadge = ex.mode === "drill"
-    ? `<span class="badge badge-slot">⚡ Slot Drill</span>`
-    : `<span class="badge ${ex.track === "midterm" ? "badge-midterm" : "badge-final"}">${ex.track === "midterm" ? `Thi thử Giữa kỳ (${ex.problemIds.length} bài)` : `Thi thử Cuối kỳ (${ex.problemIds.length} bài)`}</span>`;
+  const modeBadge = `<span class="badge badge-final">${ex.mode === "drill" ? "Luyện câu" : "Thi thử"} cuối kỳ</span>`;
 
   strip.innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -2459,11 +2316,10 @@ window.startSlotDrill = async function (slotNum, targetMins) {
     return;
   }
   const payload = {
-    track: "midterm",
+    track: "final",
     drill_slot: Number(slotNum),
     duration_minutes: Number(targetMins) || 30,
     preset_level: state.examRandomLevel || "standard",
-    archetype: state.examArchetype || "standard_2025",
     avoid_solved: !!state.examAvoidSolved,
     avoid_recent: !!state.examAvoidRecent,
   };
@@ -2476,10 +2332,10 @@ window.startSlotDrill = async function (slotNum, targetMins) {
   try {
     const res = await apiPost("/api/exam/generate", payload);
     if (!res || res.error || !Array.isArray(res.problems) || !res.problems.length) {
-      throw new Error(res?.error || "Không chọn được bài cho Slot Drill");
+      throw new Error(res?.error || "Không chọn được bài cho câu này");
     }
-    launchExamSession(res.exam_id, res.title, "midterm", res.problems, res.teacher_intro, {
-      weights: res.weights || [2.5],
+    launchExamSession(res.exam_id, res.title, "final", res.problems, res.teacher_intro, {
+      weights: res.weights || [2],
       durationSec: res.duration_seconds || (Number(targetMins) || 30) * 60,
       mode: "drill",
       drillSlot: Number(slotNum),
@@ -2489,7 +2345,8 @@ window.startSlotDrill = async function (slotNum, targetMins) {
   }
 };
 
-window.startRandomExam = async function (track) {
+window.startRandomExam = async function () {
+  const track = "final";
   if (state.activeExam && !confirm("Bạn đang có một phiên thi/luyện chưa nộp. Bắt đầu đề mới sẽ hủy phiên đang làm. Tiếp tục?")) {
     return;
   }
@@ -2497,7 +2354,6 @@ window.startRandomExam = async function (track) {
   const payload = {
     track,
     preset_level: state.examRandomLevel || "standard",
-    archetype: state.examArchetype || "standard_2025",
     avoid_solved: !!state.examAvoidSolved,
     avoid_recent: !!state.examAvoidRecent,
   };
@@ -2515,7 +2371,7 @@ window.startRandomExam = async function (track) {
     }
     launchExamSession(
       res.exam_id || `rand-${track}-${Date.now()}`,
-      res.title || (track === "midterm" ? "Đề Giữa kỳ 4 Bài Ngẫu nhiên" : "Đề Cuối kỳ 5 Bài Ngẫu nhiên"),
+      res.title || "Đề cuối kỳ 5 bài",
       res.track || track,
       res.problems,
       res.teacher_intro || "",
@@ -2527,66 +2383,8 @@ window.startRandomExam = async function (track) {
     );
     return;
   } catch (err) {
-    console.warn("Fallback to client-side random exam generator:", err);
+    alert("Không thể tạo đề cuối kỳ. " + err.message);
   }
-
-  const allProbs = (state.bootstrap?.problems || []).filter((p) => p.track !== "practice" && p.judge_available !== false);
-  const isMid = track === "midterm";
-  const pool = isMid
-    ? allProbs.filter(
-        (p) =>
-          (p.track === "midterm" || p.allow_midterm) &&
-          p.midterm_slot >= 1 &&
-          p.midterm_slot <= 4 &&
-          p.theory_chapter !== "chap5" &&
-          !String(p.topic || "").startsWith("graph") &&
-          !/đồ thị|cây khung|spanning tree|dijkstra|kruskal|bipartite|tarjan/i.test(p.title || "")
-      )
-    : allProbs;
-
-  const picked = new Set();
-  const pickOne = (slot, fallbackFn) => {
-    let cands = pool.filter((p) => !picked.has(p.id) && p.midterm_slot === slot);
-    if (!cands.length && fallbackFn) cands = pool.filter((p) => !picked.has(p.id) && fallbackFn(p));
-    if (!cands.length) cands = pool.filter((p) => !picked.has(p.id));
-    const unsolved = state.examAvoidSolved ? cands.filter((p) => !p.status?.solved) : [];
-    const usePool = unsolved.length ? unsolved : cands;
-    const chosen = usePool[Math.floor(Math.random() * usePool.length)];
-    if (chosen) picked.add(chosen.id);
-    return chosen?.id;
-  };
-
-  let pids = [];
-  if (isMid) {
-    const q1 = pickOne(1, (p) => p.elo <= 950);
-    const q2 = pickOne(2, (p) => ["prefix-sum", "two-pointers", "stl-basic"].includes(p.topic));
-    const q3 = pickOne(3, (p) => ["backtrack-gen", "branch-bound"].includes(p.topic));
-    const q4 = pickOne(4, (p) => ["dp-1d", "dp-knapsack", "dp-subseq", "dp-grid"].includes(p.topic));
-    pids = [q1, q2, q3, q4].filter(Boolean);
-  } else {
-    const q1 = pickOne(1, (p) => p.elo <= 1150);
-    const q2 = pickOne(2, (p) => ["prefix-sum", "two-pointers", "graph-shortest-mst"].includes(p.topic));
-    const q3 = pickOne(3, (p) => ["backtrack-gen", "graph-traversal"].includes(p.topic));
-    const q4 = pickOne(4, (p) => ["dp-1d", "dp-knapsack", "dp-subseq", "dp-grid"].includes(p.topic));
-    const q5 = pickOne(null, (p) => p.elo >= 1600);
-    pids = [q1, q2, q3, q4, q5].filter(Boolean);
-  }
-
-  const pmap = getProblemMap();
-  const avgElo = pids.length
-    ? Math.round(pids.reduce((s, id) => s + (pmap[id]?.elo || 1200), 0) / pids.length)
-    : 1200;
-  const title = isMid
-    ? `Đề Giữa kỳ 4 Bài Ngẫu nhiên (TB Elo ${avgElo})`
-    : `Đề Cuối kỳ 5 Bài Ngẫu nhiên (TB Elo ${avgElo})`;
-  const intro = isMid
-    ? "Đề Giữa kỳ 4 bài (2.5đ × 4 = 10.0đ, 120 phút, không Graph): Câu 1 Mảng/Map, Câu 2 2 Con trỏ/Prefix/STL, Câu 3 Quay lui/Nhánh cận, Câu 4 Quy hoạch động."
-    : "Đề Cuối kỳ 5 bài (2.0đ × 5 = 10.0đ, 120 phút): bao phủ toàn bộ học phần gồm Đồ thị, Cây khung, Đường đi ngắn nhất và Bitmask DP.";
-  launchExamSession(`rand-${track}-${Date.now()}`, title, track, pids, intro, {
-    weights: defaultWeightsFor(pids, "exam"),
-    durationSec: 7200,
-    mode: "exam",
-  });
 };
 
 function launchExamSession(examId, title, track, problemIds, teacherIntro, opts = {}) {
@@ -2620,6 +2418,7 @@ function launchExamSession(examId, title, track, problemIds, teacherIntro, opts 
     results,
   };
   state.lastFinishedExam = null;
+  renderRoadmap();
   saveActiveExam();
   startExamTimerLoop();
   renderExamView();
@@ -2640,7 +2439,6 @@ window.confirmFinishExam = function () {
 
 function buildTeacherFeedback(ex, totalScore, pmap) {
   const lines = [];
-  const maxScore = getExamMaxScore(ex);
   const rList = ex.problemIds.map((pid, idx) => ({
     slot: ex.mode === "drill" && ex.drillSlot ? ex.drillSlot : idx + 1,
     weight: getProblemWeightInExam(ex, idx),
@@ -2662,45 +2460,9 @@ function buildTeacherFeedback(ex, totalScore, pmap) {
     return lines.join("\n");
   }
 
-  // Overall assessment on 10-point scale
-  if (totalScore >= 8.5) {
-    lines.push("- **Đánh giá tổng quan (Mức A / A+ · 8.5–10đ)**: Bạn làm chủ cực tốt cấu trúc đề! Nền tảng Câu 1–2 chắc chắn và xử lý gọn cả Quay lui/Nhánh cận lẫn Quy hoạch động.");
-  } else if (totalScore >= 6.5) {
-    lines.push("- **Đánh giá tổng quan (Mức B / B+ · 6.5–8.4đ)**: Bạn đã nắm chắc nhóm câu ăn điểm đầu đề và ăn được một phần câu phân loại, nhưng vẫn rơi điểm ở Câu 3 hoặc Câu 4.");
-  } else if (totalScore >= 4.5) {
-    lines.push("- **Đánh giá tổng quan (Mức C · 4.5–6.4đ)**: Bạn mới lấy được điểm ở 2 câu đầu (Mảng / Cộng dồn / 2 Con trỏ). Để bứt lên 7.5–9.0đ ở đề 4 bài (mỗi câu tới 2.5đ!), bạn cần luyện ngay khung `Try(k)` và DP cơ bản.");
-  } else {
-    lines.push("- **Đánh giá tổng quan (Cần báo động < 4.5đ)**: Với đề 4 bài (2.5đ/bài), mất điểm ở Câu 1–2 kéo tụt tổng điểm rất mạnh. Hãy ưu tiên củng cố Fast I/O, `long long`, Map, Prefix Sum và Cửa sổ trượt để khóa chặt 5.0 điểm đầu tiên trong 35–40 phút đầu.");
-  }
-
-  const slotRoleMidterm4 = {
-    1: "Câu 1 — Khởi động Mảng / Đếm Map (~15p)",
-    2: "Câu 2 — 2 Con trỏ / Prefix Sum / STL (~25p)",
-    3: "Câu 3 — Quay lui & Nhánh cận (~35p)",
-    4: "Câu 4 — Quy hoạch động & Tối ưu (~45p)",
-  };
-  const slotAdviceMidterm4 = {
-    1: "Câu 1 trị giá tới 2.5đ và bắt buộc phải AC 100% trong 10–15 phút đầu; kiểm tra kỹ tràn số `long long` và biên `n = 1`.",
-    2: "Kiểm tra xem bạn có vô tình dùng 2 vòng `for` gây TLE thay vì Mảng cộng dồn / Cửa sổ trượt / `priority_queue`, hoặc quên mốc `S[0] = 0`.",
-    3: "Mở lại **Cheatsheet [VT] Mục 3–4 & 11**: rà soát điều kiện dừng, hoàn tác biến trạng thái (`vis`, `load`) sau lời gọi đệ quy và nhánh cắt cận dưới.",
-    4: "Mở lại **Cheatsheet [VT] Mục 5–10**: xác định rõ trạng thái `dp[...]`, khởi tạo `-INF = -4e18` khi có số âm, và chiều duyệt trọng lượng `w` (giảm dần cho 0/1, tăng dần cho Unbounded).",
-  };
-
-  if (ex.track === "midterm" && rList.length === 4) {
-    rList.forEach((it, i) => {
-      const sNum = i + 1;
-      const ratio = it.weight > 0 ? it.res.bestScore / it.weight : 0;
-      const role = slotRoleMidterm4[sNum];
-      if (ratio < 0.85) {
-        lines.push(`- **${role} (${it.prob?.title || ""})**: Đạt **${it.res.bestScore.toFixed(2)}/${it.weight.toFixed(2)}đ**. ${slotAdviceMidterm4[sNum]}`);
-      } else {
-        lines.push(`- **${role} (${it.prob?.title || ""})**: Đạt **${it.res.bestScore.toFixed(2)}/${it.weight.toFixed(2)}đ** — xử lý trọn vẹn, đúng chiến thuật phân bổ giờ.`);
-      }
-    });
-    return lines.join("\n");
-  }
-
-  // 5-problem Final Exam (or legacy 5-problem exam)
+  const gap = Math.max(0, 8 - totalScore);
+  lines.push(gap > 0 ? `Còn **${gap.toFixed(2)} điểm** để đạt mục tiêu 8. Hãy làm lại những câu mất nhiều điểm nhất trước khi xem lời giải.`
+    : "Bạn đã đạt mục tiêu 8 điểm. Hãy thử lại các câu chưa trọn điểm và kiểm tra thời gian chạy.");
   rList.forEach((it, i) => {
     const ratio = it.weight > 0 ? it.res.bestScore / it.weight : 0;
     if (ratio < 0.8) {
@@ -2714,9 +2476,9 @@ function buildTeacherFeedback(ex, totalScore, pmap) {
 
 async function finishExam(autoTimeout = false) {
   const ex = state.activeExam;
-  if (!ex) return;
+  if (!ex || waitForExamJobs(ex, autoTimeout)) return;
   const pmap = getProblemMap();
-  const endRefMs = ex.isPaused && ex.pausedAtMs ? ex.pausedAtMs : Date.now();
+  const endRefMs = ex.closedAt;
   const elapsedMs = Math.max(0, endRefMs - ex.startTimeMs - (ex.totalPausedMs || 0));
   const usedSec = Math.min(ex.durationSec, Math.max(1, Math.floor(elapsedMs / 1000)));
   const maxScore = getExamMaxScore(ex);
@@ -2741,6 +2503,7 @@ async function finishExam(autoTimeout = false) {
   });
 
   state.activeExam = null;
+  updateSubmitButton();
   saveActiveExam();
   if (state.examTimerInterval) clearInterval(state.examTimerInterval);
   const pill = document.getElementById("nav-exam-timer-pill");
@@ -2758,7 +2521,7 @@ async function finishExam(autoTimeout = false) {
     drawGuideLadder();
   }
 
-  const savedTrack = ex.mode === "drill" ? "midterm-drill" : ex.track;
+  const savedTrack = ex.mode === "drill" ? "final-drill" : ex.track;
   try {
     const saved = await apiPost("/api/exam/finish", {
       exam_id: ex.examId,
@@ -2787,6 +2550,7 @@ async function finishExam(autoTimeout = false) {
     };
   }
 
+  renderRoadmap();
   if (autoTimeout) {
     const mins = Math.round(ex.durationSec / 60);
     alert(`Đã hết ${mins} phút làm bài! Hệ thống tự động thu bài và mở khóa lời giải chi tiết.`);
@@ -2806,7 +2570,7 @@ window.viewExamHistoryRecord = function (idx) {
 function inferRecordMaxScore(rec) {
   if (typeof rec?.max_score === "number" && rec.max_score > 0) return rec.max_score;
   const probs = rec?.problems || [];
-  if (probs.length === 1 && rec?.track === "midterm-drill") return probs[0]?.max_score || 2.5;
+  if (probs.length === 1 && rec?.track === "final-drill") return probs[0]?.max_score || 2;
   const sumMax = probs.reduce((acc, it) => acc + (typeof it.max_score === "number" ? it.max_score : 0), 0);
   return sumMax > 0 ? Math.round(sumMax * 100) / 100 : 10.0;
 }
@@ -2828,20 +2592,18 @@ function renderExamView() {
     const maxScore = getExamMaxScore(ex);
     const totalScore = computeExamCurrentTotal(ex).toFixed(2);
     const urgentSec = ex.mode === "drill" ? 180 : 600;
-    const activeSlotList = ex.track === "final" ? (rules.final_slots || rules.slots || []) : (rules.slots || []);
     const rowsHtml = ex.problemIds
       .map((pid, idx) => {
         const p = pmap[pid] || { id: pid, title: pid, elo: 1200, topic: "" };
         const w = getProblemWeightInExam(ex, idx);
         const r = ex.results[pid] || { bestScore: 0, passed: 0, total: p.test_count || 0, verdict: "", attempts: 0 };
         const dispSlot = ex.mode === "drill" && ex.drillSlot ? ex.drillSlot : idx + 1;
-        const slotMeta = activeSlotList[dispSlot - 1] || { label: `Câu ${dispSlot}` };
         const vBadge = r.verdict
           ? `<span class="badge verdict-${esc(r.verdict)}">${esc(r.verdict)} (${r.passed}/${r.total})</span>`
           : `<span class="muted">Chưa nộp</span>`;
         return `
           <tr>
-            <td><strong>Câu ${dispSlot}</strong><div class="muted small">${esc((slotMeta.label.split("·")[1] || "").replace(/\(.*?\)/, "").trim())}</div></td>
+            <td><strong>Câu ${dispSlot}</strong></td>
             <td>
               <div style="font-weight:600;cursor:pointer;" onclick="openProblem('${pid}')">${esc(p.title)}</div>
               <div class="muted small"><code>${esc(pid)}</code> · ${p.time_limit_ms || 1000} ms</div>
@@ -2854,9 +2616,7 @@ function renderExamView() {
       })
       .join("");
 
-    const activeBadge = ex.mode === "drill"
-      ? `<span class="badge badge-slot">⚡ Đang Luyện tập trung Câu ${ex.drillSlot || 1}</span>`
-      : `<span class="badge ${ex.track === "midterm" ? "badge-midterm" : "badge-final"}">${ex.track === "midterm" ? `Đang thi Giữa kỳ (${ex.problemIds.length} bài · Không Graph)` : `Đang thi Cuối kỳ (${ex.problemIds.length} bài)`}</span>`;
+    const activeBadge = `<span class="badge badge-final">${ex.mode === "drill" ? "Luyện câu " + ex.drillSlot : "Thi thử cuối kỳ · 5 bài"}</span>`;
 
     activeHtml = `
       <div class="surface hero-card" style="border-color:var(--amber-border);margin-bottom:18px;">
@@ -2900,7 +2660,7 @@ function renderExamView() {
     const rec = state.lastFinishedExam;
     const recMax = inferRecordMaxScore(rec);
     const recProbs = rec.problems || [];
-    const fallbackPerProb = recProbs.length ? Math.round((recMax / recProbs.length) * 100) / 100 : 2.5;
+    const fallbackPerProb = recProbs.length ? Math.round((recMax / recProbs.length) * 100) / 100 : 2;
     const mins = Math.max(1, Math.round((rec.duration_used_sec || 0) / 60));
     const probRows = recProbs
       .map((item, idx) => {
@@ -2959,12 +2719,7 @@ function renderExamView() {
       </div>`;
   }
 
-  // 3. Exam selection, Archetype & Slot Drill
-  const midtermPresetsCount = presets.filter((p) => p.track === "midterm").length;
-  const finalPresetsCount = presets.filter((p) => p.track === "final").length;
-  const filteredPresets = presets.filter((p) => state.examFilterTrack === "all" || p.track === state.examFilterTrack);
-  const showingFinalSlots = state.examFilterTrack === "final";
-  const displaySlots = showingFinalSlots ? (rules.final_slots || rules.slots || []) : (rules.slots || []);
+  const displaySlots = rules.final_slots || [];
 
   const slotsHtml = displaySlots
     .map(
@@ -2978,15 +2733,14 @@ function renderExamView() {
           <h4>${esc(s.label)}</h4>
           <div class="muted small">${esc(s.desc)}</div>
         </div>
-        ${!showingFinalSlots ? `
         <button class="btn btn-sm btn-ghost slot-drill-btn" onclick="startSlotDrill(${s.slot}, ${s.target_minutes})" title="Bốc 1 bài ngẫu nhiên thuộc Câu ${s.slot} và bấm giờ ${s.target_minutes} phút (khóa gợi ý)">
           ⚡ Luyện riêng Câu ${s.slot} (${s.target_minutes}p)
-        </button>` : ""}
+        </button>
       </div>`
     )
     .join("");
 
-  const presetsHtml = filteredPresets
+  const presetsHtml = presets
     .map((pr) => {
       const ws = Array.isArray(pr.weights) && pr.weights.length === pr.problems.length
         ? pr.weights
@@ -2995,7 +2749,7 @@ function renderExamView() {
         .map((pid, idx) => {
           const p = pmap[pid];
           if (!p) return "";
-          const w = ws[idx] || 2.5;
+          const w = ws[idx] || 2;
           return `<div class="small" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--border-subtle);">
             <span><strong>Câu ${idx + 1} (${w}đ):</strong> ${esc(p.title)}</span>
             <span class="muted mono-meta">Elo ${p.elo || 1200}</span>
@@ -3003,9 +2757,7 @@ function renderExamView() {
         })
         .join("");
 
-      const kindBadge = pr.track === "midterm"
-        ? `<span class="badge badge-midterm">${pr.is_real_exam ? "Đề Giữa kỳ Thật · 4 bài" : "Đề Dự đoán 2026.1 · 4 bài"}</span>`
-        : `<span class="badge badge-final">Cuối kỳ · 5 bài</span>`;
+      const kindBadge = `<span class="badge badge-final">Cuối kỳ · 5 bài</span>`;
 
       return `
         <div class="exam-preset-card">
@@ -3027,9 +2779,7 @@ function renderExamView() {
     ? history
         .map((h, idx) => {
           const hMax = inferRecordMaxScore(h);
-          const badgeHtml = h.track === "midterm-drill"
-            ? `<span class="badge badge-slot">Slot Drill</span>`
-            : `<span class="badge ${h.track === "midterm" ? "badge-midterm" : "badge-final"}">${h.track === "midterm" ? "Giữa kỳ" : "Cuối kỳ"}</span>`;
+          const badgeHtml = `<span class="badge badge-final">${h.track === "final-drill" ? "Luyện câu" : "Cuối kỳ"}</span>`;
           return `
         <tr>
           <td>${badgeHtml}</td>
@@ -3041,7 +2791,7 @@ function renderExamView() {
         </tr>`;
         })
         .join("")
-    : `<tr><td colspan="6" class="muted center-empty">Bạn chưa hoàn thành phiên thi thử nào. Hãy chọn một đề 4 bài bên dưới, bấm Sinh đề ngẫu nhiên, hoặc bấm ⚡ Luyện riêng từng Câu!</td></tr>`;
+    : `<tr><td colspan="6" class="muted center-empty">Chưa có phiên luyện thi cuối kỳ.</td></tr>`;
 
   root.innerHTML = `
     ${activeHtml}
@@ -3049,13 +2799,12 @@ function renderExamView() {
     <div class="surface hero-card">
       <div class="hero-head">
         <div class="hero-title-wrap">
-          <div class="eyebrow">Cấu trúc Mới · Giữa kỳ 4 Bài (2.5đ × 4) &amp; Cuối kỳ 5 Bài (2.0đ × 5) · 120 Phút</div>
-          <h1>Phòng Thi thử &amp; Luyện Tốc độ từng Câu (Slot Drill)</h1>
-          <p class="muted prose-lead">Đề Giữa kỳ chuẩn gồm đúng <strong>4 bài làm trong 120 phút</strong> (mặc định <strong>2.50 điểm/bài</strong>, chấm thành phần theo tỷ lệ test case đúng, tuyệt đối không có Đồ thị Chương 5): <strong>Câu 1</strong> Mảng/Map (~15p) → <strong>Câu 2</strong> 2 Con trỏ/Prefix/STL (~25p) → <strong>Câu 3</strong> Quay lui &amp; Nhánh cận (~35p) → <strong>Câu 4</strong> Quy hoạch động &amp; Tối ưu (~45p). Bạn cũng có thể bấm <strong>⚡ Luyện riêng từng Câu</strong> ngay trên 4 thẻ dưới đây!</p>
+          <div class="eyebrow">5 bài · 120 phút · 10 điểm</div>
+          <h1>Thi thử cuối kỳ</h1>
+          <p class="muted prose-lead">Đề tự sinh có 5 bài, mỗi bài 2 điểm. Đề mẫu dùng thang điểm ghi trên từng câu. Bạn có thể luyện riêng từng câu bên dưới với đồng hồ và gợi ý bị khóa.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="startRandomExam('midterm')">🎲 Sinh đề Giữa kỳ 4 bài (Không Graph)</button>
-          <button class="btn btn-secondary" onclick="startRandomExam('final')">🎲 Sinh đề Cuối kỳ 5 bài</button>
+          <button class="btn btn-primary" onclick="startRandomExam()">Sinh đề cuối kỳ</button>
         </div>
       </div>
 
@@ -3067,13 +2816,6 @@ function renderExamView() {
             <button class="filter-pill ${state.examRandomLevel === "standard" ? "active" : ""}" onclick="state.examRandomLevel='standard'; renderExamView();">Chuẩn thi thật</button>
             <button class="filter-pill ${state.examRandomLevel === "hard" ? "active" : ""}" onclick="state.examRandomLevel='hard'; renderExamView();">Khó (Săn 9–10đ)</button>
             <button class="filter-pill ${state.examRandomLevel === "custom" ? "active" : ""}" onclick="state.examRandomLevel='custom'; renderExamView();">Tùy chỉnh Elo</button>
-          </div>
-        </div>
-        <div class="exam-random-group">
-          <span class="muted small" style="font-weight:600;">Khuôn đề GK:</span>
-          <div class="track-pills">
-            <button class="filter-pill ${state.examArchetype === "standard_2025" ? "active" : ""}" onclick="state.examArchetype='standard_2025'; renderExamView();" title="Câu 1 Mảng/Map -> Câu 2 2 Con trỏ/Prefix/STL -> Câu 3 Quay lui/Nhánh cận -> Câu 4 Quy hoạch động">Khuôn chuẩn GK 2025.1 (C3 Quay lui · C4 DP)</button>
-            <button class="filter-pill ${state.examArchetype === "variant_mix" ? "active" : ""}" onclick="state.examArchetype='variant_mix'; renderExamView();" title="Mở rộng thêm Tham lam, Chia để trị, Chặt nhị phân và CVRP vào Câu 2 & Câu 4 giống các đề 2020.1, 2022.2, 2023">Khuôn Biến thể (Có Tham lam / D&amp;C / VRP)</button>
           </div>
         </div>
         ${state.examRandomLevel === "custom" ? `
@@ -3100,18 +2842,13 @@ function renderExamView() {
       <div class="exam-slot-grid">${slotsHtml}</div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:20px;">
-        <h3 style="margin:0;">Bộ Đề Thật 4 Bài các năm (2020–2025) &amp; Đề Dự đoán 2026.1</h3>
-        <div class="track-pills">
-          <button class="filter-pill ${state.examFilterTrack === "midterm" ? "active" : ""}" onclick="state.examFilterTrack='midterm'; renderExamView();">Đề Giữa kỳ 4 bài (${midtermPresetsCount} đề · 8 Đề Thật + 4 Dự đoán)</button>
-          <button class="filter-pill ${state.examFilterTrack === "final" ? "active" : ""}" onclick="state.examFilterTrack='final'; renderExamView();">Đề Cuối kỳ 5 bài (${finalPresetsCount} đề)</button>
-          <button class="filter-pill ${state.examFilterTrack === "all" ? "active" : ""}" onclick="state.examFilterTrack='all'; renderExamView();">Tất cả (${presets.length} đề)</button>
-        </div>
+        <h3 style="margin:0;">Đề mẫu cuối kỳ (${presets.length} đề)</h3>
       </div>
       <div class="exam-presets-grid">${presetsHtml}</div>
     </div>
 
     <div class="surface hero-card" style="margin-top:18px;">
-      <h3 style="margin:0 0 12px;">Lịch sử Thi thử &amp; Luyện Câu (Slot Drill)</h3>
+      <h3 style="margin:0 0 12px;">Lịch sử thi thử và luyện từng câu</h3>
       <div class="problem-table-wrap">
         <table class="problem-table">
           <thead>
@@ -3136,7 +2873,13 @@ async function boot() {
   bindEvents();
   state.bootstrap = await apiGet("/api/bootstrap");
   applyTheme(state.bootstrap.settings?.theme || "dark");
+  initJudgeSettings();
+  initFinalPractice();
   restoreActiveExam();
+  pollJobs();
+  setInterval(() => {
+    if (!jobsLoaded || pendingJobs.size || state.activeExam?.closing) pollJobs();
+  }, 800);
   updateTopStats();
   renderRoadmap();
   renderTheorySidebar();
@@ -3145,12 +2888,10 @@ async function boot() {
   renderProblemTable();
   renderExamView();
 
-  // Preload Day 1 first problem cleanly in Arena background
-  const firstPid = state.bootstrap.roadmap.days[0]?.problems[0];
+  // Defer problem details until the arena is opened.
+  const firstPid = state.activeExam?.problemIds[0] || state.bootstrap.roadmap.days[0]?.problems[0];
   if (firstPid) {
-    // Load metadata without leaving roadmap view
-    const prob = await apiGet(`/api/problem/${encodeURIComponent(firstPid)}`);
-    state.currentProblem = prob;
+    state.currentProblem = getProblemMap()[firstPid];
   }
 }
 
